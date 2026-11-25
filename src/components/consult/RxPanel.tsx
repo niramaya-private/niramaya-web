@@ -3,7 +3,11 @@ import { useEffect, useState } from "react";
 import { api, ApiError, openFile } from "@/lib/api";
 import type { DraftMed, Rx } from "@/lib/types";
 import { LANGUAGES, useT } from "@/i18n";
-import { Badge, Button, Card, ErrorNote, HoldButton, StateBadge } from "@/components/ui";
+import { Badge, Button, Card, ErrorNote, HoldButton, Notice, StateBadge } from "@/components/ui";
+import { Input } from "@/components/shadcn/input";
+import { Field, Select, TextArea } from "@/components/app/form";
+import { Helper, SectionLabel } from "@/components/app/primitives";
+import { cn } from "@/lib/utils";
 import { MedicineEditor } from "./MedicineEditor";
 
 const SEV = { critical: "danger", warning: "check", info: "info" } as const;
@@ -41,10 +45,10 @@ export function RxPanel({ consultId, enabled, procedureBlocked = false }: { cons
     return () => { alive = false; };
   }, [enabled, consultId]);
 
-  if (!enabled) return <Card title={t("rx.title")}><p className="text-sm text-muted">{t("rx.need_confirm")}</p></Card>;
+  if (!enabled) return <Card title={t("rx.title")}><Helper>{t("rx.need_confirm")}</Helper></Card>;
   if (!rx) return (
     <Card title={t("rx.title")}>
-      {error && <div className="mb-3"><ErrorNote message={error} /></div>}
+      {error && <div className="mb-14"><ErrorNote message={error} /></div>}
       <Button disabled={busy} onClick={() => run(async () => { const r = (await api<Rx>(`/api/consults/${consultId}/prescription`, { method: "POST" })).data; await reload(r.id); })}>{t("rx.create")}</Button>
     </Card>);
 
@@ -54,25 +58,27 @@ export function RxPanel({ consultId, enabled, procedureBlocked = false }: { cons
   const draft = rx.status === "draft";
 
   return (
-    <Card title={`${t("rx.title")} ${rx.number ?? ""}`}>
-      <div className="mb-3 flex items-center gap-2"><StateBadge state={rx.status === "signed" ? "confirmed" : "draft"} />
+    <Card title={`${t("rx.title")} ${rx.number ?? ""}`} meta={<StateBadge state={rx.status === "signed" ? "confirmed" : "draft"} />}>
+      <div className="mb-14 flex items-center gap-8">
         <Badge tone={rx.status === "voided" ? "danger" : "neutral"}>{t(`rx.status.${rx.status}`)}</Badge></div>
-      {error && <div className="mb-3"><ErrorNote message={error} /></div>}
+      {error && <div className="mb-14"><ErrorNote message={error} /></div>}
       <MedicineEditor meds={items} disabled={!draft} onChange={(m) => { setItems(m); setDirty(true); }} />
       {draft && (
-        <div className="mt-4 space-y-3">
-          <label className="block text-sm font-medium">{t("rx.advice")}
-            <textarea className="mt-1 w-full rounded-md border border-line bg-surface p-2 text-sm" rows={2} value={plan.advice.join("\n")}
-              onChange={(e) => { setPlan({ ...plan, advice: lines(e.target.value) }); setDirty(true); }} /></label>
-          <label className="block text-sm font-medium">{t("rx.tests")}
-            <textarea className="mt-1 w-full rounded-md border border-line bg-surface p-2 text-sm" rows={2} value={plan.tests.join("\n")}
-              onChange={(e) => { setPlan({ ...plan, tests: lines(e.target.value) }); setDirty(true); }} /></label>
-          <label className="block text-sm font-medium">{t("rx.follow_up")}
-            <input className="ml-2 h-9 w-24 rounded-md border border-line px-2 text-sm" type="number" min={1} max={365} value={plan.follow ?? ""}
-              onChange={(e) => { setPlan({ ...plan, follow: e.target.value ? Number(e.target.value) : null }); setDirty(true); }} /></label>
+        <div className="mt-18 flex flex-col gap-14">
+          <Field id="rx-advice" label={t("rx.advice")}>
+            <TextArea id="rx-advice" rows={2} value={plan.advice.join("\n")} onChange={(e) => { setPlan({ ...plan, advice: lines(e.target.value) }); setDirty(true); }} />
+          </Field>
+          <Field id="rx-tests" label={t("rx.tests")}>
+            <TextArea id="rx-tests" rows={2} value={plan.tests.join("\n")} onChange={(e) => { setPlan({ ...plan, tests: lines(e.target.value) }); setDirty(true); }} />
+          </Field>
+          <div className="flex items-center gap-12">
+            <SectionLabel>{t("rx.follow_up")}</SectionLabel>
+            <Input aria-label={t("rx.follow_up")} className="w-[6rem] py-8 text-body-s" type="number" min={1} max={365} value={plan.follow ?? ""}
+              onChange={(e) => { setPlan({ ...plan, follow: e.target.value ? Number(e.target.value) : null }); setDirty(true); }} />
+          </div>
         </div>)}
       {draft && (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-14 flex flex-wrap gap-12">
           <Button disabled={busy || !dirty} onClick={() => run(async () => {
             const { data } = await api<Rx>(`/api/prescriptions/${rx.id}`, { method: "PUT", body: { items, diagnosis: rx.diagnosis, advice: plan.advice, tests: plan.tests, follow_up_days: plan.follow } });
             apply(data); await reload(data.id);
@@ -80,47 +86,48 @@ export function RxPanel({ consultId, enabled, procedureBlocked = false }: { cons
         </div>)}
 
       {draft && (
-        <div className="mt-5">
-          <h3 className="mb-1 text-sm font-semibold">{t("rx.safety")}</h3>
-          <p className="mb-2 text-xs text-muted">{t("rx.safety_note")}{rx.safety ? ` (${rx.safety.engine})` : ""}</p>
-          {dirty && <p className="mb-2 text-sm text-draft">{t("rx.save_to_recheck")}</p>}
+        <div className="mt-22 border-t border-rule pt-18">
+          <h3 className="m-0 font-disp text-h3 leading-[1.1] tracking-disp">{t("rx.safety")}</h3>
+          <Helper className="mb-12 mt-4">{t("rx.safety_note")}{rx.safety ? ` (${rx.safety.engine})` : ""}</Helper>
+          {dirty && <div className="mb-12"><Notice>{t("rx.save_to_recheck")}</Notice></div>}
           {!dirty && (rx.safety?.coverage?.length ?? 0) > 0 && (
-            <ul className="mb-3 space-y-1 text-sm" aria-label={t("rx.coverage.title")}>
+            <ul className="m-0 mb-14 list-none p-0" aria-label={t("rx.coverage.title")}>
               {rx.safety!.coverage!.map((c) => (
-                <li key={c.drug} className="flex flex-wrap items-center gap-2">
-                  <Badge tone={c.level === "full" ? "neutral" : c.level === "partial" ? "draft" : "danger"}>{t(`rx.coverage.${c.level}`)}</Badge>
-                  <span className="font-medium">{c.drug}</span>
-                  {c.level === "partial" && <span className="text-xs text-muted">{t("rx.coverage.matched", { names: c.ingredients.join(" + ") })}</span>}
+                <li key={c.drug} className="flex flex-wrap items-center gap-8 border-b border-rule py-8 text-body-s last:border-b-0">
+                  <Badge tone={c.level === "full" ? "neutral" : c.level === "partial" ? "draft" : "unknown"}>{t(`rx.coverage.${c.level}`)}</Badge>
+                  <span className="font-semibold">{c.drug}</span>
+                  {c.level === "partial" && <span className="font-sans text-caption text-dim-2">{t("rx.coverage.matched", { names: c.ingredients.join(" + ") })}</span>}
                 </li>))}
             </ul>)}
-          {alerts.length === 0 && !dirty && <p className="rounded-lg border border-dashed border-muted/60 px-3 py-2 text-sm text-muted">{t("rx.no_alerts")}</p>}
-          <ul className="space-y-2">
+          {alerts.length === 0 && !dirty && <div className="sev-not-checked rounded-notice border-panel p-14 text-body-s text-dim-2">{t("rx.no_alerts")}</div>}
+          <ul className="m-0 flex list-none flex-col gap-10 p-0">
             {alerts.map((a) => (
-              <li key={a.key} className="rounded-lg border border-line p-3 text-sm">
-                <div className="flex items-center gap-2"><Badge tone={SEV[a.severity]}>{t(`rx.sev.${a.severity}`)}</Badge>
-                  <span className="font-medium">{a.drug}{a.other ? ` + ${a.other}` : ""}</span><span className="text-xs text-muted">{a.code}</span></div>
-                <p className="mt-1">{a.message}</p>
+              <li key={a.key} className={cn("rounded-notice border-panel p-14 text-body-s", a.severity === "critical" ? "sev-stop" : a.severity === "warning" ? "sev-check" : "sev-info")}>
+                <div className="flex flex-wrap items-center gap-8"><Badge tone={SEV[a.severity]}>{t(`rx.sev.${a.severity}`)}</Badge>
+                  <span className="font-semibold">{a.drug}{a.other ? ` + ${a.other}` : ""}</span><span className="font-num text-micro uppercase tracking-micro text-dim-2">{a.code}</span></div>
+                <p className="m-0 mt-6">{a.message}</p>
                 {a.requires_ack && (
-                  <label className="mt-2 block text-xs text-muted">{t("rx.reason")}
-                    <textarea className="mt-1 w-full rounded-md border border-line bg-surface p-2 text-sm text-ink" rows={2} value={acks[a.key] ?? ""}
-                      onChange={(e) => setAcks({ ...acks, [a.key]: e.target.value })} /></label>)}
+                  <Field id={`ack-${a.key}`} label={t("rx.reason")} className="mt-10">
+                    <TextArea id={`ack-${a.key}`} className="px-18 py-10 text-body-s" rows={2} value={acks[a.key] ?? ""}
+                      onChange={(e) => setAcks({ ...acks, [a.key]: e.target.value })} />
+                  </Field>)}
               </li>))}
           </ul>
-          {(rx.safety?.sources?.length ?? 0) > 0 && <p className="mt-2 text-xs text-muted">{t("rx.coverage.source", { name: rx.safety!.sources![0].name, licence: rx.safety!.sources![0].licence })}</p>}
-          <HoldButton className="mt-3" disabled={busy || dirty || !ready || items.length === 0 || procedureBlocked} onConfirm={() => run(async () => {
+          {(rx.safety?.sources?.length ?? 0) > 0 && <Helper className="mt-10">{t("rx.coverage.source", { name: rx.safety!.sources![0].name, licence: rx.safety!.sources![0].licence })}</Helper>}
+          <HoldButton className="mt-14" disabled={busy || dirty || !ready || items.length === 0 || procedureBlocked} onConfirm={() => run(async () => {
             const { data } = await api<Rx>(`/api/prescriptions/${rx.id}/sign`, { body: { acknowledgements: acks } });
             apply({ ...data, safety: undefined });
           })}>{t("rx.sign_hold")}</HoldButton>
-          {!ready && needAck.length > 0 && <p className="mt-1 text-xs text-muted">{t("rx.sign_blocked")}</p>}
-          {procedureBlocked && <p className="mt-1 text-xs text-stop">{t("proc.sign_note")}</p>}
+          {!ready && needAck.length > 0 && <Helper className="mt-8">{t("rx.sign_blocked")}</Helper>}
+          {procedureBlocked && <p className="m-0 mt-8 text-caption font-semibold text-alert">{t("proc.sign_note")}</p>}
         </div>)}
 
       {rx.status === "signed" && (
-        <div className="mt-5 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <select className="h-10 rounded-lg border border-line bg-surface px-2 text-sm" value={pdfLang} onChange={(e) => setPdfLang(e.target.value)} aria-label={t("rx.pdf_language")}>
+        <div className="mt-22 flex flex-col gap-14">
+          <div className="flex flex-wrap items-center gap-10">
+            <div className="w-[14rem]"><Select className="py-10 pl-14 pr-32 text-body-s" value={pdfLang} onChange={(e) => setPdfLang(e.target.value)} aria-label={t("rx.pdf_language")}>
               <option value="">{t("rx.pdf_default", { lang: rx.language })}</option>
-              {Object.keys({ ...LANGUAGES, ta: 1, te: 1, kn: 1, bn: 1, mr: 1, ml: 1 }).map((l) => <option key={l} value={l}>{l}</option>)}</select>
+              {Object.keys({ ...LANGUAGES, ta: 1, te: 1, kn: 1, bn: 1, mr: 1, ml: 1 }).map((l) => <option key={l} value={l}>{l}</option>)}</Select></div>
             <Button disabled={busy} onClick={() => run(() => openFile(`/api/prescriptions/${rx.id}/pdf${pdfLang ? `?lang=${pdfLang}` : ""}`))}>{t("rx.open_pdf")}</Button>
             <Button variant="ghost" disabled={busy} onClick={() => run(async () => {
               const { data } = await api<{ path: string }>(`/api/prescriptions/${rx.id}/share`, { body: { days: 7 } });
@@ -131,7 +138,7 @@ export function RxPanel({ consultId, enabled, procedureBlocked = false }: { cons
               if (reason) apply((await api<Rx>(`/api/prescriptions/${rx.id}/void`, { body: { reason } })).data);
             })}>{t("rx.void")}</Button>
           </div>
-          {share && <div className="rounded-lg bg-neem-50 p-3 text-sm"><p className="mb-1 text-xs text-muted">{t("rx.share_note")}</p><code className="break-all" data-testid="share-url">{share}</code></div>}
+          {share && <div className="rounded-notice border-panel border-ink p-14 text-body-s"><Helper className="mb-4">{t("rx.share_note")}</Helper><code className="break-all font-num text-caption">{share}</code></div>}
         </div>)}
     </Card>
   );

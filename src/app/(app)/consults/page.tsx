@@ -4,8 +4,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useT } from "@/i18n";
-import { Shell } from "@/components/Shell";
-import { Badge, EmptyState, ErrorNote, Loading, PageHeader } from "@/components/ui";
+import { Badge, EmptyState, ErrorNote, PageHeader } from "@/components/ui";
+import { Segmented } from "@/components/app/form";
+import { Panel, Skeleton } from "@/components/app/primitives";
 
 interface Row { id: string; patient_id: string; patient_name: string | null; status: "active" | "ended"; source: string; language: string | null; started_at: string; ended_at: string | null }
 const FILTERS = ["all", "active", "ended"] as const;
@@ -24,31 +25,34 @@ function List() {
   return (
     <div>
       <PageHeader title={t("nav.consults")} purpose={t("consults.purpose")} />
-      <div className="mb-4 flex gap-2" role="group" aria-label={t("consults.filter")}>
-        {FILTERS.map((f) => (
-          <button key={f} aria-pressed={filter === f} onClick={() => router.replace(f === "all" ? "/consults" : `/consults?status=${f}`)}
-            className={`press rounded-full border px-4 py-1 text-sm ${filter === f ? "border-neem-600 bg-neem-50 font-medium text-neem-700" : "border-line text-muted hover:text-ink"}`}>{t(`consults.f.${f}`)}</button>))}
-      </div>
+      <Segmented name="consult-filter" ariaLabel={t("consults.filter")} value={filter} className="mb-22"
+        onChange={(f) => router.replace(f === "all" ? "/consults" : `/consults?status=${f}`)}
+        options={FILTERS.map((f) => ({ value: f, label: t(`consults.f.${f}`) }))} />
       {error && <ErrorNote message={error} />}
-      {!rows && !error && <Loading />}
-      {rows && rows.length === 0 && <EmptyState message={t("consults.empty")} action={<Link href="/desk" className="text-sm font-medium text-neem-700 underline">{t("nav.desk")}</Link>} />}
+      {!rows && !error && (
+        <Panel aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="grid grid-cols-row items-center gap-x-14 border-b border-rule py-12 last:border-b-0"><Skeleton className="h-chip w-chip" /><Skeleton className="h-14 w-[40%]" /><Skeleton className="h-14 w-[80px]" /></div>)}</Panel>
+      )}
+      {rows && rows.length === 0 && <EmptyState message={t("consults.empty")} action={<Link href="/desk" className="rounded-xs text-caption text-ink underline underline-offset-[3px]">{t("nav.desk")}</Link>} />}
       {rows && rows.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-line bg-surface">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-wash text-xs uppercase tracking-wide text-muted"><tr><th className="px-4 py-2">{t("consults.col.when")}</th><th>{t("consults.col.patient")}</th><th>{t("consults.col.status")}</th><th>{t("consults.col.source")}</th></tr></thead>
-            <tbody>{rows.map((r) => (
-              <tr key={r.id} className="cursor-pointer border-t border-line hover:bg-neem-50" onClick={() => router.push(`/consults/${r.id}`)}>
-                <td className="px-4 py-3 font-data text-xs">{new Date(r.started_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</td>
-                <td className="font-medium"><Link href={`/consults/${r.id}`} className="hover:underline">{r.patient_name ?? "?"}</Link></td>
-                <td><Badge tone={r.status === "active" ? "confirmed" : "neutral"}>{t(`consult.status.${r.status}`)}</Badge></td>
-                <td className="text-muted">{t(`consult.source.${r.source}`)}{r.language ? ` · ${r.language}` : ""}</td>
-              </tr>))}</tbody>
-          </table>
-        </div>)}
+        <Panel className="p-0">
+          <ul data-stagger className="m-0 list-none p-0">
+            {rows.map((r, i) => (
+              <li key={r.id} className="row-stagger border-b border-rule last:border-b-0" style={{ ["--i" as string]: i }}>
+                <Link href={`/consults/${r.id}`} className="grid grid-cols-row items-center gap-x-14 px-22 py-14 text-ink no-underline transition-colors duration-hover ease-out hover:bg-ink-wash">
+                  <span aria-hidden className="grid h-chip w-chip place-items-center rounded-pill border-panel border-ink font-num text-caption uppercase">{(r.patient_name ?? "?").slice(0, 1)}</span>
+                  <span className="min-w-0 text-body-s">
+                    <span className="block truncate font-semibold">{r.patient_name ?? "?"}</span>
+                    <span className="mt-2 block truncate font-num text-micro uppercase tracking-micro text-dim-2">{new Date(r.started_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} · {t(`consult.source.${r.source}`)}{r.language ? ` · ${r.language}` : ""}</span>
+                  </span>
+                  <Badge tone={r.status === "active" ? "confirmed" : "neutral"}>{t(`consult.status.${r.status}`)}</Badge>
+                </Link>
+              </li>))}
+          </ul>
+        </Panel>)}
     </div>
   );
 }
 
 export default function ConsultsPage() {
-  return <Shell roles={["doctor"]}><Suspense><List /></Suspense></Shell>;
+  return <Suspense><List /></Suspense>;
 }

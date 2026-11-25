@@ -1,102 +1,263 @@
 "use client";
-import { Suspense, useEffect, useRef, useState } from "react";
+
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { api } from "@/lib/api";
+
+import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { LANGUAGES, useT, type Lang } from "@/i18n";
-import { Button, DisclaimerBar, ErrorNote, Field, Mascot } from "@/components/ui";
+import { Button } from "@/components/shadcn/button";
+import { Input } from "@/components/shadcn/input";
+import { Label } from "@/components/shadcn/label";
+import { Select } from "@/components/app/form";
+import { HeroConstellation } from "@/components/login/hero-constellation";
+import { Notice, type LoginError } from "@/components/login/notice";
+import { OtpInput } from "@/components/login/otp-input";
+import { Wordmark } from "@/components/app/wordmark";
+
+type Stage = "identifier" | "code";
+
+/** A second code cannot be asked for sooner than this, and the screen counts it down. */
+const RESEND_SECONDS = 30;
+/** No request should hang forever: a stalled connection would leave the form disabled with no way out. */
+const REQUEST_TIMEOUT_MS = 20_000;
+
+/** Codes where asking again will not help, so the notice takes focus and says to read it. */
+const TERMINAL = new Set(["OTP_LOCKED", "OTP_HOURLY_LIMIT", "ACCOUNT_DISABLED", "NOT_STAFF"]);
+
+/** The error codes that have a written fix. Anything else gets the generic one. */
+const FIXABLE = new Set(["INVALID_IDENTIFIER", "OTP_INVALID", "OTP_EXPIRED", "OTP_LOCKED", "OTP_TOO_SOON", "OTP_HOURLY_LIMIT", "OTP_NOT_REQUESTED", "OTP_DELIVERY_NOT_CONFIGURED", "ACCOUNT_DISABLED", "RATE_LIMITED", "NETWORK_ERROR", "SERVER_UNREACHABLE"]);
+
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 function LoginForm() {
   const { t, err, lang, setLang } = useT();
-  const { signIn, signOut } = useAuth();
+  const { signIn, signOut, user, ready } = useAuth();
   const router = useRouter();
   const notStaff = useSearchParams().get("notstaff");
+
+  const [stage, setStage] = useState<Stage>("identifier");
   const [identifier, setIdentifier] = useState("");
   const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
   const [dev, setDev] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [shake, setShake] = useState(0);
+  const [error, setError] = useState<LoginError | null>(null);
   const [wait, setWait] = useState(0);
-  const codeRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { if (wait <= 0) return; const id = setTimeout(() => setWait((w) => w - 1), 1000); return () => clearTimeout(id); }, [wait]);
-  useEffect(() => { if (sent) codeRef.current?.focus(); }, [sent]);
+  // The double-submit guard lives in a ref as well as in state: two clicks inside one React batch both read the old
+  // `busy === false`, and a duplicate request would invalidate the code already on its way.
+  const inFlight = useRef(false);
+  const [busy, setBusy] = useState(false);
 
-  async function send(e?: React.FormEvent) {
-    e?.preventDefault();
-    setBusy(true); setError(null);
+  useEffect(() => {
+    if (wait <= 0) return;
+    const id = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(id);
+  }, [wait]);
+
+  // Already signed in? Leave. A person who is not staff stays, with the note on why.
+  useEffect(() => {
+    if (ready && user?.role === "doctor") router.replace("/desk");
+    else if (ready && user?.role === "admin") router.replace("/admin");
+  }, [ready, user, router]);
+
+  // Every notice names the fix: the title says what happened, the second line says what to do.
+  const toError = useCallback(
+    (x: unknown): LoginError => {
+      const code = x instanceof ApiError ? x.code : "GENERIC";
+      return { code, title: err(x), fix: t(`login.fix.${FIXABLE.has(code) ? code : "GENERIC"}`), terminal: TERMINAL.has(code) };
+    },
+    [err, t],
+  );
+
+  // A person who is not staff reaches this screen with a note on why.
+  const noticeRef = useRef<HTMLDivElement>(null);
+  const shown: LoginError | null = error ?? (notStaff ? { code: "NOT_STAFF", title: t("login.not_staff"), fix: t("login.fix.NOT_STAFF"), terminal: true } : null);
+  const terminal = shown?.terminal;
+  const shownTitle = shown?.title;
+  useEffect(() => {
+    if (terminal) noticeRef.current?.focus();
+  }, [terminal, shownTitle]);
+
+  const run = useCallback(async (fn: () => Promise<void>) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    setError(null);
     try {
-      const { data } = await api<{ dev_code?: string }>("/api/auth/otp/request", { body: { identifier }, auth: false });
-      setSent(true); setWait(30);
-      if (data.dev_code) { setCode(data.dev_code); setDev(true); } // demo mode: the server returns the code
-    } catch (x) { setError(err(x)); setShake((n) => n + 1); } finally { setBusy(false); }
-  }
+      await fn();
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  }, []);
 
-  async function verify(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true); setError(null);
-    try {
-      const u = await signIn(identifier, code);
-      if (u.role === "doctor") router.replace("/desk");
-      else if (u.role === "admin") router.replace("/admin");
-      else { await signOut(); setSent(false); setCode(""); setError(t("login.not_staff")); }
-    } catch (x) { setError(err(x)); setCode(""); setShake((n) => n + 1); } finally { setBusy(false); }
+  const requestCode = useCallback(
+    (resend = false) =>
+      run(async () => {
+        try {
+          const { data } = await api<{ dev_code?: string }>("/api/auth/otp/request", { body: { identifier: identifier.trim() }, auth: false });
+          setWait(RESEND_SECONDS);
+          setCode("");
+          // Demo mode: the server returns the code, and the form fills it in.
+          if (data.dev_code) {
+            setCode(data.dev_code);
+            setDev(true);
+          } else {
+            setDev(false);
+          }
+          if (!resend) setStage("code");
+        } catch (x) {
+          setError(toError(x));
+        }
+      }),
+    [identifier, run, toError],
+  );
+
+  const verify = useCallback(
+    (value: string) =>
+      run(async () => {
+        try {
+          const u = await signIn(identifier.trim(), value);
+          if (u.role === "doctor") router.replace("/desk");
+          else if (u.role === "admin") router.replace("/admin");
+          else {
+            await signOut();
+            setStage("identifier");
+            setCode("");
+            setError({ code: "NOT_STAFF", title: t("login.not_staff"), fix: t("login.fix.NOT_STAFF"), terminal: true });
+          }
+        } catch (x) {
+          setCode("");
+          setError(toError(x));
+        }
+      }),
+    [identifier, router, run, signIn, signOut, t, toError],
+  );
+
+  function back() {
+    setStage("identifier");
+    setCode("");
+    setError(null);
+    setDev(false);
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <div className="grid flex-1 lg:grid-cols-[45fr_55fr]">
-        <aside className="relative hidden flex-col justify-between bg-neem-900 p-10 text-white lg:flex">
-          <span className="font-display text-2xl font-semibold">{t("app.name")}</span>
-          <div className="anim-rise">
-            <Mascot state="idle" size={120} />
-            <h2 className="mt-6 max-w-sm font-display text-4xl font-semibold leading-tight">{t("login.hero")}</h2>
-            <p className="mt-3 max-w-sm text-sm text-white/75">{t("login.hero_sub")}</p>
+    <main className="min-h-screen bg-bg text-ink">
+      <div className="mx-auto grid min-h-screen max-w-[1180px] items-center gap-64 px-22 py-44 lg:grid-cols-[1fr_minmax(0,420px)] lg:px-44">
+        {/* ── hero ─────────────────────────────────────────────────────── */}
+        <section className="order-1 flex flex-col items-center justify-center lg:order-none lg:items-start">
+          <HeroConstellation stage={stage} />
+          <p className="mt-32 max-w-[36ch] text-center font-sans text-body text-dim-2 lg:text-left">{t("login.hero_sub")}</p>
+          <p className="mt-14 text-center font-num text-micro uppercase tracking-micro text-dim lg:text-left">
+            {t("app.disclaimer_short")} {t("land.close.foot")}
+          </p>
+        </section>
+
+        {/* ── form ─────────────────────────────────────────────────────── */}
+        <section className="order-0 w-full lg:order-none">
+          <div className="mb-32 flex items-center justify-between gap-14">
+            <Wordmark />
+            <div className="w-[132px]">
+              <label className="sr-only" htmlFor="lang">{t("nav.language")}</label>
+              <Select id="lang" value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="py-8 pl-14 pr-32 text-caption">
+                {Object.entries(LANGUAGES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </Select>
+            </div>
           </div>
-          <p className="text-xs text-white/55">{t("app.disclaimer")}</p>
-        </aside>
-        <main className="relative flex flex-col justify-center px-6 py-10 sm:px-16">
-          <div className="absolute right-6 top-6">
-            <label className="sr-only" htmlFor="lang">Language</label>
-            <select id="lang" value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="h-9 rounded-lg border border-line bg-surface px-2 text-sm">
-              {Object.entries(LANGUAGES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-          </div>
-          <div key={shake} className={`mx-auto w-full max-w-sm ${shake ? "anim-shake" : ""}`}>
-            <h1 className="mb-1 text-3xl font-semibold">{t("login.title")}</h1>
-            <p className="mb-6 text-sm text-muted">{t("login.subtitle")}</p>
-            {(notStaff || error) && <div className="mb-4"><ErrorNote message={error ?? t("login.not_staff")} /></div>}
-            {!sent ? (
-              <form onSubmit={send} className="space-y-4">
-                <Field label={t("login.identifier")} value={identifier} onChange={(e) => setIdentifier(e.target.value)} autoComplete="username" required />
-                <Button type="submit" disabled={busy || identifier.trim().length < 3} className="w-full">{t("login.send")}</Button>
+
+          <span className="font-num text-label uppercase text-dim">{stage === "identifier" ? t("login.title") : t("login.code_kicker")}</span>
+          <h1 className="mt-12 font-disp text-h1 tracking-disp text-ink">{stage === "identifier" ? t("login.heading") : t("login.code_heading")}</h1>
+          <p className="mt-12 max-w-[42ch] font-sans text-body text-dim-2">
+            {stage === "identifier" ? t("login.subtitle") : <>{t("login.sent_to")} <span className="font-medium text-ink">{identifier.trim()}</span></>}
+          </p>
+
+          <div className="mt-32 flex flex-col gap-18">
+            {shown && <Notice ref={noticeRef} error={shown} />}
+
+            {stage === "identifier" ? (
+              <form
+                noValidate
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (identifier.trim().length < 3) {
+                    setError({ code: "INVALID_IDENTIFIER", title: t("error.INVALID_IDENTIFIER"), fix: t("login.fix.INVALID_IDENTIFIER"), terminal: false });
+                    return;
+                  }
+                  void requestCode();
+                }}
+                className="flex flex-col gap-14"
+              >
+                <div className="flex flex-col gap-8">
+                  <Label htmlFor="login-identifier" variant="field">{t("login.identifier")}</Label>
+                  <Input
+                    id="login-identifier"
+                    name="identifier"
+                    autoComplete="username"
+                    placeholder={t("login.identifier_ph")}
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    invalid={error?.code === "INVALID_IDENTIFIER"}
+                    disabled={busy}
+                    autoFocus
+                  />
+                </div>
+                <Button type="submit" size="block" busy={busy}>{busy ? t("login.sending") : t("login.send")}</Button>
               </form>
             ) : (
-              <form onSubmit={verify} className="space-y-4">
-                <p className="text-sm text-muted">{identifier}</p>
-                <div>
-                  <label htmlFor="code" className="mb-1 block text-sm font-medium text-muted">{t("login.code")}</label>
-                  <input id="code" ref={codeRef} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" required
-                    className="font-data h-12 w-full rounded-lg border border-line bg-surface px-3 text-center text-xl tracking-[0.5em] focus:border-neem-600" />
+              <form
+                noValidate
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (code.length !== 6) {
+                    setError({ code: "SHORT_CODE", title: t("login.short_code"), fix: t("login.fix.SHORT_CODE"), terminal: false });
+                    return;
+                  }
+                  void verify(code);
+                }}
+                className="flex flex-col gap-14"
+              >
+                <div className="flex flex-col gap-8">
+                  <Label htmlFor="login-code" variant="field">{t("login.code")}</Label>
+                  <OtpInput value={code} onChange={setCode} onComplete={(v) => void verify(v)} disabled={busy} invalid={error?.code === "OTP_INVALID" || error?.code === "SHORT_CODE"} describedBy="code-help" />
+                  {dev && <p className="m-0 font-sans text-caption text-dim-2">{t("login.dev_hint")}</p>}
                 </div>
-                {dev && <p className="text-xs text-muted">{t("login.dev_hint")}</p>}
-                <Button type="submit" disabled={busy || code.length !== 6} className="w-full">{t("login.verify")}</Button>
-                <div className="flex justify-between text-sm">
-                  <button type="button" className="underline" onClick={() => { setSent(false); setCode(""); setError(null); }}>{t("login.change")}</button>
-                  <button type="button" className="underline disabled:no-underline disabled:opacity-50" disabled={wait > 0 || busy} onClick={() => send()}>{wait > 0 ? t("login.resend_in", { s: wait }) : t("login.resend")}</button>
+
+                <Button type="submit" size="block" busy={busy}>{busy ? t("login.verifying") : t("login.verify")}</Button>
+
+                {/* Before the cooldown elapses the resend is NOT a button. It is a mono clock with no border, no fill and
+                    no stamp: you cannot double-submit an affordance that was never drawn. Resending replaces the code
+                    already on its way. */}
+                <div id="code-help" className="flex flex-col gap-8">
+                  {wait > 0 ? (
+                    <p className="m-0 font-num text-meta uppercase text-dim">{t("login.resend_in", { s: clock(wait) })}</p>
+                  ) : (
+                    <Button type="button" size="block" variant="ghost" busy={busy} onClick={() => void requestCode(true)}>
+                      {busy ? t("login.sending") : t("login.resend")}
+                    </Button>
+                  )}
+                  <p className="m-0 font-sans text-caption text-dim-2">{t("login.resend_note")}</p>
+                  <button
+                    type="button"
+                    onClick={back}
+                    disabled={busy}
+                    className="self-start rounded-xs font-sans text-caption text-dim-2 underline underline-offset-[3px] transition-colors duration-hover ease-out hover:text-ink disabled:cursor-default disabled:opacity-[.55]"
+                  >
+                    {t("login.change")}
+                  </button>
                 </div>
               </form>
             )}
           </div>
-        </main>
+        </section>
       </div>
-      <DisclaimerBar />
-    </div>
+    </main>
   );
 }
 
 export default function LoginPage() {
-  return <Suspense><LoginForm /></Suspense>;
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
 }

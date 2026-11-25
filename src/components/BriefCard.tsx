@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useT } from "@/i18n";
-import { Badge, Card, ErrorNote, Loading, StateBadge } from "@/components/ui";
+import { Badge, Card, ErrorNote, Loading, Notice, StateBadge } from "@/components/ui";
+import { Helper, SectionLabel } from "@/components/app/primitives";
 
 interface Brief {
   generated_at: string; window_days: number; note: string; attention: string[];
@@ -12,6 +13,8 @@ interface Brief {
   open_care: { text: string; kind: string; status: string; overdue: boolean }[];
   last_visit: { when: string; diagnosis: string[]; medicines: string[]; number: string | null } | null;
 }
+
+const rowCls = "flex items-baseline justify-between gap-12 border-b border-rule py-8 text-body-s last:border-b-0";
 
 /** What changed since last time, from the record, each line with its source. A summary of the record, never advice. */
 export function BriefCard({ patientId }: { patientId: string }) {
@@ -27,25 +30,25 @@ export function BriefCard({ patientId }: { patientId: string }) {
   if (!b) return <Card title={t("brief.title")}><Loading /></Card>;
   const pct = (n: number | null) => (n == null ? "-" : `${Math.round(n * 100)}%`);
   return (
-    <Card title={t("brief.title")}>
-      <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted"><StateBadge state="draft" /><span>{t("brief.note", { days: b.window_days })}</span></div>
+    <Card title={t("brief.title")} meta={<StateBadge state="draft" />}>
+      <Helper className="mb-14">{t("brief.note", { days: b.window_days })}</Helper>
       {b.attention.length > 0 ? (
-        <ul className="mb-4 space-y-1" aria-label={t("brief.attention")}>{b.attention.map((a) => <li key={a} className="rounded-lg bg-draft-bg px-3 py-1.5 text-sm text-draft">{a}</li>)}</ul>
-      ) : <p className="mb-4 rounded-lg bg-ok-bg px-3 py-1.5 text-sm">{t("brief.nothing")}</p>}
-      <div className="grid gap-4 text-sm md:grid-cols-2">
-        <section><h3 className="mb-1 font-semibold">{t("brief.adherence")}</h3>
-          {b.medicines.length === 0 ? <p className="text-muted">{t("common.none")}</p> : <ul className="space-y-1">{b.medicines.map((m) => <li key={m.text} className="flex justify-between gap-2"><span>{m.text}</span><span className="whitespace-nowrap">{m.low && <Badge tone="draft">{t("brief.low")}</Badge>} {pct(m.adherence)} <span className="text-xs text-muted">({m.taken}/{m.expected_doses})</span></span></li>)}</ul>}
+        <ul className="m-0 mb-18 flex list-none flex-col gap-6 p-0" aria-label={t("brief.attention")}>{b.attention.map((a) => <li key={a}><Notice tone="check">{a}</Notice></li>)}</ul>
+      ) : <div className="mb-18 rounded-notice border-panel border-dashed border-dim p-14 text-body-s text-dim-2">{t("brief.nothing")}</div>}
+      <div className="grid gap-x-32 gap-y-22 md:grid-cols-2">
+        <section><SectionLabel className="mb-6">{t("brief.adherence")}</SectionLabel>
+          {b.medicines.length === 0 ? <Helper>{t("common.none")}</Helper> : <ul className="m-0 list-none p-0">{b.medicines.map((m) => <li key={m.text} className={rowCls}><span>{m.text}</span><span className="whitespace-nowrap font-num">{m.low && <Badge tone="draft">{t("brief.low")}</Badge>} {pct(m.adherence)} <span className="text-caption text-dim-2">({m.taken}/{m.expected_doses})</span></span></li>)}</ul>}
         </section>
-        <section><h3 className="mb-1 font-semibold">{t("brief.vitals")}</h3>
-          {b.vitals.length === 0 ? <p className="text-muted">{t("common.none")}</p> : <ul className="space-y-1">{b.vitals.map((v) => <li key={v.type} className="flex justify-between gap-2"><span className="capitalize">{v.type.replace("_", " ")}</span><span>{v.last} {v.flag !== "normal" && <Badge tone="danger">{v.flag}</Badge>} <span className="text-xs text-muted">{t("brief.readings", { n: v.readings, bad: v.abnormal })}</span></span></li>)}</ul>}
+        <section><SectionLabel className="mb-6">{t("brief.vitals")}</SectionLabel>
+          {b.vitals.length === 0 ? <Helper>{t("common.none")}</Helper> : <ul className="m-0 list-none p-0">{b.vitals.map((v) => <li key={v.type} className={rowCls}><span className="capitalize">{v.type.replace("_", " ")}</span><span className="text-right"><span className="font-num">{v.last}</span> {v.flag !== "normal" && <Badge tone={v.flag === "unknown" ? "unknown" : "check"}>{v.flag}</Badge>} <span className="text-caption text-dim-2">{t("brief.readings", { n: v.readings, bad: v.abnormal })}</span></span></li>)}</ul>}
         </section>
-        <section><h3 className="mb-1 font-semibold">{t("brief.labs")}</h3>
-          {b.labs.length === 0 ? <p className="text-muted">{t("brief.no_labs")}</p> : <ul className="space-y-1">{b.labs.slice(0, 6).map((l) => <li key={l.text}>{l.text} {l.flag !== "normal" && <Badge tone="draft">{l.flag}</Badge>}</li>)}</ul>}
-          {b.labs_waiting_review > 0 && <p className="mt-1 text-draft">{t("brief.waiting", { n: b.labs_waiting_review })}</p>}
+        <section><SectionLabel className="mb-6">{t("brief.labs")}</SectionLabel>
+          {b.labs.length === 0 ? <Helper>{t("brief.no_labs")}</Helper> : <ul className="m-0 list-none p-0">{b.labs.slice(0, 6).map((l) => <li key={l.text} className={rowCls}><span>{l.text}</span>{l.flag !== "normal" && <Badge tone={l.flag === "unknown" ? "unknown" : "check"}>{l.flag}</Badge>}</li>)}</ul>}
+          {b.labs_waiting_review > 0 && <p className="m-0 mt-8 text-caption font-semibold">{t("brief.waiting", { n: b.labs_waiting_review })}</p>}
         </section>
-        <section><h3 className="mb-1 font-semibold">{t("brief.last_visit")}</h3>
-          {b.last_visit ? <p>{new Date(b.last_visit.when).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}{b.last_visit.diagnosis.length ? `: ${b.last_visit.diagnosis.join(", ")}` : ""}{b.last_visit.medicines.length ? `. ${b.last_visit.medicines.join(", ")}` : ""}</p> : <p className="text-muted">{t("brief.first_visit")}</p>}
-          {b.open_care.length > 0 && <ul className="mt-2 space-y-1">{b.open_care.map((c) => <li key={c.text + c.kind}>{c.text} {c.overdue ? <Badge tone="danger">{t("brief.overdue")}</Badge> : <Badge>{t(`brief.care.${c.status}`)}</Badge>}</li>)}</ul>}
+        <section><SectionLabel className="mb-6">{t("brief.last_visit")}</SectionLabel>
+          {b.last_visit ? <p className="m-0 text-body-s">{new Date(b.last_visit.when).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" })}{b.last_visit.diagnosis.length ? `: ${b.last_visit.diagnosis.join(", ")}` : ""}{b.last_visit.medicines.length ? `. ${b.last_visit.medicines.join(", ")}` : ""}</p> : <Helper>{t("brief.first_visit")}</Helper>}
+          {b.open_care.length > 0 && <ul className="m-0 mt-8 list-none p-0">{b.open_care.map((c) => <li key={c.text + c.kind} className={rowCls}><span>{c.text}</span>{c.overdue ? <Badge tone="check">{t("brief.overdue")}</Badge> : <Badge>{t(`brief.care.${c.status}`)}</Badge>}</li>)}</ul>}
         </section>
       </div>
     </Card>

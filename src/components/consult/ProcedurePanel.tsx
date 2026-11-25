@@ -3,7 +3,11 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { Finding, ProcedureCheck, ProcedureInfo } from "@/lib/types";
 import { useT } from "@/i18n";
+import { cn } from "@/lib/utils";
 import { Badge, Button, Card, ErrorNote, Notice, SeverityBanner, SourceChip } from "@/components/ui";
+import { Input } from "@/components/shadcn/input";
+import { Field, Select, TextArea } from "@/components/app/form";
+import { Helper, SectionLabel } from "@/components/app/primitives";
 
 const AREAS = ["head", "eye", "ear", "nose", "mouth", "neck", "chest", "heart", "lung", "abdomen", "back", "spine", "pelvis", "shoulder", "arm", "elbow", "wrist", "hand", "hip", "thigh", "knee", "leg", "ankle", "foot", "skin", "other"];
 const SIDES = ["left", "right", "both"] as const;
@@ -49,81 +53,82 @@ export function ProcedurePanel({ consultId, patientId, enabled, onChange }: { co
   const stops = check?.findings.filter((f) => f.severity === "stop") ?? [];
   const rest = check?.findings.filter((f) => f.severity !== "stop" && f.severity !== "not_checked") ?? [];
   const unchecked = check?.findings.filter((f) => f.severity === "not_checked") ?? [];
+  const sourceRow = (f: Finding) => (
+    <div className="mt-8 flex flex-wrap items-center gap-8">
+      {f.sources.map((s) => <SourceChip key={s.id} label={`${s.type}: ${s.label}`} />)}
+      {f.patient_answer && <Badge tone={f.patient_answer === "no" ? "check" : "info"}>{t("proc.patient_said", { answer: t(`proc.answer.${f.patient_answer}`) })}</Badge>}
+      <span className="font-num text-micro uppercase tracking-micro text-dim-2">{f.rule_id}</span>
+    </div>
+  );
 
   return (
-    <Card title={t("proc.title")} className={check && !check.can_proceed ? "border-stop" : ""}>
-      <p className="mb-3 text-sm text-muted">{t("proc.purpose")}</p>
-      {error && <div className="mb-3"><ErrorNote message={error} /></div>}
-      <div className="grid gap-3 md:grid-cols-[2fr_1fr_1fr_auto] md:items-end">
+    <Card title={t("proc.title")} className={cn(check && !check.can_proceed && "border-alert")}>
+      <Helper className="mb-14 max-w-[70ch]">{t("proc.purpose")}</Helper>
+      {error && <div className="mb-14"><ErrorNote message={error} /></div>}
+      <div className="grid gap-14 md:grid-cols-[2fr_1fr_1fr_auto] md:items-end">
         <div className="relative">
-          <label htmlFor="proc" className="mb-1 block text-sm font-medium text-muted">{t("proc.planned")}</label>
-          <input id="proc" value={q} onChange={(e) => { setQ(e.target.value); setPicked(null); }} placeholder={t("proc.placeholder")} autoComplete="off"
-            className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm focus:border-neem-600" />
+          <Field id="proc" label={t("proc.planned")}>
+            <Input id="proc" value={q} onChange={(e) => { setQ(e.target.value); setPicked(null); }} placeholder={t("proc.placeholder")} autoComplete="off" className="py-10 text-body-s" />
+          </Field>
           {options.length > 0 && (
-            <ul role="listbox" className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-lg border border-line bg-surface shadow-lg">
+            <ul role="listbox" className="absolute z-20 mt-4 max-h-64 w-full list-none overflow-auto rounded-panel border-panel border-ink bg-bg p-6">
               {options.map((o) => (
-                <li key={o.id}><button type="button" role="option" aria-selected={false} className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-neem-50"
-                  onClick={() => { setPicked(o); setQ(o.name); setOptions([]); }}>{o.name}<span className="text-xs text-muted">{o.category}</span></button></li>))}
+                <li key={o.id}><button type="button" role="option" aria-selected={false} className="flex w-full items-center justify-between gap-12 rounded-sm bg-transparent px-12 py-8 text-left text-body-s transition-colors duration-hover ease-out hover:bg-ink-wash"
+                  onClick={() => { setPicked(o); setQ(o.name); setOptions([]); }}>{o.name}<span className="font-num text-micro uppercase tracking-micro text-dim-2">{o.category}</span></button></li>))}
             </ul>)}
         </div>
-        <div>
-          <label htmlFor="area" className="mb-1 block text-sm font-medium text-muted">{t("proc.area")}</label>
-          <select id="area" value={area} onChange={(e) => setArea(e.target.value)} className="h-10 w-full rounded-lg border border-line bg-surface px-2 text-sm">
-            <option value="">{t("proc.area_none")}</option>{AREAS.map((a) => <option key={a} value={a}>{a}</option>)}</select>
-        </div>
-        <fieldset>
-          <legend className="mb-1 block text-sm font-medium text-muted">{t("proc.side")}{needsSide ? " *" : ""}</legend>
-          <div className="flex gap-1">{SIDES.map((s) => (
+        <Field id="area" label={t("proc.area")}>
+          <Select id="area" value={area} onChange={(e) => setArea(e.target.value)} className="py-10 pl-18 text-body-s">
+            <option value="">{t("proc.area_none")}</option>{AREAS.map((a) => <option key={a} value={a}>{a}</option>)}</Select>
+        </Field>
+        <fieldset className="m-0 min-w-0 border-0 p-0">
+          <legend className="mb-8 p-0 font-sans text-body-s font-medium">{t("proc.side")}{needsSide ? " *" : ""}</legend>
+          <div className="flex gap-6">{SIDES.map((s) => (
             <button key={s} type="button" aria-pressed={side === s} onClick={() => setSide(s)}
-              className={`press h-10 flex-1 rounded-lg border text-sm ${side === s ? "border-neem-600 bg-neem-50 font-medium text-neem-700" : "border-line bg-surface"}`}>{t(`proc.side.${s}`)}</button>))}</div>
+              className={cn("flex-1 rounded-pill border-panel border-ink px-12 py-10 font-sans text-caption font-semibold transition-colors duration-hover ease-out", side === s ? "bg-ink text-bg" : "bg-transparent text-ink hover:bg-ink-wash")}>{t(`proc.side.${s}`)}</button>))}</div>
         </fieldset>
         <Button disabled={busy || q.trim().length < 2} onClick={savePlanAndCheck}>{check ? t("proc.run_again") : t("proc.run")}</Button>
       </div>
-      <p className="mt-2 text-xs text-muted">{t("proc.patient_side_note")}</p>
+      <Helper className="mt-10">{t("proc.patient_side_note")}</Helper>
 
       {check && (
-        <div className="mt-5 space-y-3" aria-live="polite">
+        <div className="mt-22 flex flex-col gap-12" aria-live="polite">
           {check.summary === "stop" && stops.some((f) => !f.override?.resolved) && (
-            <div role="alert" className="rounded-lg border border-stop bg-stop-bg px-4 py-3">
-              <p className="font-display text-xl font-semibold text-stop">{t("proc.stop_title")}</p>
-              <p className="text-sm">{check.procedure}. {t("proc.stop_sub", { n: check.open_stops })}</p>
+            <div role="alert" className="sev-stop rounded-notice border-panel p-18">
+              <p className="m-0 font-disp text-h3 leading-[1.1] tracking-disp text-alert">{t("proc.stop_title")}</p>
+              <p className="m-0 mt-4 text-body-s">{check.procedure}. {t("proc.stop_sub", { n: check.open_stops })}</p>
             </div>)}
           {check.summary === "nothing_found" && <Notice>{t("proc.nothing_found")}</Notice>}
           {stops.map((f) => (
             <SeverityBanner key={f.key} severity={f.override?.resolved ? "resolved" : "stop"} title={f.title}>
-              <p>{f.why}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                {f.sources.map((s) => <SourceChip key={s.id} label={`${s.type}: ${s.label}`} />)}
-                {f.patient_answer && <Badge tone={f.patient_answer === "no" ? "check" : "info"}>{t("proc.patient_said", { answer: t(`proc.answer.${f.patient_answer}`) })}</Badge>}
-                <span className="font-data text-xs text-muted">{f.rule_id}</span>
-              </div>
+              <p className="m-0">{f.why}</p>
+              {sourceRow(f)}
               {f.override ? (
-                <p className="mt-2 text-sm text-ink"><strong>{t("proc.reason_recorded")}</strong> {f.override.reason}
-                  {f.override.approval && !f.override.resolved && <Badge tone="check">{t(`proc.second.${f.override.approval}`)}</Badge>}</p>
+                <p className="m-0 mt-10 text-body-s text-ink"><strong>{t("proc.reason_recorded")}</strong> {f.override.reason}
+                  {f.override.approval && !f.override.resolved && <> <Badge tone="check">{t(`proc.second.${f.override.approval}`)}</Badge></>}</p>
               ) : (
-                <div className="mt-2 flex flex-wrap items-start gap-2">
-                  <textarea aria-label={t("proc.reason")} rows={2} placeholder={t("proc.reason_ph")} value={reasons[f.key] ?? ""} onChange={(e) => setReasons({ ...reasons, [f.key]: e.target.value })}
-                    className="min-w-[16rem] flex-1 rounded-md border border-line bg-surface p-2 text-sm text-ink" />
+                <div className="mt-10 flex flex-wrap items-start gap-10">
+                  <div className="min-w-[16rem] flex-1">
+                    <TextArea aria-label={t("proc.reason")} rows={2} placeholder={t("proc.reason_ph")} value={reasons[f.key] ?? ""} onChange={(e) => setReasons({ ...reasons, [f.key]: e.target.value })} className="px-18 py-10 text-body-s" />
+                  </div>
                   <Button variant="ghost" disabled={busy || (reasons[f.key] ?? "").trim().length < 10} onClick={() => record(f)}>{t("proc.record")}</Button>
                 </div>)}
             </SeverityBanner>))}
           {rest.map((f) => (
             <SeverityBanner key={f.key} severity={f.severity} title={f.title}>
-              <p>{f.why}</p>
-              <div className="mt-1 flex flex-wrap items-center gap-2">{f.sources.map((s) => <SourceChip key={s.id} label={`${s.type}: ${s.label}`} />)}
-                {f.patient_answer && <Badge tone="info">{t("proc.patient_said", { answer: t(`proc.answer.${f.patient_answer}`) })}</Badge>}
-                <span className="font-data text-xs text-muted">{f.rule_id}</span></div>
+              <p className="m-0">{f.why}</p>
+              {sourceRow(f)}
             </SeverityBanner>))}
           {unchecked.length > 0 && (
             <SeverityBanner severity="not_checked" title={t("proc.not_checked", { n: unchecked.length })}>
-              <ul className="list-disc pl-5">{unchecked.map((f) => <li key={f.key}>{f.title}</li>)}</ul>
+              <ul className="m-0 list-disc pl-18">{unchecked.map((f) => <li key={f.key}>{f.title}</li>)}</ul>
             </SeverityBanner>)}
-          <p className="text-xs text-muted">{t("proc.checked", { list: check.coverage.checked.join(", ") || "-" })}</p>
+          <SectionLabel>{t("proc.checked", { list: check.coverage.checked.join(", ") || "-" })}</SectionLabel>
           <Notice tone="check">{check.notice} {check.patient_asked > 0 && t("proc.patient_asked", { a: check.patient_answered, n: check.patient_asked })}</Notice>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-14">
             <Button disabled={busy || !check.can_proceed || confirmed} onClick={confirmPlan}>{confirmed ? t("proc.plan_confirmed") : t("proc.confirm_plan")}</Button>
-            {!check.can_proceed && <span className="text-sm text-stop">{t("proc.blocked", { n: check.open_stops })}</span>}
-            <span className="text-xs text-muted">{t("proc.patient_link", { id: patientId.slice(0, 8) })}</span>
+            {!check.can_proceed && <span className="text-body-s font-semibold text-alert">{t("proc.blocked", { n: check.open_stops })}</span>}
+            <SectionLabel>{t("proc.patient_link", { id: patientId.slice(0, 8) })}</SectionLabel>
           </div>
         </div>)}
     </Card>

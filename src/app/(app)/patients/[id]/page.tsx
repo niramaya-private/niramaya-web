@@ -8,8 +8,10 @@ import type { Allergy, BodyArea, CareItem, Condition, Doc, Lab, Medication, Pati
 import { useT } from "@/i18n";
 import { AskPanel } from "@/components/AskPanel";
 import { BriefCard } from "@/components/BriefCard";
-import { Shell } from "@/components/Shell";
-import { Badge, Button, Card, ConsentRequired, EmptyState, ErrorNote, FlagBadge, Loading, StateBadge } from "@/components/ui";
+import { Badge, Button, Card, ConsentRequired, EmptyState, ErrorNote, FlagBadge, Loading, Notice, StateBadge } from "@/components/ui";
+import { Icon } from "@/components/app/icons";
+import { Helper } from "@/components/app/primitives";
+import { cn } from "@/lib/utils";
 import { RiskStrip } from "@/components/RiskStrip";
 
 interface Chart {
@@ -26,7 +28,7 @@ function age(dob: string | null): number | null {
   return n.getFullYear() - d.getFullYear() - (n < new Date(n.getFullYear(), d.getMonth(), d.getDate()) ? 1 : 0);
 }
 
-function Chart() {
+export default function PatientPage() {
   const { id } = useParams<{ id: string }>();
   const { t, err } = useT();
   const router = useRouter();
@@ -68,108 +70,112 @@ function Chart() {
   const a = age(p.date_of_birth);
   const drafts = chart.labs.filter((l) => l.status === "draft");
 
+  const rowCls = "flex items-center justify-between gap-12 border-b border-rule py-10 text-body-s last:border-b-0";
+  const none = <Helper>{t("common.none")}</Helper>;
+  const list = "m-0 list-none p-0";
   const tabNode: Record<Tab, React.ReactNode> = {
     overview: (
-      <div className="space-y-6">
+      <div className="flex flex-col gap-22">
         <BriefCard patientId={id} />
         <AskPanel patientId={id} />
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-22 lg:grid-cols-2">
           <Card title={t("chart.vitals")}>
-            {chart.vitals.length === 0 ? <p className="text-sm text-muted">{t("common.none")}</p> : (
-              <ul className="space-y-2 text-sm">{chart.vitals.map((v) => (
-                <li key={v.type} className="flex items-center justify-between gap-2">
-                  <span><span className="font-medium">{v.type.replace(/_/g, " ")}</span> <span className="font-data">{v.latest.value}{v.latest.value2 ? `/${v.latest.value2}` : ""} {v.unit}</span></span>
-                  <span className="flex items-center gap-2"><FlagBadge flag={v.latest.flag} />{v.abnormal_7d > 0 && <Badge tone="check">{t("chart.abnormal", { n: v.abnormal_7d })}</Badge>}</span>
+            {chart.vitals.length === 0 ? none : (
+              <ul className={list}>{chart.vitals.map((v) => (
+                <li key={v.type} className={rowCls}>
+                  <span><span className="font-semibold capitalize">{v.type.replace(/_/g, " ")}</span> <span className="font-num">{v.latest.value}{v.latest.value2 ? `/${v.latest.value2}` : ""} {v.unit}</span></span>
+                  <span className="flex items-center gap-8"><FlagBadge flag={v.latest.flag} />{v.abnormal_7d > 0 && <Badge tone="check">{t("chart.abnormal", { n: v.abnormal_7d })}</Badge>}</span>
                 </li>))}</ul>)}
           </Card>
           <Card title={t("risk.body")}>
-            {chart.areas.length === 0 ? <p className="text-sm text-muted">{t("chart.body_none")}</p> : (
-              <ul className="space-y-1 text-sm">{chart.areas.map((b) => (
-                <li key={b.id} className="flex items-center justify-between"><span className="capitalize">{[b.side, b.area].filter(Boolean).join(" ")}</span>
-                  <span className="flex items-center gap-2"><Badge tone={b.status === "unwell" ? "check" : "info"}>{b.status}</Badge><StateBadge state={b.confirmed ? "confirmed" : "draft"} /></span></li>))}</ul>)}
+            {chart.areas.length === 0 ? <Helper>{t("chart.body_none")}</Helper> : (
+              <ul className={list}>{chart.areas.map((b) => (
+                <li key={b.id} className={rowCls}><span className="capitalize">{[b.side, b.area].filter(Boolean).join(" ")}</span>
+                  <span className="flex items-center gap-8"><Badge tone={b.status === "unwell" ? "check" : "info"}>{b.status}</Badge><StateBadge state={b.confirmed ? "confirmed" : "draft"} /></span></li>))}</ul>)}
           </Card>
           <Card title={t("chart.allergies")}>
-            {chart.allergies.length === 0 ? <p className="text-sm text-muted">{t("common.none")}</p> : (
-              <ul className="space-y-1 text-sm">{chart.allergies.map((x) => (
-                <li key={x.id}><span className="font-medium">{x.substance}</span>{x.reaction ? `, ${x.reaction}` : ""} {x.severity === "severe" && <Badge tone="danger">{x.severity}</Badge>}</li>))}</ul>)}
+            {chart.allergies.length === 0 ? none : (
+              <ul className={list}>{chart.allergies.map((x) => (
+                <li key={x.id} className={rowCls}><span><span className="font-semibold">{x.substance}</span>{x.reaction ? `, ${x.reaction}` : ""}</span> {x.severity === "severe" && <Badge tone="danger">{x.severity}</Badge>}</li>))}</ul>)}
           </Card>
           <Card title={t("chart.conditions")}>
-            {chart.conditions.length === 0 ? <p className="text-sm text-muted">{t("common.none")}</p> : (
-              <ul className="space-y-1 text-sm">{chart.conditions.map((x) => <li key={x.id}>{x.name} <Badge>{x.status}</Badge></li>)}</ul>)}
+            {chart.conditions.length === 0 ? none : (
+              <ul className={list}>{chart.conditions.map((x) => <li key={x.id} className={rowCls}><span>{x.name}</span> <Badge>{x.status}</Badge></li>)}</ul>)}
           </Card>
         </div>
       </div>),
     medicines: (
       <Card title={t("chart.medications")}>
-        {chart.meds.length === 0 ? <p className="text-sm text-muted">{t("common.none")}</p> : (
-          <ul className="divide-y divide-line text-sm">{chart.meds.map((m) => (
-            <li key={m.id} className="flex items-center justify-between gap-3 py-2.5">
-              <span><span className="font-medium">{m.name}</span> <span className="font-data">{m.dose_text}</span><br /><span className="text-muted">{t("chart.times", { times: m.times.join(", ") })}</span></span>
+        {chart.meds.length === 0 ? none : (
+          <ul className={list}>{chart.meds.map((m) => (
+            <li key={m.id} className={rowCls}>
+              <span><span className="font-semibold">{m.name}</span> <span className="font-num">{m.dose_text}</span><span className="mt-2 block font-num text-micro uppercase tracking-micro text-dim-2">{t("chart.times", { times: m.times.join(", ") })}</span></span>
               <Badge tone="neutral">{m.source}</Badge></li>))}</ul>)}
       </Card>),
     results: (
       <Card title={t("chart.labs")}>
-        {drafts.length > 0 && <p className="mb-3 rounded-lg border border-dashed border-muted/60 px-3 py-2 text-sm text-muted">{t("chart.draft_note")}</p>}
-        {chart.labs.length === 0 ? <p className="text-sm text-muted">{t("common.none")}</p> : (
-          <table className="w-full text-left text-sm">
-            <thead className="text-muted"><tr><th className="py-1">Test</th><th>Value</th><th>Range</th><th>Flag</th><th>State</th><th /></tr></thead>
-            <tbody>{chart.labs.map((l) => (
-              <tr key={l.id} className={`border-t border-line ${l.status === "draft" ? "bg-wash" : ""}`}>
-                <td className="py-2 font-medium">{l.analyte}</td>
-                <td className="font-data">{l.value} {l.unit}</td>
-                <td className="font-data text-muted">{l.ref_low !== null || l.ref_high !== null ? `${l.ref_low ?? "-"} to ${l.ref_high ?? "-"}` : "-"}</td>
-                <td><FlagBadge flag={l.flag} /></td>
-                <td><StateBadge state={l.status === "confirmed" ? "confirmed" : "draft"} /></td>
-                <td className="space-x-2 text-right">
-                  {l.status === "draft" && <>
-                    <Button onClick={() => review(l.id, "confirm")}>{t("chart.confirm")}</Button>
-                    <Button variant="ghost" onClick={() => review(l.id, "discard")}>{t("chart.discard")}</Button></>}
-                </td>
-              </tr>))}</tbody>
-          </table>)}
+        {drafts.length > 0 && <div className="mb-14"><Notice>{t("chart.draft_note")}</Notice></div>}
+        {chart.labs.length === 0 ? none : (
+          <div role="region" aria-label={t("chart.labs")} tabIndex={0} className="-mx-4 overflow-x-auto px-4">
+            <table className="w-full border-collapse text-left text-body-s">
+              <thead><tr className="font-num text-micro uppercase tracking-micro text-dim">{["test", "value", "range", "flag", "state"].map((k) => <th key={k} className="border-b border-rule pb-8 pr-14 font-normal">{t(`chart.col.${k}`)}</th>)}<th className="border-b border-rule pb-8" /></tr></thead>
+              <tbody>{chart.labs.map((l) => (
+                <tr key={l.id} className={cn("border-b border-rule last:border-b-0", l.status === "draft" && "bg-ink-wash")}>
+                  <td className="py-10 pr-14 font-semibold">{l.analyte}</td>
+                  <td className="pr-14 font-num">{l.value} {l.unit}</td>
+                  <td className="pr-14 font-num text-dim-2">{l.ref_low !== null || l.ref_high !== null ? `${l.ref_low ?? "-"} to ${l.ref_high ?? "-"}` : "-"}</td>
+                  <td className="pr-14"><FlagBadge flag={l.flag} /></td>
+                  <td className="pr-14"><StateBadge state={l.status === "confirmed" ? "confirmed" : "draft"} /></td>
+                  <td className="py-8">
+                    {l.status === "draft" && <div className="flex justify-end gap-8">
+                      <Button onClick={() => review(l.id, "confirm")}>{t("chart.confirm")}</Button>
+                      <Button variant="ghost" onClick={() => review(l.id, "discard")}>{t("chart.discard")}</Button></div>}
+                  </td>
+                </tr>))}</tbody>
+            </table>
+          </div>)}
       </Card>),
     visits: (
-      <div className="space-y-6">
+      <div className="flex flex-col gap-22">
         <Card title={t("chart.prescriptions")}>
-          {chart.rxs.length === 0 ? <p className="text-sm text-muted">{t("chart.rx_none")}</p> : (
-            <ul className="space-y-2 text-sm">{chart.rxs.map((r) => (
-              <li key={r.id} className="flex items-center justify-between gap-2">
-                <span><span className="font-data font-medium">{r.number ?? "-"}</span> <span className="text-muted">{r.items.filter((i) => i.action === "start").map((i) => i.name).join(", ")}</span></span>
-                <span className="flex items-center gap-2"><Badge tone={r.status === "signed" ? "confirmed" : r.status === "voided" ? "danger" : "draft"}>{t(`rx.status.${r.status}`)}</Badge>
+          {chart.rxs.length === 0 ? <Helper>{t("chart.rx_none")}</Helper> : (
+            <ul className={list}>{chart.rxs.map((r) => (
+              <li key={r.id} className={rowCls}>
+                <span><span className="font-num font-medium">{r.number ?? "-"}</span> <span className="text-dim-2">{r.items.filter((i) => i.action === "start").map((i) => i.name).join(", ")}</span></span>
+                <span className="flex items-center gap-8"><Badge tone={r.status === "signed" ? "confirmed" : r.status === "voided" ? "danger" : "draft"}>{t(`rx.status.${r.status}`)}</Badge>
                   {r.status !== "draft" && <Button variant="ghost" onClick={() => openFile(`/api/prescriptions/${r.id}/pdf`).catch((x) => setActionError(err(x)))}>{t("chart.open_pdf")}</Button>}</span>
               </li>))}</ul>)}
         </Card>
         {chart.visits.length === 0 ? <EmptyState message={t("chart.visits_empty")} /> : chart.visits.map((v) => (
-          <Card key={v.id} title={v.number ?? new Date(v.created_at).toLocaleDateString()}>
-            {v.machine_translated && <p className="mb-2"><Badge tone="draft">{t("chart.machine_translated")}</Badge></p>}
-            <ul className="list-disc space-y-1 pl-5 text-sm">{v.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+          <Card key={v.id} title={v.number ?? new Date(v.created_at).toLocaleDateString()} meta={v.machine_translated ? <Badge tone="draft">{t("chart.machine_translated")}</Badge> : undefined}>
+            <ul className="m-0 list-disc pl-18 text-body-s leading-[1.5]">{v.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
           </Card>))}
       </div>),
     documents: (
       <Card title={t("chart.documents")}>
-        {chart.docs.length === 0 ? <p className="text-sm text-muted">{t("common.none")}</p> : (
-          <ul className="divide-y divide-line text-sm">{chart.docs.map((d) => (
-            <li key={d.id} className="flex items-center justify-between py-2"><span>{d.filename}</span>
-              <span className="flex items-center gap-2"><Badge tone={d.status === "failed" ? "danger" : d.status === "processed" ? "confirmed" : "draft"}>{t(`chart.doc.status.${d.status}`)}</Badge>
-                {d.note && <span className="max-w-xs truncate text-xs text-muted" title={d.note}>{d.note}</span>}</span></li>))}</ul>)}
+        {chart.docs.length === 0 ? none : (
+          <ul className={list}>{chart.docs.map((d) => (
+            <li key={d.id} className={rowCls}><span className="inline-flex min-w-0 items-center gap-10"><Icon name="consults" size={15} /><span className="truncate">{d.filename}</span></span>
+              <span className="flex items-center gap-8"><Badge tone={d.status === "failed" ? "danger" : d.status === "processed" ? "confirmed" : "draft"}>{t(`chart.doc.status.${d.status}`)}</Badge>
+                {d.note && <span className="max-w-[16rem] truncate text-caption text-dim-2" title={d.note}>{d.note}</span>}</span></li>))}</ul>)}
       </Card>),
     careplan: (
       <Card title={t("chart.tab.careplan")}>
-        {chart.care.length === 0 ? <EmptyState message={t("chart.careplan_empty")} /> : (
-          <ul className="divide-y divide-line text-sm">{chart.care.map((c) => (
-            <li key={c.id} className="flex items-center justify-between gap-3 py-2"><span>{c.text}</span>
-              <span className="flex items-center gap-2">{c.due_on && <span className="font-data text-xs text-muted">{c.due_on}</span>}<Badge tone={c.status === "done" || c.status === "received" ? "confirmed" : "draft"}>{c.status}</Badge></span></li>))}</ul>)}
+        {chart.care.length === 0 ? <Helper>{t("chart.careplan_empty")}</Helper> : (
+          <ul className={list}>{chart.care.map((c) => (
+            <li key={c.id} className={rowCls}><span>{c.text}</span>
+              <span className="flex items-center gap-8">{c.due_on && <span className="font-num text-caption text-dim-2">{c.due_on}</span>}<Badge tone={c.status === "done" || c.status === "received" ? "confirmed" : "draft"}>{c.status}</Badge></span></li>))}</ul>)}
       </Card>),
   };
 
   return (
     <div>
       <RiskStrip allergies={chart.allergies} meds={chart.meds} conditions={chart.conditions} areas={chart.areas} allergiesKnown />
-      <Link href="/desk" className="text-sm text-neem-700 underline">{t("chart.back")}</Link>
-      <div className="mb-4 mt-2 flex flex-wrap items-start justify-between gap-3">
+      <Link href="/desk" className="inline-flex items-center gap-6 rounded-xs font-sans text-caption text-dim-2 underline underline-offset-[3px] transition-colors duration-hover ease-out hover:text-ink"><Icon name="chevronLeft" size={13} />{t("chart.back")}</Link>
+      <div className="mb-22 mt-10 flex flex-wrap items-start justify-between gap-14">
         <div>
-          <h1 className="font-display text-3xl font-semibold">{p.name ?? "?"}</h1>
-          <p className="text-sm text-muted">{[a !== null ? t("chart.age", { age: a }) : null, p.sex, p.blood_group].filter(Boolean).join(" · ")}</p>
+          <h1 className="m-0 font-disp text-h2 leading-[1.05] tracking-disp sm:text-h1">{p.name ?? "?"}</h1>
+          <p className="m-0 mt-8 font-num text-micro uppercase tracking-micro text-dim">{[a !== null ? t("chart.age", { age: a }) : null, p.sex, p.blood_group].filter(Boolean).join(" · ")}</p>
         </div>
         <Button onClick={async () => {
           setActionError(null);
@@ -177,17 +183,13 @@ function Chart() {
           catch (x) { setActionError(err(x)); }
         }}>{t("chart.start_consult")}</Button>
       </div>
-      {actionError && <div className="mb-4"><ErrorNote message={actionError} /></div>}
-      <div role="tablist" aria-label={p.name ?? ""} className="mb-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line">
+      {actionError && <div className="mb-22"><ErrorNote message={actionError} /></div>}
+      <div role="tablist" aria-label={p.name ?? ""} className="mb-22 flex gap-6 overflow-x-auto rounded-pill border-panel border-ink p-2 sm:inline-flex">
         {TABS.map((x) => (
           <button key={x} role="tab" aria-selected={tab === x} onClick={() => setTab(x)}
-            className={`press -mb-px whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium ${tab === x ? "border-neem-600 text-neem-700" : "border-transparent text-muted hover:text-ink"}`}>{t(`chart.tab.${x}`)}</button>))}
+            className={cn("whitespace-nowrap rounded-pill px-18 py-8 font-sans text-body-s transition-colors duration-hover ease-out", tab === x ? "bg-ink font-semibold text-bg" : "text-dim-2 hover:text-ink")}>{t(`chart.tab.${x}`)}</button>))}
       </div>
-      <div key={tab} role="tabpanel" className="anim-rise">{tabNode[tab]}</div>
+      <div key={tab} role="tabpanel" className="reveal-in">{tabNode[tab]}</div>
     </div>
   );
-}
-
-export default function PatientPage() {
-  return <Shell roles={["doctor"]}><Chart /></Shell>;
 }
