@@ -7,7 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
- * Label
+ * Sorted · Label
  *
  * LOCKED contrast rule, enforced by the variants below:
  *
@@ -23,6 +23,8 @@ const labelVariants = cva("inline-block select-none", {
     variant: {
       /** Mono micro-label. Uppercase, tracked. The only sanctioned use of --dim. */
       micro: "font-num text-label uppercase text-dim",
+      /** Row sub-label: the smaller mono caption over a field in a dense row or a filter bar. */
+      sub: "font-sans text-caption font-medium text-dim-2",
       /** Sentence-length helper text. Must be --dim-2. */
       helper: "font-sans text-caption text-dim-2",
       /** A field label proper. */
@@ -34,14 +36,9 @@ const labelVariants = cva("inline-block select-none", {
 
 const Label = React.forwardRef<
   React.ElementRef<typeof LabelPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> &
-    VariantProps<typeof labelVariants>
+  React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> & VariantProps<typeof labelVariants>
 >(({ className, variant, ...props }, ref) => (
-  <LabelPrimitive.Root
-    ref={ref}
-    className={cn(labelVariants({ variant }), className)}
-    {...props}
-  />
+  <LabelPrimitive.Root ref={ref} className={cn(labelVariants({ variant }), className)} {...props} />
 ));
 Label.displayName = LabelPrimitive.Root.displayName;
 

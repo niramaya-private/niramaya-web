@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { createPortal } from "react-dom";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -11,30 +10,26 @@ import { useT } from "@/i18n";
 import { rankByQuery, type Platform } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 import { Icon, type IconName } from "@/components/app/icons";
+import { dialogProps, OVERLAY_Z, OverlayPortal, useOverlay } from "@/components/app/overlay";
 import { KBD_CLASS, Keycaps } from "./Keycaps";
 import { firstField, goAndReveal, revealElement } from "./dom-actions";
+import { useAppNavigate } from "@/components/app/motion";
 import { readRecentPages, recentPage, routesFor } from "./nav";
+import { LinkButton } from "@/components/app/link-button";
 
 /**
  * The command palette (Cmd/Ctrl+K)
  *
- * One box for "take me there" and "do that": every screen, the handful of
- * actions a doctor reaches for across screens (scan a QR code, ask the
- * assistant, consults in progress), recent pages, and the patients who have
+ * One box for "take me there" and "do that": every screen, the handful of actions a doctor reaches for across
+ * screens (scan a QR code, ask the assistant, consults in progress), recent pages, and the patients who have
  * given access right now.
  *
- * THE COMBOBOX PATTERN. Focus never leaves the text field: the highlighted
- * result is announced through `aria-activedescendant`, arrows move it, Enter
- * runs it, Escape closes and focus goes back to wherever it was before the
- * palette opened. Moving real focus onto each option instead would make the
- * person lose their typing position on every arrow press.
- *
- * ON A PHONE it is a full-screen sheet with a visible Close, because a
- * centred box with the on-screen keyboard up leaves room for two results and
- * there is no Escape key to leave by.
+ * THE COMBOBOX PATTERN. Focus never leaves the text field: the highlighted result is announced through
+ * `aria-activedescendant`, arrows move it, Enter runs it, Escape closes and focus goes back to wherever it was
+ * before the palette opened.
  */
 
-type Group = "recent" | "actions" | "goto" | "patients" | "search";
+type Group = "recent" | "actions" | "goto" | "patients";
 
 interface PaletteItem {
   id: string;
@@ -60,9 +55,11 @@ export function CommandPalette({
   platform: Platform;
 }) {
   if (!open) return null;
-  // Portalled for the same reason `Modal` is: a sticky column later in the
-  // page would otherwise paint above the backdrop.
-  return createPortal(<PaletteDialog onClose={onClose} onOpenHelp={onOpenHelp} platform={platform} />, document.body);
+  return (
+    <OverlayPortal>
+      <PaletteDialog onClose={onClose} onOpenHelp={onOpenHelp} platform={platform} />
+    </OverlayPortal>
+  );
 }
 
 function buildItems({
@@ -116,7 +113,7 @@ function buildItems({
         id: "ask-assistant",
         group: "actions",
         label: t("palette.ask"),
-        icon: "assistant",
+        icon: "insights",
         keywords: words("palette.kw.ask"),
         run: () =>
           goAndReveal({
@@ -165,7 +162,7 @@ function buildItems({
       id: `patient:${p.id}`,
       group: "patients",
       label: p.name ?? p.id.slice(0, 8),
-      icon: "patients",
+      icon: "people",
       searchOnly: true,
       run: () => navigate(`/patients/${p.id}`),
     });
@@ -183,7 +180,7 @@ function PaletteDialog({
   onOpenHelp: () => void;
   platform: Platform;
 }) {
-  const router = useRouter();
+  const appNavigate = useAppNavigate();
   const pathname = usePathname() ?? "";
   const { t } = useT();
   const { user } = useAuth();
@@ -191,36 +188,35 @@ function PaletteDialog({
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const closeRef = React.useRef<HTMLButtonElement>(null);
   const baseId = React.useId().replace(/:/g, "");
   const listId = `${baseId}-results`;
 
-  // Focus in on open, and back on close to whatever had it: the row a person
-  // was on, the search box they were in. Mounted only while open, so this
-  // runs exactly once per opening.
-  React.useEffect(() => {
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    inputRef.current?.focus();
-    // Patients are the ones who have given access right now: the same list the desk shows.
-    api<DoctorPatient[]>("/api/doctor/patients").then((r) => setPatients(r.data)).catch(() => setPatients([]));
-    return () => {
-      if (previouslyFocused && previouslyFocused !== document.body && document.contains(previouslyFocused)) {
-        previouslyFocused.focus({ preventScroll: true });
-      }
-    };
-  }, []);
+  // Focus into the field on open, and back on close to whatever had it (the
+  // row a person was on, the search box they were in). Mounted only while
+  // open, so it is always open here.
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  useOverlay({ open: true, onClose, panelRef, initialFocus: () => inputRef.current });
 
   // Built once per opening: recent pages, the table density and the month on
   // screen are read as they are at that moment.
+  // Patients are the ones who have given access right now: the same list the desk shows.
+  React.useEffect(() => {
+    api<DoctorPatient[]>("/api/doctor/patients").then((r) => setPatients(r.data)).catch(() => setPatients([]));
+  }, []);
+
   const items = React.useMemo(
-    () => buildItems({ pathname, navigate: (href) => router.push(href), onOpenHelp, role: user?.role ?? "doctor", patients, t }),
-    [pathname, router, onOpenHelp, user?.role, patients, t]
+    () => buildItems({ pathname, navigate: (href) => appNavigate(href), onOpenHelp, role: user?.role ?? "doctor", patients, t }),
+    [pathname, appNavigate, onOpenHelp, user?.role, patients, t]
   );
 
   const trimmed = query.trim();
   const { groups, flat } = React.useMemo(() => {
-    const pool = trimmed ? items.filter((i) => i.group !== "recent") : items.filter((i) => !i.searchOnly);
-    const ranked = trimmed ? rankByQuery(pool, trimmed, (i) => [i.label, ...(i.keywords ?? [])]) : pool;
+    const pool = trimmed
+      ? items.filter((i) => i.group !== "recent")
+      : items.filter((i) => !i.searchOnly);
+    const ranked = trimmed
+      ? rankByQuery(pool, trimmed, (i) => [i.label, ...(i.keywords ?? [])])
+      : pool;
     // Groups appear in the order of their best result, so the top match is
     // always the first option (and what Enter runs), whichever group it is in.
     const order: Group[] = [];
@@ -240,7 +236,8 @@ function PaletteDialog({
   const optionId = React.useCallback((index: number) => `${baseId}-option-${index}`, [baseId]);
 
   React.useEffect(() => {
-    if (activeIndex >= 0) document.getElementById(optionId(activeIndex))?.scrollIntoView({ block: "nearest" });
+    if (activeIndex >= 0)
+      document.getElementById(optionId(activeIndex))?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, optionId]);
 
   // Closing first puts focus back where it was; the action then runs a frame
@@ -264,34 +261,32 @@ function PaletteDialog({
         e.preventDefault();
         if (activeIndex >= 0) choose(flat[activeIndex]);
         break;
-      case "Escape":
-        e.preventDefault();
-        e.stopPropagation();
-        onClose();
-        break;
-      case "Tab":
-        // Only two things in here take focus: the field and, on a phone, Close.
-        e.preventDefault();
-        if (closeRef.current && closeRef.current.getClientRects().length > 0) closeRef.current.focus();
-        break;
     }
   };
 
   return (
     <>
-      <div aria-hidden className="fixed inset-0 z-[52] bg-ink opacity-[.34]" onMouseDown={onClose} />
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("palette.title")}
+        aria-hidden
+        className={cn(
+          "scrim-in fixed inset-0",
+          OVERLAY_Z.paletteScrim,
+          "bg-[color-mix(in_srgb,var(--scrim)_calc(var(--scrim-modal)*100%),transparent)]"
+        )}
+        onMouseDown={onClose}
+      />
+      <div
+        ref={panelRef}
+        {...dialogProps({ label: t("palette.title") })}
         data-shortcuts-surface="palette"
         className={cn(
-          "reveal-in fixed inset-0 z-[53] flex flex-col bg-bg",
+          "reveal-in fixed inset-0 flex flex-col bg-surface",
+          OVERLAY_Z.palettePanel,
           "sm:inset-x-18 sm:bottom-auto sm:top-[12vh] sm:mx-auto sm:max-h-[76vh] sm:max-w-[600px]",
-          "sm:rounded-panel sm:border-panel sm:border-ink"
+          "sm:rounded-panel sm:border-hair sm:border-rule sm:shadow-[0_24px_60px_-28px_rgb(26_26_26/0.45)]"
         )}
       >
-        <div className="flex flex-none items-center gap-12 border-b border-ink px-18 py-14">
+        <div className="flex flex-none items-center gap-12 border-b border-rule px-18 py-14">
           <Icon name="search" size={17} className="flex-none text-dim-2" />
           <input
             ref={inputRef}
@@ -312,22 +307,11 @@ function PaletteDialog({
               setActive(0);
             }}
             onKeyDown={onInputKeyDown}
-            className="min-w-0 flex-1 bg-transparent font-sans text-input text-ink placeholder:text-dim-2 focus-visible:outline-none"
+            className="min-w-0 flex-1 bg-transparent font-sans text-input text-ink placeholder:text-dim-2 focus-visible:outline-none max-sm:-my-[11px] max-sm:min-h-44"
           />
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            onKeyDown={(e) => {
-              if (e.key === "Tab") {
-                e.preventDefault();
-                inputRef.current?.focus();
-              }
-            }}
-            className="tap flex-none rounded-xs bg-transparent p-0 font-sans text-caption text-dim-2 underline underline-offset-[3px] hover:text-ink sm:hidden"
-          >
+          <LinkButton onClick={onClose} className="flex-none sm:hidden">
             {t("common.close")}
-          </button>
+          </LinkButton>
         </div>
 
         <div
@@ -340,7 +324,10 @@ function PaletteDialog({
             const headingId = `${baseId}-group-${group.name}`;
             return (
               <div key={group.name} role="group" aria-labelledby={headingId} className="pt-10">
-                <div id={headingId} className="px-10 pb-4 font-num text-micro uppercase tracking-micro text-dim">
+                <div
+                  id={headingId}
+                  className="px-10 pb-4 font-sans text-caption font-semibold text-dim-2"
+                >
                   {t(`palette.group.${group.name}`)}
                 </div>
                 {group.items.map((item) => {
@@ -359,7 +346,7 @@ function PaletteDialog({
                       }}
                       onClick={() => choose(item)}
                       className={cn(
-                        "flex cursor-pointer items-center gap-12 rounded-sm px-10 py-6 text-body-s text-ink",
+                        "flex cursor-pointer items-center gap-12 rounded-sm px-10 py-6 text-body-s text-ink max-sm:min-h-44",
                         selected && "bg-ink-wash"
                       )}
                     >
@@ -372,7 +359,9 @@ function PaletteDialog({
                       >
                         <Icon name={item.icon} size={15} />
                       </span>
-                      <span className={cn("min-w-0 flex-1 truncate", selected && "font-semibold")}>{item.label}</span>
+                      <span className={cn("min-w-0 flex-1 truncate", selected && "font-semibold")}>
+                        {item.label}
+                      </span>
                       {item.shortcut ? (
                         <span aria-hidden className="hidden flex-none sm:inline-flex">
                           <Keycaps keys={item.shortcut} platform={platform} decorative />

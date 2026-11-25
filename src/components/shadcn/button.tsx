@@ -7,7 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
- * Button
+ * Sorted · Button
  *
  * shadcn/ui Button, retokenised onto the Sorted system. Three locked rules
  * live here and must not be edited away:
@@ -37,6 +37,9 @@ const buttonVariants = cva(
     "font-sans font-semibold",
     "border-panel border-ink rounded-pill",
     "cursor-pointer select-none",
+    // A thumb needs 44px. The sm size is 42px tall, so on a phone it grows to meet it; from `sm`
+    // up the desktop proportions are unchanged.
+    "max-sm:min-h-44",
     "transition-[transform,box-shadow,background-color,color] duration-press ease-out",
     "disabled:cursor-default",
     // Reduced motion: the press still reads, it just stops moving.
@@ -46,8 +49,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         /** Ink fill, cream text, the stamp. The only shadow in the system. */
-        primary:
-          "bg-ink text-bg shadow-stamp active:translate-y-2 active:shadow-stamp-pressed",
+        primary: "bg-ink text-bg shadow-stamp active:translate-y-2 active:shadow-stamp-pressed",
         /** Transparent fill, ink text, same stamp and same press. */
         ghost:
           "bg-transparent text-ink shadow-stamp active:translate-y-2 active:shadow-stamp-pressed",
@@ -61,12 +63,11 @@ const buttonVariants = cva(
       },
     },
     defaultVariants: { variant: "primary", size: "default" },
-  },
+  }
 );
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   /**
    * In flight. LOCKED: a busy button is NOT dimmed.
@@ -84,7 +85,10 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, busy = false, disabled, children, ...props }, ref) => {
+  (
+    { className, variant, size, asChild = false, busy = false, disabled, children, ...props },
+    ref
+  ) => {
     const Comp = asChild ? Slot : "button";
     return (
       <Comp
@@ -104,14 +108,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           // A genuinely disabled control (not busy) may dim: nothing is
           // being read from it.
           !busy && "disabled:opacity-[.55] disabled:shadow-stamp-pressed disabled:translate-y-2",
-          className,
+          className
         )}
         {...props}
       >
         {children}
       </Comp>
     );
-  },
+  }
 );
 Button.displayName = "Button";
 

@@ -36,7 +36,9 @@ export function Keycaps({
   return (
     <span className={cn("inline-flex items-center", className)}>
       {decorative ? null : (
-        <span className="sr-only">{alternatives.map((k) => describeShortcut(k, platform)).join(" or ")}</span>
+        <span className="sr-only">
+          {alternatives.map((k) => describeShortcut(k, platform)).join(` ${t("shortcuts.or")} `)}
+        </span>
       )}
       <span aria-hidden className="inline-flex flex-wrap items-center gap-4">
         {alternatives.map((k, ai) => (

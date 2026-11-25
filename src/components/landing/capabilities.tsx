@@ -93,8 +93,7 @@ export function Capabilities() {
           <li key={cap.id} className="l-cap border-b-hair border-rule">
             <Link
               href="/login"
-              data-cursor="ring"
-              className="cap-row group relative flex w-full items-start gap-14 px-14 py-22 lg:gap-18 lg:px-26 lg:py-32"
+                            className="cap-row group relative flex w-full items-start gap-14 px-14 py-22 lg:gap-18 lg:px-26 lg:py-32"
               style={{
                 ["--cap-fill" as string]: cap.accent,
                 ["--cap-on" as string]: cap.on,

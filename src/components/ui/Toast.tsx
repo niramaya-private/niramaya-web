@@ -2,17 +2,18 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
-import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
+import { cn } from "@/lib/utils";
 import { Icon } from "@/components/app/icons";
+import { LinkButton } from "@/components/app/link-button";
 
 /**
- * Toasts
+ * Sorted · toasts
  *
- * A toast here is a cream panel with the house 1.5px ink border and the notice
- * radius. No lift, no blur, no coloured fill behind the words: the shadow
- * policy has exactly one exception and it is the stamp under a button, not
- * this.
+ * A toast here is a small ink block (the `ink-stage` remap, so every token inside
+ * reads on dark) with the notice radius and a soft lift, because it arrives over
+ * whatever the page was showing and has to stand off it. No coloured fill behind
+ * the words.
  *
  * Success and failure are told apart by a BADGE, not by tinting the surface.
  * A green card and a red card differ only in hue, which is the one channel that
@@ -117,40 +118,42 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             className={cn(
-              "pointer-events-auto flex w-full max-w-[420px] items-start gap-12",
-              "rounded-notice border-panel border-ink bg-bg p-14 pr-12",
-              "animate-[toast-in_200ms_cubic-bezier(.23,1,.32,1)_both] motion-reduce:animate-none"
+              "ink-stage pointer-events-auto flex w-full max-w-[420px] items-start gap-12",
+              "rounded-notice p-14 pr-10 shadow-[0_14px_36px_-16px_rgb(26_26_26/0.5)]",
+              "animate-[toast-in_240ms_cubic-bezier(.23,1,.32,1)_both] motion-reduce:animate-none"
             )}
           >
             <span
               aria-hidden
               className={cn(
-                "mt-2 grid h-22 w-22 flex-none place-items-center rounded-pill border-panel border-ink",
-                t.variant === "error" ? "bg-alert text-bg" : "bg-bucket-invest text-ink"
+                "mt-2 grid h-22 w-22 flex-none place-items-center rounded-pill",
+                t.variant === "error" ? "bg-alert text-bg" : "bg-bucket-invest text-on-bucket"
               )}
             >
               <Icon name={t.variant === "error" ? "alert" : "check"} size={13} />
             </span>
-            <p className="m-0 min-w-0 flex-1 text-caption leading-[1.45] text-ink">{t.message}</p>
+            <p className="m-0 min-w-0 flex-1 pt-2 text-body-s leading-[1.4] text-ink">
+              {t.message}
+            </p>
             {t.action ? (
-              <button
-                type="button"
+              <LinkButton
                 // Lets the `u` shortcut press the newest Undo on offer.
                 data-toast-undo={t.action.undo ? "" : undefined}
                 onClick={() => {
                   t.action?.onClick();
                   dismiss(t.id);
                 }}
-                className="flex-none rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-[3px]"
+                tone="ink"
+                className="flex-none pt-2 text-body-s font-semibold"
               >
                 {t.action.label}
-              </button>
+              </LinkButton>
             ) : null}
             <button
               type="button"
               onClick={() => dismiss(t.id)}
               aria-label={tr("common.dismiss")}
-              className="grid h-22 w-22 flex-none place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:text-ink"
+              className="tap grid h-[26px] w-[26px] flex-none place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"
             >
               <Icon name="close" size={13} />
             </button>

@@ -5,7 +5,8 @@ import type { DraftMed, Rx } from "@/lib/types";
 import { LANGUAGES, useT } from "@/i18n";
 import { Badge, Button, Card, ErrorNote, HoldButton, Notice, StateBadge } from "@/components/ui";
 import { Input } from "@/components/shadcn/input";
-import { Field, Select, TextArea } from "@/components/app/form";
+import {Field, Select} from "@/components/app/form";
+import { Textarea } from "@/components/shadcn/textarea";
 import { Helper, SectionLabel } from "@/components/app/primitives";
 import { cn } from "@/lib/utils";
 import { MedicineEditor } from "./MedicineEditor";
@@ -66,10 +67,10 @@ export function RxPanel({ consultId, enabled, procedureBlocked = false }: { cons
       {draft && (
         <div className="mt-18 flex flex-col gap-14">
           <Field id="rx-advice" label={t("rx.advice")}>
-            <TextArea id="rx-advice" rows={2} value={plan.advice.join("\n")} onChange={(e) => { setPlan({ ...plan, advice: lines(e.target.value) }); setDirty(true); }} />
+            <Textarea id="rx-advice" rows={2} value={plan.advice.join("\n")} onChange={(e) => { setPlan({ ...plan, advice: lines(e.target.value) }); setDirty(true); }} />
           </Field>
           <Field id="rx-tests" label={t("rx.tests")}>
-            <TextArea id="rx-tests" rows={2} value={plan.tests.join("\n")} onChange={(e) => { setPlan({ ...plan, tests: lines(e.target.value) }); setDirty(true); }} />
+            <Textarea id="rx-tests" rows={2} value={plan.tests.join("\n")} onChange={(e) => { setPlan({ ...plan, tests: lines(e.target.value) }); setDirty(true); }} />
           </Field>
           <div className="flex items-center gap-12">
             <SectionLabel>{t("rx.follow_up")}</SectionLabel>
@@ -108,7 +109,7 @@ export function RxPanel({ consultId, enabled, procedureBlocked = false }: { cons
                 <p className="m-0 mt-6">{a.message}</p>
                 {a.requires_ack && (
                   <Field id={`ack-${a.key}`} label={t("rx.reason")} className="mt-10">
-                    <TextArea id={`ack-${a.key}`} className="px-18 py-10 text-body-s" rows={2} value={acks[a.key] ?? ""}
+                    <Textarea id={`ack-${a.key}`} className="px-18 py-10 text-body-s" rows={2} value={acks[a.key] ?? ""}
                       onChange={(e) => setAcks({ ...acks, [a.key]: e.target.value })} />
                   </Field>)}
               </li>))}

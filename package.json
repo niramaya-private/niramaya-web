@@ -15,7 +15,7 @@
     "clsx": "^2.1.1",
     "geist": "^1.7.2",
     "gsap": "^3.15.0",
-    "next": "^14.2.5",
+    "next": "^15.5.27",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "tailwind-merge": "^3.6.0",
@@ -27,7 +27,7 @@
     "@types/react-dom": "^18.3.7",
     "autoprefixer": "^10.4.20",
     "eslint": "^8.57.1",
-    "eslint-config-next": "14.2.5",
+    "eslint-config-next": "15.5.27",
     "postcss": "^8.4.41",
     "typescript": "^5.5.4"
   },

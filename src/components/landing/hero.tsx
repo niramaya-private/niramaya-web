@@ -136,8 +136,7 @@ export function Hero() {
         <span ref={ctaRef} className="l-hero-cta inline-block shrink-0">
           <Link
             href="/login"
-            data-cursor="ring"
-            className="stamp-on-ink inline-flex items-center whitespace-nowrap rounded-pill border-panel border-ink bg-bg px-26 py-10 font-sans text-body-s font-semibold text-ink"
+                        className="stamp-on-ink inline-flex items-center whitespace-nowrap rounded-pill border-panel border-ink bg-bg px-26 py-10 font-sans text-body-s font-semibold text-ink"
           >
             {t("land.signin")}
           </Link>
@@ -155,7 +154,7 @@ export function Hero() {
         </h1>
 
         <p
-          className="l-hero-figure figure mt-8 leading-none"
+          className="l-hero-figure money mt-8 leading-none"
           style={{ fontSize: "clamp(30px, 5.5vw, 74px)", letterSpacing: "-0.03em", color: "var(--bucket-guiltfree)" }}
         >
           <span ref={figureRef}>{draftWord}</span>

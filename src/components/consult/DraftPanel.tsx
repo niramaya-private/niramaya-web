@@ -4,7 +4,8 @@ import type { Draft, DraftData } from "@/lib/types";
 import { useT } from "@/i18n";
 import { Badge, Button, Card, Notice, StateBadge } from "@/components/ui";
 import { Input } from "@/components/shadcn/input";
-import { Field, TextArea } from "@/components/app/form";
+import {Field} from "@/components/app/form";
+import { Textarea } from "@/components/shadcn/textarea";
 import { Helper, SectionLabel } from "@/components/app/primitives";
 import { MedicineEditor } from "./MedicineEditor";
 
@@ -32,10 +33,10 @@ export function DraftPanel({ draft, busy, onDirty, onSave, onExtract, onConfirm 
         <div className="flex flex-col gap-14">
           {!confirmed && <Notice>{t("consult.draft_note")}</Notice>}
           <Field id="draft-complaints" label={t("consult.complaints")}>
-            <TextArea id="draft-complaints" rows={2} disabled={confirmed} value={d.complaints.join("\n")} onChange={(e) => change({ complaints: lines(e.target.value) })} />
+            <Textarea id="draft-complaints" rows={2} disabled={confirmed} value={d.complaints.join("\n")} onChange={(e) => change({ complaints: lines(e.target.value) })} />
           </Field>
           <Field id="draft-diagnosis" label={t("consult.diagnosis")}>
-            <TextArea id="draft-diagnosis" rows={2} disabled={confirmed} value={d.diagnosis.join("\n")} onChange={(e) => change({ diagnosis: lines(e.target.value) })} />
+            <Textarea id="draft-diagnosis" rows={2} disabled={confirmed} value={d.diagnosis.join("\n")} onChange={(e) => change({ diagnosis: lines(e.target.value) })} />
           </Field>
           <details className="rounded-panel border-hair border-rule p-14" open={!confirmed && d.medicines.some((m) => (m.needs_review?.length ?? 0) > 0)}>
             <summary className="cursor-pointer rounded-xs text-body-s font-semibold">{t("consult.medicines")} ({d.medicines.length}) <span className="ml-4 font-sans text-caption font-normal text-dim-2">{confirmed ? "" : t("consult.edit_meds")}</span></summary>
@@ -45,10 +46,10 @@ export function DraftPanel({ draft, busy, onDirty, onSave, onExtract, onConfirm 
             <div className="mt-14"><MedicineEditor meds={d.medicines} disabled={confirmed} onChange={(m) => change({ medicines: m })} /></div>
           </details>
           <Field id="draft-advice" label={t("consult.advice")}>
-            <TextArea id="draft-advice" rows={2} disabled={confirmed} value={d.advice.join("\n")} onChange={(e) => change({ advice: lines(e.target.value) })} />
+            <Textarea id="draft-advice" rows={2} disabled={confirmed} value={d.advice.join("\n")} onChange={(e) => change({ advice: lines(e.target.value) })} />
           </Field>
           <Field id="draft-tests" label={t("consult.tests")}>
-            <TextArea id="draft-tests" rows={2} disabled={confirmed} value={(d.tests ?? []).join("\n")} onChange={(e) => change({ tests: lines(e.target.value) })} />
+            <Textarea id="draft-tests" rows={2} disabled={confirmed} value={(d.tests ?? []).join("\n")} onChange={(e) => change({ tests: lines(e.target.value) })} />
           </Field>
           <div className="flex items-center gap-12">
             <SectionLabel>{t("consult.follow_up")}</SectionLabel>

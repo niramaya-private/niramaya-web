@@ -102,7 +102,7 @@ export function Rules() {
                 {row.source}
               </p>
             </div>
-            <p className="figure uppercase text-[clamp(13px,1.3vw,18px)]">{row.finding}</p>
+            <p className="money uppercase text-[clamp(13px,1.3vw,18px)]">{row.finding}</p>
           </li>
         ))}
       </ul>

@@ -198,7 +198,7 @@ export function SortStage() {
             >
               <div className="flex items-center gap-6 pb-8">
                 <LaneChip id={lane.id} size={18} />
-                <span className="l-lane-total figure truncate text-[11px] tabular-nums">
+                <span className="l-lane-total money truncate text-[11px] tabular-nums">
                   {lane.totalLabel}
                 </span>
               </div>
@@ -230,7 +230,7 @@ export function SortStage() {
                       <p className="hidden truncate pt-2 font-num text-micro uppercase tracking-micro text-dim lg:block">
                         {row.source}
                       </p>
-                      <p className="figure truncate pt-0 text-[9.5px] leading-tight lg:pt-6 lg:text-[12px]">
+                      <p className="money truncate pt-0 text-[9.5px] leading-tight lg:pt-6 lg:text-[12px]">
                         {t("chart.state.draft")}
                       </p>
                     </li>

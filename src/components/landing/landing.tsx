@@ -28,7 +28,6 @@
  * component and the markup ships in the HTML.
  */
 
-import { Cursor } from "./cursor";
 import { Hero } from "./hero";
 import { SortStage } from "./sort-stage";
 import { LaneRail } from "./lane-rail";
@@ -44,7 +43,6 @@ export function Landing() {
     // bleed, and an overflow ancestor above a ScrollTrigger pin is a classic
     // way to break pinning.
     <main className="w-full bg-bg">
-      <Cursor />
       <RefreshOnFonts />
       <Hero />
       <SortStage />

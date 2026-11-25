@@ -18,11 +18,27 @@
 export type Platform = "mac" | "other";
 
 const MODIFIER_ORDER = ["mod", "ctrl", "meta", "alt", "shift"] as const;
-const MODIFIER_KEYS = new Set(["meta", "control", "shift", "alt", "altgraph", "capslock", "fn", "os"]);
-const KEY_ALIASES: Record<string, string> = { esc: "escape", return: "enter", " ": "space", spacebar: "space" };
+const MODIFIER_KEYS = new Set([
+  "meta",
+  "control",
+  "shift",
+  "alt",
+  "altgraph",
+  "capslock",
+  "fn",
+  "os",
+]);
+const KEY_ALIASES: Record<string, string> = {
+  esc: "escape",
+  return: "enter",
+  " ": "space",
+  spacebar: "space",
+};
 
 /** Reads the platform once. iPads report "MacIntel", which is what we want: they have a Command key. */
-export function detectPlatform(nav: { platform?: string; userAgent?: string } | undefined = globalThis.navigator): Platform {
+export function detectPlatform(
+  nav: { platform?: string; userAgent?: string } | undefined = globalThis.navigator
+): Platform {
   const source = `${nav?.platform ?? ""} ${nav?.userAgent ?? ""}`;
   return /Mac|iPhone|iPad|iPod/i.test(source) ? "mac" : "other";
 }
@@ -40,7 +56,13 @@ function isSymbol(key: string): boolean {
 /** `"Shift+Mod+K"` becomes `"mod+shift+k"`. Throws on an empty chord, which is a typo in code. */
 export function canonicalChord(chord: string): string {
   // A chord of just "+" is the plus key; otherwise "+" separates parts.
-  const parts = chord === "+" ? ["+"] : chord.split("+").map((p) => p.trim()).filter(Boolean);
+  const parts =
+    chord === "+"
+      ? ["+"]
+      : chord
+          .split("+")
+          .map((p) => p.trim())
+          .filter(Boolean);
   if (parts.length === 0) throw new Error(`Empty shortcut chord in "${chord}"`);
   const key = normaliseKeyName(parts[parts.length - 1]);
   const mods = new Set(parts.slice(0, -1).map((p) => p.toLowerCase()));
@@ -50,11 +72,7 @@ export function canonicalChord(chord: string): string {
 
 /** `"g  D"` becomes `"g d"`: a sequence of canonical chords separated by one space. */
 export function canonicalSequence(keys: string): string {
-  return keys
-    .trim()
-    .split(/\s+/)
-    .map(canonicalChord)
-    .join(" ");
+  return keys.trim().split(/\s+/).map(canonicalChord).join(" ");
 }
 
 export interface KeyLike {
@@ -101,14 +119,25 @@ export function resolveKeyPress(
   if (buffer.length > 0) {
     const attempt = [...buffer, token].join(" ");
     if (sequences.includes(attempt)) return { run: attempt, buffer: [] };
-    if (sequences.some((s) => s.startsWith(`${attempt} `))) return { run: null, buffer: [...buffer, token] };
+    if (sequences.some((s) => s.startsWith(`${attempt} `)))
+      return { run: null, buffer: [...buffer, token] };
   }
   if (sequences.some((s) => s.startsWith(`${token} `))) return { run: null, buffer: [token] };
   if (sequences.includes(token)) return { run: token, buffer: [] };
   return { run: null, buffer: [] };
 }
 
-const NON_TEXT_INPUTS = new Set(["checkbox", "radio", "button", "submit", "reset", "image", "file", "color", "range"]);
+const NON_TEXT_INPUTS = new Set([
+  "checkbox",
+  "radio",
+  "button",
+  "submit",
+  "reset",
+  "image",
+  "file",
+  "color",
+  "range",
+]);
 
 /**
  * Whether a key press here is typing rather than a command.
@@ -123,7 +152,8 @@ export function isEditableElement(el: Element | null | undefined): boolean {
   if (html.isContentEditable) return true;
   const tag = html.tagName;
   if (tag === "TEXTAREA" || tag === "SELECT") return true;
-  if (tag === "INPUT") return !NON_TEXT_INPUTS.has(((html as HTMLInputElement).type || "text").toLowerCase());
+  if (tag === "INPUT")
+    return !NON_TEXT_INPUTS.has(((html as HTMLInputElement).type || "text").toLowerCase());
   return false;
 }
 
@@ -156,7 +186,9 @@ export function shortcutKeycaps(keys: string, platform: Platform): string[][] {
       (chord === "+" ? ["+"] : chord.split("+")).map((part) => {
         const label = KEY_LABELS[part];
         if (label) return label[platform];
-        return part.length === 1 ? part.toUpperCase() : part.charAt(0).toUpperCase() + part.slice(1);
+        return part.length === 1
+          ? part.toUpperCase()
+          : part.charAt(0).toUpperCase() + part.slice(1);
       })
     );
 }
@@ -192,7 +224,13 @@ export function fuzzyScore(term: string, text: string): number | null {
   const at = t.indexOf(q);
   if (at !== -1) {
     const wordStart = at === 0 || /[\s\-_/·(]/.test(t[at - 1]);
-    return 100 + (wordStart ? 40 : 0) + (at === 0 ? 20 : 0) - Math.min(at, 30) + (q.length === t.length ? 30 : 0);
+    return (
+      100 +
+      (wordStart ? 40 : 0) +
+      (at === 0 ? 20 : 0) -
+      Math.min(at, 30) +
+      (q.length === t.length ? 30 : 0)
+    );
   }
   let score = 0;
   let from = 0;
@@ -215,7 +253,11 @@ export function fuzzyScore(term: string, text: string): number | null {
  * Ties keep the order the items were given in, which is the order they are
  * meant to be read in when nothing is typed.
  */
-export function rankByQuery<T>(items: readonly T[], query: string, fields: (item: T) => string[]): T[] {
+export function rankByQuery<T>(
+  items: readonly T[],
+  query: string,
+  fields: (item: T) => string[]
+): T[] {
   const terms = fold(query).split(/\s+/).filter(Boolean);
   if (terms.length === 0) return [...items];
   const scored: { item: T; score: number; index: number }[] = [];
@@ -237,3 +279,19 @@ export function rankByQuery<T>(items: readonly T[], query: string, fields: (item
   return scored.sort((a, b) => b.score - a.score || a.index - b.index).map((s) => s.item);
 }
 
+/**
+ * Whether focus sits in an open disclosure (a popover, a menu) or on the
+ * button that opened it. Escape there belongs to that popup, which closes
+ * itself; a list clearing its selection on the same press would be a surprise.
+ */
+export function isInsideOpenPopup(el: Element | null | undefined): boolean {
+  if (!el || typeof el.closest !== "function") return false;
+  if (el.closest('[aria-expanded="true"][aria-controls]')) return true;
+  const doc = el.ownerDocument;
+  return Array.from(doc.querySelectorAll('[aria-expanded="true"][aria-controls]')).some(
+    (trigger) => {
+      const panel = doc.getElementById(trigger.getAttribute("aria-controls") ?? "");
+      return Boolean(panel && panel.contains(el));
+    }
+  );
+}

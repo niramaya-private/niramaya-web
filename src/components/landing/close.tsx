@@ -96,8 +96,7 @@ export function Close() {
         <span ref={ctaRef} className="l-close-cta mt-32 inline-block">
           <Link
             href="/login"
-            data-cursor="ring"
-            className="stamp-on-ink inline-flex items-center rounded-pill border-panel border-ink bg-bg px-44 py-18 font-sans text-body font-semibold text-ink"
+                        className="stamp-on-ink inline-flex items-center rounded-pill border-panel border-ink bg-bg px-44 py-18 font-sans text-body font-semibold text-ink"
           >
             {t("land.signin")}
           </Link>

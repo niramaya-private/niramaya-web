@@ -155,7 +155,7 @@ export default function PatientPage() {
       <Card title={t("chart.documents")}>
         {chart.docs.length === 0 ? none : (
           <ul className={list}>{chart.docs.map((d) => (
-            <li key={d.id} className={rowCls}><span className="inline-flex min-w-0 items-center gap-10"><Icon name="consults" size={15} /><span className="truncate">{d.filename}</span></span>
+            <li key={d.id} className={rowCls}><span className="inline-flex min-w-0 items-center gap-10"><Icon name="consult" size={15} /><span className="truncate">{d.filename}</span></span>
               <span className="flex items-center gap-8"><Badge tone={d.status === "failed" ? "danger" : d.status === "processed" ? "confirmed" : "draft"}>{t(`chart.doc.status.${d.status}`)}</Badge>
                 {d.note && <span className="max-w-[16rem] truncate text-caption text-dim-2" title={d.note}>{d.note}</span>}</span></li>))}</ul>)}
       </Card>),

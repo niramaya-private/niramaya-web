@@ -4,18 +4,11 @@ import * as React from "react";
 
 import type { Platform } from "@/lib/shortcuts";
 import { useT } from "@/i18n";
-import { Helper, Modal } from "@/components/app/primitives";
+import { Modal } from "@/components/app/primitives";
 import { Keycaps } from "./Keycaps";
 import type { ListedShortcut } from "./ShortcutProvider";
 
 /** Always documented, though the palette handles them itself rather than through the registry. */
-
-/**
- * The `?` overlay: every shortcut registered right now, by group.
- *
- * Read from the registry when it opens rather than written out by hand, so it
- * lists exactly what this page answers to and cannot drift from what the keys really do.
- */
 export function ShortcutHelp({
   open,
   onClose,
@@ -51,20 +44,30 @@ export function ShortcutHelp({
   }, [open, list, t]);
 
   return (
-    <Modal open={open} onClose={onClose} title={`§ ${t("shortcuts.title")}`} className="max-w-[760px]">
-      <div className="grid gap-x-32 gap-y-22 md:grid-cols-2">
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={t("shortcuts.title")}
+      description={t("shortcuts.note")}
+      className="max-w-[780px]"
+    >
+      <div className="md:columns-2 md:gap-x-32">
         {groups.map((group) => {
-          const headingId = `shortcut-group-${group.name.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+          const headingId = `shortcut-group-${group.name.replace(/\s+/g, "-").toLowerCase()}`;
           return (
-            <section key={group.name} aria-labelledby={headingId} className="min-w-0">
-              <h3 id={headingId} className="m-0 mb-6 font-num text-label font-normal uppercase tracking-label text-dim">
+            <section
+              key={group.name}
+              aria-labelledby={headingId}
+              className="mb-26 min-w-0 break-inside-avoid"
+            >
+              <h3 id={headingId} className="m-0 mb-4 font-sans text-body-s font-semibold text-ink">
                 {group.name}
               </h3>
               <dl className="m-0">
                 {group.items.map((item) => (
                   <div
                     key={`${item.keys.join(",")}-${item.description}`}
-                    className="flex items-center justify-between gap-14 border-t border-rule py-8 first:border-t-0"
+                    className="flex items-center justify-between gap-14 border-t border-rule py-10 first:border-t-0"
                   >
                     <dt className="min-w-0 text-body-s text-ink">{item.description}</dt>
                     <dd className="m-0 flex-none">
@@ -77,7 +80,6 @@ export function ShortcutHelp({
           );
         })}
       </div>
-      <Helper className="mt-18">{t("shortcuts.note")}</Helper>
     </Modal>
   );
 }

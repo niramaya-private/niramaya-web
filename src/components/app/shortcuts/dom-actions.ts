@@ -5,17 +5,10 @@
  * bring something into view, put focus in it, press a toast's Undo.
  *
  * These reach into the DOM by id rather than through props because the thing
- * they act on lives in a page the shell knows nothing about  * Transactions, the Connected apps panel in Settings), and threading a ref
+ * they act on lives in a page the shell knows nothing about (the add form on
+ * Transactions, the Connected apps panel in Settings), and threading a ref
  * from every page up to the shell would couple all of them to it.
  */
-
-const FIELD_SELECTOR =
-  "input:not([type=hidden]):not([disabled]):not(.sr-only), select:not([disabled]), textarea:not([disabled])";
-
-/** The first field a person would type into, inside `root`. */
-export function firstField(root: HTMLElement): HTMLElement | null {
-  return root.querySelector<HTMLElement>(FIELD_SELECTOR);
-}
 
 function prefersReducedMotion(): boolean {
   return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
@@ -36,7 +29,8 @@ export function revealElement(
 ): void {
   el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block });
   const target = focusTarget ?? el;
-  if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+  if (target.tabIndex < 0 && !target.hasAttribute("tabindex"))
+    target.setAttribute("tabindex", "-1");
   target.focus({ preventScroll: true });
 }
 
@@ -103,6 +97,14 @@ export function flushPendingReveal(pathname: string): () => void {
   };
   tick();
   return () => clearTimeout(timer);
+}
+
+const FIELD_SELECTOR =
+  "input:not([type=hidden]):not([disabled]):not(.sr-only), select:not([disabled]), textarea:not([disabled])";
+
+/** The first field a person can type into inside `root`. */
+export function firstField(root: HTMLElement): HTMLElement | null {
+  return root.querySelector<HTMLElement>(FIELD_SELECTOR);
 }
 
 /**

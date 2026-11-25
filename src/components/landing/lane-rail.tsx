@@ -130,7 +130,7 @@ export function LaneRail() {
           <span className="font-num text-micro uppercase tracking-micro text-dim-2">
             {t("land.rail.caption")}
           </span>
-          <span className="figure text-[clamp(18px,2.2vw,32px)] leading-none">
+          <span className="money text-[clamp(18px,2.2vw,32px)] leading-none">
             {t("land.rail.count", { n: SHARES.length })}
           </span>
         </div>
@@ -184,7 +184,7 @@ export function LaneRail() {
                 {t(`land.lane.${bucket.id}`)}
               </p>
               {bucket.id !== "followup" ? (
-                <p className="figure mt-6 text-[clamp(16px,1.7vw,26px)] leading-none">
+                <p className="money mt-6 text-[clamp(16px,1.7vw,26px)] leading-none">
                   {t("land.rail.lines", { n: bucket.lines })}
                 </p>
               ) : (

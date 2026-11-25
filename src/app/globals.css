@@ -7,6 +7,16 @@
 @tailwind utilities;
 
 @layer base {
+  /* NO SCROLLBARS, ANYWHERE. Every scrollable surface (the page, the sidebar, tables, lists,
+     dialogs, native selects) still scrolls with the wheel, trackpad, touch and keyboard; only the
+     bar itself is hidden, so the page has the same clean edge in every browser. */
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
   /* THE APP'S TOP BAR, AS ONE NUMBER.
      Below `lg` the DOCUMENT scrolls (see ProtectedLayout) and the top bar with
      the navigation in it is sticky over it, so anything else that sticks to
@@ -29,39 +39,22 @@
      win, and the kit stays the source of truth for everything else. */
   :root {
     --disp: var(--font-display), "Geist", system-ui, sans-serif;
-    /* Geist has no Indic glyphs: Devanagari, Malayalam and Tamil text falls through to the Noto families. */
+    /* Geist has no Indic glyphs: Devanagari, Malayalam and Tamil fall through to the Noto families. */
     --ui: var(--font-geist-sans), var(--font-devanagari), var(--font-malayalam), var(--font-tamil), system-ui, -apple-system, "Segoe UI", sans-serif;
     --num: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-
-    /* TWO EXTRA HUES FOR ONE SECTION.
-       The landing page's capability rows need six distinct floods and the lane palette only has four. These are the
-       fifth and sixth. Ink on them measures 3.32:1 and 3.46:1, so they carry CREAM (5.42:1 and 5.21:1). Landing
-       page only; they never return to a chip, a lane or anything behind the login.
-
-       DECLARED ON :root, NOT ON .on-ink. They were first written into the
-       `.on-ink` block, which scopes the dark sections, and the capability
-       rows sit on cream, so `var(--cap-violet)` resolved to nothing and two of
-       the six rows silently lost their flood entirely. A custom property is
-       only as available as the element it is declared on. */
-    --cap-violet: #8a4bd1;
-    --cap-crimson: #c43c63;
-
-    /* The hero board's cell tile: ink lifted just enough to read as a
-       physical flap in a grid rather than as floating characters. Derived,
-       not picked, so it tracks --ink if the ink ever moves. Plain fallback
-       first for browsers without color-mix(). */
-    --board-cell: #232323;
-
-    /* The authenticated app's panel ground: cream lifted a little toward white, so a panel reads as a sheet on the
-       page without a shadow. Derived from --bg, never picked. */
-    --panel: #fdfbfa;
-    --panel: color-mix(in srgb, var(--bg) 45%, white);
-    --board-cell: color-mix(in srgb, var(--bg) 6%, var(--ink));
   }
 
   html {
     background: var(--bg);
     color: var(--ink);
+  }
+
+  /* From lg the app shell is exactly one window tall and <main> scrolls, so the page behind it
+     has nothing to scroll: no chaining, no rubber-band bounce of the whole app at a list's end. */
+  @media (min-width: 1024px) {
+    html {
+      overscroll-behavior: none;
+    }
   }
 
   body {
@@ -81,7 +74,7 @@
     outline-offset: var(--focus-offset);
   }
 
-  /* Tabular figures everywhere a number can change under the reader. */
+  /* Tabular figures everywhere a rupee amount can appear. */
   .tabular {
     font-family: var(--num);
     font-variant-numeric: tabular-nums;
@@ -115,7 +108,7 @@
     --on-ink-hair: color-mix(in srgb, var(--bg) 22%, var(--ink));
   }
 
-  /* THE FOCUS RING INVERTS. `--focus` (#14199C) measures 1.37:1 against ink,
+  /* THE FOCUS RING INVERTS. `--focus` measures 1.37:1 against ink,
      so the global 2.5px ring is effectively invisible on these sections. It is
      RECOLOURED to cream (16.08:1), never removed, never `outline: none`. The
      width, the offset and the "always outward, never inset" rule are all
@@ -135,7 +128,7 @@
     border-color: var(--on-ink-hair, var(--bg));
   }
 
-  /* THE STAMP INVERTS. The single permitted shadow in this product is
+  /* THE STAMP INVERTS. The single permitted shadow in Sorted is
      `0 2px 0 var(--ink)`, a stamp, not a lift, and an ink shadow on an ink
      ground is nothing at all. On these sections the CTA is a cream pill and
      the stamp is drawn in `--bucket-guiltfree`.
@@ -153,14 +146,11 @@
      scale() and the composited scale desyncs from the shadow repaint, so the
      1.5px hard border visibly glitches. Both were real reported bugs. */
   .stamp-on-ink {
-    box-shadow: 0 2px 0 var(--bucket-guiltfree);
-    transition:
-      transform var(--dur-press) var(--ease-out),
-      box-shadow var(--dur-press) var(--ease-out);
+    box-shadow: none;
+    transition: transform var(--dur-press) var(--ease-out);
   }
   .stamp-on-ink:active:not([disabled]) {
-    transform: translateY(var(--stamp-offset));
-    box-shadow: 0 0 0 var(--bucket-guiltfree);
+    transform: translateY(1px);
   }
 
   /* THE HERO PLATE'S GROUND.
@@ -207,47 +197,26 @@
   }
 
   /* The legend sits at the foot of the board, outside the radial's reach, so
-     on a phone the four lane names landed directly on grid characters and
+     on a phone the four bucket names landed directly on grid characters and
      became unreadable. Same answer as the plate: a ground, not an effect,
      ink rising from the bottom edge, opaque under the type. */
-  /* THE ROOM RAIL. Segment widths are the sections' real shares of the visit, so
-     the progress indicator and the proportional bar are the same object: it
-     says where you are spatially rather than as "3 / 4", and teaches the split
-     while doing it. The room you are standing in fills ink; the rest sit at
-     their own colour, dimmed. `data-room` is written by the scrub. */
-  .l-rail-seg {
-    background: var(--rule);
-    transition: background-color 260ms var(--ease-out);
-  }
-  .l-rooms[data-room="0"] .l-rail-seg[data-i="0"],
-  .l-rooms[data-room="1"] .l-rail-seg[data-i="1"],
-  .l-rooms[data-room="2"] .l-rail-seg[data-i="2"],
-  .l-rooms[data-room="3"] .l-rail-seg[data-i="3"] {
-    background: var(--ink);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .l-rail-seg {
-      transition-duration: 1ms;
-    }
-  }
-
   .l-legend-ground {
     background: linear-gradient(to top, var(--ink) 0%, var(--ink) 62%, transparent 100%);
   }
 
-  /* THE BIG-LIST HOVER. A full-width capability row floods with its own
+  /* THE BIG-LIST HOVER. A full-width capability row floods with its bucket
      colour on hover AND on keyboard focus: focus is not an afterthought here,
      it is the same state. The flood is a scaleX on a colour layer from the
      left edge: transform only, never a width. The description NEVER animates
      opacity, so it is legible before, during and after, and to a reader that
      never triggers the state at all. */
   /* SIX ROWS, SIX FLOODS, NO REPEATS.
-     Colouring by lane gave two rows the same hue (four lanes, six rows).
+     Colouring by bucket gave two rows the same hue (four buckets, six rows).
      Flooding everything ink removed the repeat by removing the colour. Both
      were wrong in the same way: treating six capabilities as if they had to
-     be derived from four lanes. They don't: nothing in this section IS a
-     lane. Each row carries its own `--cap-fill` and its own `--cap-on` from
-     data.ts, four from the lane hues and two from the extra hues above. */
+     be derived from four buckets. They don't: nothing in this section IS a
+     bucket. Each row carries its own `--cap-fill` and its own `--cap-on` from
+     data.ts, four from the bucket hues and two from the retired chips. */
   .cap-row {
     isolation: isolate;
   }
@@ -363,38 +332,6 @@
       transform: none;
     }
   }
-
-  /* THE CUSTOM CURSOR hides the native one, but only while it is actually
-     being drawn. The class is added by the component after its
-     `(pointer: fine) and (prefers-reduced-motion: no-preference)` query
-     matches, and removed on unmount, so touch users, reduced-motion users and
-     anyone without JavaScript keep their arrow. */
-  html.nm-cursor,
-  html.nm-cursor * {
-    cursor: none !important;
-  }
-
-  /* THE CROSSHAIR. Its strokes are CASED in the component: ink beneath, cream
-     on top, so the mark stays legible on ink, on cream and on a saturated
-     bucket fill without a blend mode, and therefore without forcing a
-     full-document recomposite on every pointer move.
-     The centre only appears over something actionable; the arms rotate 45° at
-     the same time, so a plus becomes a cross. */
-  .nm-mark__eye {
-    opacity: 0;
-    transform-origin: center;
-    transition:
-      opacity 200ms var(--ease-out),
-      r 200ms var(--ease-out);
-  }
-  .nm-mark[data-hot="true"] .nm-mark__eye {
-    opacity: 1;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .nm-mark__eye {
-      transition-duration: 1ms;
-    }
-  }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -405,6 +342,16 @@
    person just caused it to.
    ══════════════════════════════════════════════════════════════════════════ */
 @layer utilities {
+  /* Redesign: a bordered container, pill, input or ghost button used to carry a 1.5px INK outline,
+     which read as sketchy. `border-panel border-ink` now draws a 1px --line hairline. Selected and
+     emphasised states use bg-ink or border-ink WITHOUT border-panel, so they keep their weight. */
+  .border-panel.border-ink {
+    border-color: var(--line);
+  }
+  .border-panel.border-ink:is(a, button):hover:not([disabled]) {
+    border-color: var(--ink);
+  }
+
   /* A toast arriving. It is the only thing on these screens that appears
      without being where the eye already was, so it gets 8px of travel to say
      "this is new", and no more. */
@@ -416,6 +363,65 @@
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+
+  /* Overlays. A dialog scales up from 97% and fades (180ms); on a phone it rises from the bottom
+     edge instead, as a sheet. A menu does the same from its trigger corner, shorter. The scrim only
+     fades. All three are removed under reduced motion. */
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      opacity: 0.6;
+      transform: translateY(28px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes scrim-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .modal-in {
+    animation: pop-in 180ms var(--ease-out) both;
+  }
+  .scrim-in {
+    animation: scrim-in 180ms var(--ease-out) both;
+  }
+  .menu-in {
+    transform-origin: top left;
+    animation: pop-in 140ms var(--ease-out) both;
+  }
+  .menu-in-right {
+    transform-origin: top right;
+  }
+  @media (max-width: 639px) {
+    .modal-in,
+    .menu-in {
+      transform-origin: bottom center;
+      animation: sheet-up 260ms var(--ease-drawer) both;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .modal-in,
+    .scrim-in,
+    .menu-in {
+      animation: none;
     }
   }
 
@@ -446,7 +452,7 @@
   /* A single element mounting where a person just caused it to: an inline
      edit form opening, a collapsed section expanding, a live preview
      appearing as they type. Same opacity-only fade as `row-in`, just
-     without the per-row stagger delay — there's only one thing appearing,
+     without the per-row stagger delay, there's only one thing appearing,
      not a list of them. Also what a loading-skeleton→real-content swap
      uses: the newly-mounted content block gets this once, not per row
      (the rows inside it get their own `row-stagger` instead). */
@@ -486,27 +492,213 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   CLINICAL SEVERITY · the one place red and amber are allowed to mean something
-   ══════════════════════════════════════════════════════════════════════════
-   Red (--alert) and amber (--bucket-fixed) only ever mean clinical risk. Everything else in the product uses the
-   rest of the palette. Colour is never the only signal: every severity also carries a word and a glyph.
-   The washes are derived from the tokens, never picked, so they follow the palette if it ever moves. */
+   THE SHELL · ink rail, page transition, shared states
+   ══════════════════════════════════════════════════════════════════════════ */
 @layer components {
-  .sev-stop {
-    border-color: var(--alert);
-    background: color-mix(in srgb, var(--alert) 7%, var(--bg));
+  /* THE RAIL SURFACE. The rail is ink in both themes, so the tokens that mean
+     "text on the page" are remapped for everything inside it. The bell, the
+     sign-out link and the shortcut hint need no changes of their own. */
+  .rail-surface {
+    --bg: var(--rail);
+    --ink: var(--rail-ink);
+    --line: var(--rail-wash);
+    --rule: var(--rail-wash);
+    --ink-wash: var(--rail-wash);
+    --dim: var(--rail-dim);
+    --dim-2: var(--rail-dim);
+    --focus: var(--rail-ink);
+    background: var(--rail);
+    color: var(--rail-ink);
+    scrollbar-width: none;
+    overscroll-behavior: contain;
   }
-  .sev-check {
-    border-color: var(--bucket-fixed);
-    background: color-mix(in srgb, var(--bucket-fixed) 14%, var(--bg));
+  .rail-surface::-webkit-scrollbar {
+    display: none;
   }
-  .sev-info {
-    border-color: var(--bucket-savings);
-    background: color-mix(in srgb, var(--bucket-savings) 10%, var(--bg));
+
+  /* ink-stage: a dark block inside a light page. It remaps the page tokens to the rail
+     tokens exactly as .rail-surface does (so text, hairlines, figures and focus rings read
+     correctly inside), WITHOUT the rail's scrollbar and overscroll rules. Use it on a
+     rounded container (e.g. `ink-stage rounded-card p-24`); never hand-pick cream-on-dark. */
+  .ink-stage {
+    --bg: var(--rail);
+    --ink: var(--rail-ink);
+    --line: var(--rail-wash);
+    --rule: var(--rail-wash);
+    --ink-wash: var(--rail-wash);
+    --dim: var(--rail-dim);
+    --dim-2: var(--rail-dim);
+    --focus: var(--rail-ink);
+    background: var(--rail);
+    color: var(--rail-ink);
   }
-  .sev-not-checked {
-    border-style: dashed;
-    border-color: var(--dim);
+
+  /* rise-in: the gentle one-shot entrance for a poster figure (opacity and a small lift).
+     Not for lists, not for anything re-triggered, never for a count-up. */
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.18em);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .rise-in {
+    animation: rise-in 520ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rise-in {
+      animation: none;
+    }
+  }
+
+  /* The sliding pill sits behind the links and is moved by transform only. */
+  .rail-pill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    border-radius: 999px;
+    background: var(--rail-ink);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition:
+      transform 480ms cubic-bezier(0.77, 0, 0.175, 1),
+      height 480ms cubic-bezier(0.77, 0, 0.175, 1),
+      opacity 160ms ease-out;
+  }
+  .rail-pill[data-ready="true"] {
+    opacity: 1;
+  }
+  .rail-pill[data-instant="true"] {
+    transition: none;
+  }
+
+  .rail-link {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    border-radius: 999px;
+    padding: 10px 14px;
+    color: var(--rail-dim);
+    font-size: 14.5px;
+    line-height: 1.25;
+    text-decoration: none;
+    transition:
+      color 150ms ease-out,
+      background-color 150ms ease-out;
+  }
+  .rail-link:hover {
+    background: var(--rail-wash);
+    color: var(--rail-ink);
+  }
+  .rail-link[aria-current="page"] {
     background: transparent;
+    color: var(--on-bucket);
+    font-weight: 600;
+    transition: color 140ms ease-out 200ms;
+  }
+  .rail-link[data-pill="off"][aria-current="page"] {
+    background: var(--rail-ink);
+    transition: none;
+  }
+  @media (max-width: 1023px) {
+    .rail-link {
+      min-height: 44px;
+    }
+  }
+  .rail-group-title {
+    margin: 0 14px 8px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    color: var(--rail-dim);
+  }
+  /* Short windows give up room in steps, rows first, then the group titles, so the rail only
+     scrolls on a window too short for twelve links. Each step keeps real air between rows. */
+  @media (min-width: 1024px) and (max-height: 880px) {
+    .rail-link {
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+    .rail-group-title {
+      margin-bottom: 6px;
+    }
+  }
+  @media (min-width: 1024px) and (max-height: 830px) {
+    .rail-group-title {
+      display: none;
+    }
+  }
+  @media (min-width: 1024px) and (max-height: 760px) {
+    .rail-link {
+      padding-top: 6px;
+      padding-bottom: 6px;
+      font-size: 14px;
+    }
+  }
+  @media (min-width: 1024px) and (max-height: 700px) {
+    .rail-link {
+      padding-top: 5px;
+      padding-bottom: 5px;
+    }
+  }
+  @media (min-width: 1024px) and (max-height: 620px) {
+    .rail-link {
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+  }
+}
+
+@layer utilities {
+  /* Skeleton shimmer: a moving highlight over --wash-like ink-wash. */
+  @keyframes sk-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+  .sk {
+    background: linear-gradient(
+      90deg,
+      var(--ink-wash) 25%,
+      color-mix(in srgb, var(--ink-wash) 55%, var(--surface)) 50%,
+      var(--ink-wash) 75%
+    );
+    background-size: 300% 100%;
+    animation: sk-shimmer 1.15s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sk {
+      animation: none;
+    }
+  }
+
+  /* useReveal: rests visible, hidden only while explicitly not yet revealed. */
+  .reveal-up {
+    transition:
+      opacity 520ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 520ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .reveal-up[data-revealed="false"] {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-up {
+      transition: none;
+    }
+    .reveal-up[data-revealed="false"] {
+      opacity: 1;
+      transform: none;
+    }
   }
 }

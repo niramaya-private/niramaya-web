@@ -22,11 +22,11 @@ export interface AppRoute {
 }
 
 export const APP_ROUTES: AppRoute[] = [
-  { href: "/desk", labelKey: "nav.desk", icon: "desk", key: "d", keywordsKey: "nav.kw.desk", groupKey: "nav.group.clinic", roles: ["doctor"] },
-  { href: "/patients", labelKey: "nav.patients_short", icon: "patients", key: "p", keywordsKey: "nav.kw.patients", groupKey: "nav.group.clinic", roles: ["doctor"] },
-  { href: "/consults", labelKey: "nav.consults", icon: "consults", key: "c", keywordsKey: "nav.kw.consults", groupKey: "nav.group.clinic", roles: ["doctor"] },
-  { href: "/assistant", labelKey: "nav.assistant", icon: "assistant", key: "a", keywordsKey: "nav.kw.assistant", groupKey: "nav.group.assist", roles: ["doctor"] },
-  { href: "/admin", labelKey: "nav.admin", icon: "admin", key: "m", keywordsKey: "nav.kw.admin", groupKey: "nav.group.admin", roles: ["admin"] },
+  { href: "/desk", labelKey: "nav.desk", icon: "overview", key: "d", keywordsKey: "nav.kw.desk", groupKey: "nav.group.clinic", roles: ["doctor"] },
+  { href: "/patients", labelKey: "nav.patients_short", icon: "people", key: "p", keywordsKey: "nav.kw.patients", groupKey: "nav.group.clinic", roles: ["doctor"] },
+  { href: "/consults", labelKey: "nav.consults", icon: "consult", key: "c", keywordsKey: "nav.kw.consults", groupKey: "nav.group.clinic", roles: ["doctor"] },
+  { href: "/assistant", labelKey: "nav.assistant", icon: "insights", key: "a", keywordsKey: "nav.kw.assistant", groupKey: "nav.group.assist", roles: ["doctor"] },
+  { href: "/admin", labelKey: "nav.admin", icon: "shield", key: "m", keywordsKey: "nav.kw.admin", groupKey: "nav.group.admin", roles: ["admin"] },
 ];
 
 export function routesFor(role: Role): AppRoute[] {
@@ -35,8 +35,8 @@ export function routesFor(role: Role): AppRoute[] {
 
 /** How a recently visited page is named in the palette (an i18n key), or null for a page not worth listing. */
 export function recentPage(path: string): { labelKey: string; icon: IconName } | null {
-  if (/^\/patients\/[^/]+$/.test(path)) return { labelKey: "palette.recent_chart", icon: "patients" };
-  if (/^\/consults\/[^/]+$/.test(path)) return { labelKey: "palette.recent_consult", icon: "consults" };
+  if (/^\/patients\/[^/]+$/.test(path)) return { labelKey: "palette.recent_chart", icon: "people" };
+  if (/^\/consults\/[^/]+$/.test(path)) return { labelKey: "palette.recent_consult", icon: "consult" };
   const route = APP_ROUTES.find((r) => r.href === path);
   return route ? { labelKey: route.labelKey, icon: route.icon } : null;
 }

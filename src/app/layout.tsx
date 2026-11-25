@@ -4,6 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 
 import "./globals.css";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { Providers } from "./providers";
 
 /**
@@ -22,7 +23,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${GeistSans.variable} ${GeistMono.variable} ${devanagari.variable} ${malayalam.variable} ${tamil.variable}`}>
+    // `data-theme` is set on <html> by the boot script before React runs, so the server markup and the client differ
+    // on purpose: suppress that one warning.
+    <html
+      lang="en"
+      className={`${display.variable} ${GeistSans.variable} ${GeistMono.variable} ${devanagari.variable} ${malayalam.variable} ${tamil.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>

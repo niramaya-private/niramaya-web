@@ -98,7 +98,7 @@ export function DraftPayoff() {
 
       <p
         ref={figureRef}
-        className="l-figure figure mt-8 leading-[0.82] tabular-nums"
+        className="l-figure money mt-8 leading-[0.82] tabular-nums"
         style={{ fontSize: "clamp(64px, 22vw, 340px)", letterSpacing: "-0.045em" }}
       >
         {formatLines(DRAFT_LINES)}

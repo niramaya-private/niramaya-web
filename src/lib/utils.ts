@@ -19,6 +19,18 @@ import { extendTailwindMerge } from "tailwind-merge";
  * mid-sign-in. Losing it is a real bug, not a cosmetic one, and it fails
  * silently, in production, on one platform.
  *
+ * The same blindness applied to the named spacing sizes. `chip` (30px), `track`
+ * (16px) and `rail` (232px) live in the preset's spacing scale, so tailwind-merge
+ * did not know `h-chip` is a HEIGHT, and an override never removed it:
+ *
+ *   twMerge("h-chip w-chip h-22 w-22") -> "h-chip w-chip h-22 w-22"  // both stay
+ *
+ * Which of the two the browser then used came down to the order Tailwind wrote
+ * them into the stylesheet, so `IconButton className="h-22 w-22"` rendered at
+ * 30px or 22px by accident of CSS order, never on purpose. The scale below is
+ * how the merge learns them, and the custom durations, grid tracks, tracking
+ * and animation follow for the same reason.
+ *
  * `input` is genuinely ambiguous: it is a font size in our scale AND a colour
  * in shadcn's variable bridge. We resolve it as a size, which is how the app
  * uses it.
@@ -31,6 +43,7 @@ const FONT_SIZES = [
   "body-s",
   "body",
   "input",
+  "h4",
   "h3",
   "h2",
   "h1",
@@ -44,6 +57,12 @@ const COLORS = [
   "ink",
   "rule",
   "ink-wash",
+  "surface",
+  "line",
+  "rail",
+  "rail-ink",
+  "rail-dim",
+  "rail-wash",
   "hero-field",
   "dim",
   "dim-2",
@@ -70,10 +89,16 @@ const COLORS = [
 const RADII = ["xs", "sm", "otp", "notice", "panel", "card", "pill"] as const;
 const BORDER_WIDTHS = ["hair", "panel", "tether", "icon", "focus", "display", "core"] as const;
 const SHADOWS = ["stamp", "stamp-pressed", "none"] as const;
+// The named sizes in the preset's `spacing` scale (the numeric rungs are already understood).
+const SPACINGS = ["chip", "track", "rail"] as const;
+const DURATIONS = ["press", "hover", "tooltip", "dropdown", "drawer", "modal"] as const;
+const GRID_COLUMNS = ["row", "row-tether"] as const;
+const TRACKINGS = ["disp", "num", "label", "micro"] as const;
 
 export const cn = (() => {
   const twMerge = extendTailwindMerge({
     extend: {
+      theme: { spacing: [...SPACINGS] },
       classGroups: {
         "font-size": [{ text: [...FONT_SIZES] }],
         "text-color": [{ text: [...COLORS] }],
@@ -90,11 +115,30 @@ export const cn = (() => {
         "border-w-b": [{ "border-b": [...BORDER_WIDTHS] }],
         "border-w-l": [{ "border-l": [...BORDER_WIDTHS] }],
         rounded: [{ rounded: [...RADII] }],
-        "shadow": [{ shadow: [...SHADOWS] }],
+        shadow: [{ shadow: [...SHADOWS] }],
         "outline-color": [{ outline: [...COLORS] }],
+        duration: [{ duration: [...DURATIONS] }],
+        "grid-cols": [{ "grid-cols": [...GRID_COLUMNS] }],
+        tracking: [{ tracking: [...TRACKINGS] }],
+        animate: [{ animate: ["chip-pulse"] }],
+        ease: [{ ease: ["drawer"] }],
       },
     },
   });
 
   return (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 })();
+
+/**
+ * The keyboard focus ring, spelled out on a control.
+ *
+ * The global `:focus-visible` rule in globals.css already draws exactly this
+ * (2.5px, --focus, 3px outward), so on most elements it is redundant. It is
+ * kept on fields and scroll regions on purpose, as the "equivalent
+ * replacement" that makes it safe for a component to override or reset the
+ * outline without ever leaving a control ringless. Kept in ONE place so the
+ * copies cannot drift; it stays a whole literal here because Tailwind only
+ * emits classes it can read in full.
+ */
+export const FOCUS_RING =
+  "focus-visible:outline-focus focus-visible:outline-[2.5px] focus-visible:outline-offset-[3px]";

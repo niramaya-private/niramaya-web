@@ -6,17 +6,27 @@ import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/i18n";
 
 /** How long Undo is on offer before the real request goes out. */
-export const UNDO_WINDOW_MS = 5000;
+const UNDO_WINDOW_MS = 5000;
 
 /**
  * An action with a way back, for an API that has no inverse.
  *
- * Confirming an assistant action cannot always be taken back on the server, so Undo is built by waiting:
- * the card settles at once, a toast offers Undo, and the real request only goes out once that offer has lapsed.
- * Undo is free because nothing was sent.
+ * Filing a pending transaction cannot be taken back on the server (there is
+ * no "unconfirm"), so Undo is built the same way `useUndoableDelete` builds
+ * it: the item leaves the screen at once, a toast offers Undo, and the real
+ * request only goes out once that offer has lapsed. Undo is free because
+ * nothing was sent.
  *
- * The caller reads `pendingIds` to show what is waiting. An id stays in it until its request has SETTLED.
- * A failed `run` should say so itself.
+ * The caller hides whatever is in `pendingIds` when it renders, rather than
+ * this hook editing a query cache: a refetch landing inside the window (the
+ * server still has the row) therefore cannot put the row back on screen, and
+ * the hook works for any list shape, paged or not.
+ *
+ * An id stays in `pendingIds` until its request has SETTLED, and `run` is
+ * expected to await its own cache invalidation before resolving, so a filed
+ * row never flashes back between the request finishing and the refetch
+ * landing. A failed `run` should say so itself; once it settles the row
+ * reappears.
  *
  * LEAVING COMMITS, IT NEVER CANCELS: an unmount (client navigation) sends
  * everything still waiting, and `pagehide` (reload, closed tab) does too with
@@ -25,7 +35,7 @@ export const UNDO_WINDOW_MS = 5000;
 export interface DelayedAction {
   /** Sends the real request. `keepalive` is true when the page is unloading. */
   run: (keepalive: boolean) => Promise<void>;
-  /** The toast line. */
+  /** The toast line, e.g. `Filed "Swiggy"`. */
   message: string;
 }
 

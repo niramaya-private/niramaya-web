@@ -10,8 +10,9 @@ import { Button } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
 import { Label } from "@/components/shadcn/label";
 import { Select } from "@/components/app/form";
-import { HeroConstellation } from "@/components/login/hero-constellation";
-import { Notice, type LoginError } from "@/components/login/notice";
+import { BucketCards } from "@/components/login/bucket-cards";
+import { LoginNotice, type LoginError } from "@/components/login/login-notice";
+import { LinkButton } from "@/components/app/link-button";
 import { OtpInput } from "@/components/login/otp-input";
 
 type Stage = "identifier" | "code";
@@ -39,6 +40,7 @@ function LoginForm() {
   const [dev, setDev] = useState(false);
   const [error, setError] = useState<LoginError | null>(null);
   const [wait, setWait] = useState(0);
+  const [done, setDone] = useState(false);
 
   // The double-submit guard lives in a ref as well as in state: two clicks inside one React batch both read the old
   // `busy === false`, and a duplicate request would invalidate the code already on its way.
@@ -115,6 +117,7 @@ function LoginForm() {
       run(async () => {
         try {
           const u = await signIn(identifier.trim(), value);
+          if (u.role === "doctor" || u.role === "admin") setDone(true);
           if (u.role === "doctor") router.replace("/desk");
           else if (u.role === "admin") router.replace("/admin");
           else {
@@ -139,20 +142,14 @@ function LoginForm() {
     setDev(false);
   }
 
+  // How far along the sign-in is, for the cards: a plausible identifier, a code sent, then each half of the digits.
+  const progress = stage === "identifier" ? (identifier.trim().length >= 3 ? 1 : 0) : code.length >= 6 ? 4 : code.length >= 3 ? 3 : 2;
+
   return (
     <main className="min-h-screen bg-bg text-ink">
-      <div className="mx-auto grid min-h-screen max-w-[1180px] items-center gap-64 px-22 py-44 lg:grid-cols-[1fr_minmax(0,420px)] lg:px-44">
-        {/* ── hero ─────────────────────────────────────────────────────── */}
-        <section className="order-1 flex flex-col items-center justify-center lg:order-none lg:items-start">
-          <HeroConstellation stage={stage} />
-          <p className="mt-32 max-w-[36ch] text-center font-sans text-body text-dim-2 lg:text-left">{t("login.hero_sub")}</p>
-          <p className="mt-14 text-center font-num text-micro uppercase tracking-micro text-dim lg:text-left">
-            {t("app.disclaimer_short")} {t("land.close.foot")}
-          </p>
-        </section>
-
+      <div className="mx-auto grid min-h-screen max-w-[1180px] content-center items-center gap-32 px-22 py-32 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-64 lg:px-44 lg:py-44">
         {/* ── form ─────────────────────────────────────────────────────── */}
-        <section className="order-0 w-full lg:order-none">
+        <section className="order-1 w-full lg:order-none">
           <div className="mb-32 flex items-center justify-end gap-14">
             <div className="w-[132px]">
               <label className="sr-only" htmlFor="lang">{t("nav.language")}</label>
@@ -169,7 +166,7 @@ function LoginForm() {
           </p>
 
           <div className="mt-32 flex flex-col gap-18">
-            {shown && <Notice ref={noticeRef} error={shown} />}
+            {shown && <LoginNotice ref={noticeRef} error={shown} />}
 
             {stage === "identifier" ? (
               <form
@@ -233,18 +230,22 @@ function LoginForm() {
                     </Button>
                   )}
                   <p className="m-0 font-sans text-caption text-dim-2">{t("login.resend_note")}</p>
-                  <button
-                    type="button"
-                    onClick={back}
-                    disabled={busy}
-                    className="self-start rounded-xs font-sans text-caption text-dim-2 underline underline-offset-[3px] transition-colors duration-hover ease-out hover:text-ink disabled:cursor-default disabled:opacity-[.55]"
-                  >
+                  <LinkButton onClick={back} disabled={busy} className="self-start disabled:cursor-default">
                     {t("login.change")}
-                  </button>
+                  </LinkButton>
                 </div>
               </form>
             )}
           </div>
+        </section>
+
+        {/* ── cards ────────────────────────────────────────────────────── */}
+        <section className="order-0 flex flex-col items-center lg:order-none lg:items-end">
+          <BucketCards progress={progress} done={done} className="h-auto w-full max-w-[240px] lg:max-w-[560px]" />
+          <p className="mt-24 hidden max-w-[36ch] text-right font-sans text-body text-dim-2 lg:block">{t("login.hero_sub")}</p>
+          <p className="mt-14 hidden text-right font-num text-micro uppercase tracking-micro text-dim lg:block">
+            {t("app.disclaimer_short")} {t("land.close.foot")}
+          </p>
         </section>
       </div>
     </main>

@@ -6,7 +6,8 @@ import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Badge, Button, Card, ErrorNote, Notice, SeverityBanner, SourceChip } from "@/components/ui";
 import { Input } from "@/components/shadcn/input";
-import { Field, Select, TextArea } from "@/components/app/form";
+import {Field, Select} from "@/components/app/form";
+import { Textarea } from "@/components/shadcn/textarea";
 import { Helper, SectionLabel } from "@/components/app/primitives";
 
 const AREAS = ["head", "eye", "ear", "nose", "mouth", "neck", "chest", "heart", "lung", "abdomen", "back", "spine", "pelvis", "shoulder", "arm", "elbow", "wrist", "hand", "hip", "thigh", "knee", "leg", "ankle", "foot", "skin", "other"];
@@ -109,7 +110,7 @@ export function ProcedurePanel({ consultId, patientId, enabled, onChange }: { co
               ) : (
                 <div className="mt-10 flex flex-wrap items-start gap-10">
                   <div className="min-w-[16rem] flex-1">
-                    <TextArea aria-label={t("proc.reason")} rows={2} placeholder={t("proc.reason_ph")} value={reasons[f.key] ?? ""} onChange={(e) => setReasons({ ...reasons, [f.key]: e.target.value })} className="px-18 py-10 text-body-s" />
+                    <Textarea aria-label={t("proc.reason")} rows={2} placeholder={t("proc.reason_ph")} value={reasons[f.key] ?? ""} onChange={(e) => setReasons({ ...reasons, [f.key]: e.target.value })} className="px-18 py-10 text-body-s" />
                   </div>
                   <Button variant="ghost" disabled={busy || (reasons[f.key] ?? "").trim().length < 10} onClick={() => record(f)}>{t("proc.record")}</Button>
                 </div>)}

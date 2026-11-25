@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 import { Button as BaseButton } from "@/components/shadcn/button";
 import { Icon, type IconName } from "@/components/app/icons";
 import { EmptyState as EmptyBlock, Helper, Notice as NoticeBlock, Panel, SectionLabel } from "@/components/app/primitives";
-import { TextArea } from "@/components/app/form";
+import {} from "@/components/app/form";
+import { Textarea } from "@/components/shadcn/textarea";
 
 /**
  * The Niramaya vocabulary, built on the shared surfaces in components/app and the shadcn primitives.
@@ -92,7 +93,7 @@ export function ConsentRequired({ patientId, onOpened }: { patientId?: string; o
         <div className="sev-stop mt-22 w-full rounded-panel border-panel p-18 text-left">
           <p className="m-0 text-body-s font-semibold">{t("bg.title")}</p>
           <Helper className="mt-4">{t("bg.note")}</Helper>
-          <TextArea aria-label={t("bg.reason")} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("bg.reason")} className="mt-12" />
+          <Textarea aria-label={t("bg.reason")} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("bg.reason")} className="mt-12" />
           {error && <p role="alert" className="m-0 mt-8 text-caption text-alert">{error}</p>}
           <div className="mt-14 flex flex-wrap gap-12">
             <Button variant="danger" disabled={busy || reason.trim().length < 15} onClick={open}>{t("bg.go")}</Button>
