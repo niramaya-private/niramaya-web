@@ -28,7 +28,7 @@ export function Card({ title, children, className = "" }: { title?: string; chil
 
 const tones = {
   draft: "border border-dashed border-muted/60 bg-transparent text-muted", confirmed: "bg-fine-bg text-fine", unknown: "bg-unknown-bg text-unknown",
-  danger: "bg-stop-bg text-stop", check: "bg-check-bg text-check", info: "bg-info-bg text-info", neutral: "bg-neem-50 text-neem-900",
+  danger: "bg-stop-bg text-stop", check: "bg-check-bg text-check", info: "bg-info-bg text-info", neutral: "bg-neem-50 text-ink",
 } as const;
 export function Badge({ tone = "neutral", children }: { tone?: keyof typeof tones; children: React.ReactNode }) {
   return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
