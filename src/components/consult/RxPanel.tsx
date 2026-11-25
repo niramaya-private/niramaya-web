@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import { api, ApiError, openFile } from "@/lib/api";
 import type { DraftMed, Rx } from "@/lib/types";
 import { LANGUAGES, useT } from "@/i18n";
-import { Badge, Button, Card, ErrorNote, StateBadge } from "@/components/ui";
+import { Badge, Button, Card, ErrorNote, HoldButton, StateBadge } from "@/components/ui";
 import { MedicineEditor } from "./MedicineEditor";
 
-const SEV = { critical: "danger", warning: "draft", info: "neutral" } as const;
+const SEV = { critical: "danger", warning: "check", info: "info" } as const;
 
-export function RxPanel({ consultId, enabled }: { consultId: string; enabled: boolean }) {
+export function RxPanel({ consultId, enabled, procedureBlocked = false }: { consultId: string; enabled: boolean; procedureBlocked?: boolean }) {
   const { t, err } = useT();
   const [rx, setRx] = useState<Rx | null>(null);
   const [items, setItems] = useState<DraftMed[]>([]);
@@ -62,10 +62,10 @@ export function RxPanel({ consultId, enabled }: { consultId: string; enabled: bo
       {draft && (
         <div className="mt-4 space-y-3">
           <label className="block text-sm font-medium">{t("rx.advice")}
-            <textarea className="mt-1 w-full rounded-md border border-line bg-white p-2 text-sm" rows={2} value={plan.advice.join("\n")}
+            <textarea className="mt-1 w-full rounded-md border border-line bg-surface p-2 text-sm" rows={2} value={plan.advice.join("\n")}
               onChange={(e) => { setPlan({ ...plan, advice: lines(e.target.value) }); setDirty(true); }} /></label>
           <label className="block text-sm font-medium">{t("rx.tests")}
-            <textarea className="mt-1 w-full rounded-md border border-line bg-white p-2 text-sm" rows={2} value={plan.tests.join("\n")}
+            <textarea className="mt-1 w-full rounded-md border border-line bg-surface p-2 text-sm" rows={2} value={plan.tests.join("\n")}
               onChange={(e) => { setPlan({ ...plan, tests: lines(e.target.value) }); setDirty(true); }} /></label>
           <label className="block text-sm font-medium">{t("rx.follow_up")}
             <input className="ml-2 h-9 w-24 rounded-md border border-line px-2 text-sm" type="number" min={1} max={365} value={plan.follow ?? ""}
@@ -93,7 +93,7 @@ export function RxPanel({ consultId, enabled }: { consultId: string; enabled: bo
                   {c.level === "partial" && <span className="text-xs text-muted">{t("rx.coverage.matched", { names: c.ingredients.join(" + ") })}</span>}
                 </li>))}
             </ul>)}
-          {alerts.length === 0 && !dirty && <p className="rounded-lg bg-ok-bg px-3 py-2 text-sm">{t("rx.no_alerts")}</p>}
+          {alerts.length === 0 && !dirty && <p className="rounded-lg border border-dashed border-muted/60 px-3 py-2 text-sm text-muted">{t("rx.no_alerts")}</p>}
           <ul className="space-y-2">
             {alerts.map((a) => (
               <li key={a.key} className="rounded-lg border border-line p-3 text-sm">
@@ -102,22 +102,23 @@ export function RxPanel({ consultId, enabled }: { consultId: string; enabled: bo
                 <p className="mt-1">{a.message}</p>
                 {a.requires_ack && (
                   <label className="mt-2 block text-xs text-muted">{t("rx.reason")}
-                    <textarea className="mt-1 w-full rounded-md border border-line bg-white p-2 text-sm text-ink" rows={2} value={acks[a.key] ?? ""}
+                    <textarea className="mt-1 w-full rounded-md border border-line bg-surface p-2 text-sm text-ink" rows={2} value={acks[a.key] ?? ""}
                       onChange={(e) => setAcks({ ...acks, [a.key]: e.target.value })} /></label>)}
               </li>))}
           </ul>
           {(rx.safety?.sources?.length ?? 0) > 0 && <p className="mt-2 text-xs text-muted">{t("rx.coverage.source", { name: rx.safety!.sources![0].name, licence: rx.safety!.sources![0].licence })}</p>}
-          <Button className="mt-3" disabled={busy || dirty || !ready || items.length === 0} onClick={() => run(async () => {
+          <HoldButton className="mt-3" disabled={busy || dirty || !ready || items.length === 0 || procedureBlocked} onConfirm={() => run(async () => {
             const { data } = await api<Rx>(`/api/prescriptions/${rx.id}/sign`, { body: { acknowledgements: acks } });
             apply({ ...data, safety: undefined });
-          })}>{t("rx.sign")}</Button>
+          })}>{t("rx.sign_hold")}</HoldButton>
           {!ready && needAck.length > 0 && <p className="mt-1 text-xs text-muted">{t("rx.sign_blocked")}</p>}
+          {procedureBlocked && <p className="mt-1 text-xs text-stop">{t("proc.sign_note")}</p>}
         </div>)}
 
       {rx.status === "signed" && (
         <div className="mt-5 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <select className="h-10 rounded-lg border border-line bg-white px-2 text-sm" value={pdfLang} onChange={(e) => setPdfLang(e.target.value)} aria-label={t("rx.pdf_language")}>
+            <select className="h-10 rounded-lg border border-line bg-surface px-2 text-sm" value={pdfLang} onChange={(e) => setPdfLang(e.target.value)} aria-label={t("rx.pdf_language")}>
               <option value="">{t("rx.pdf_default", { lang: rx.language })}</option>
               {Object.keys({ ...LANGUAGES, ta: 1, te: 1, kn: 1, bn: 1, mr: 1, ml: 1 }).map((l) => <option key={l} value={l}>{l}</option>)}</select>
             <Button disabled={busy} onClick={() => run(() => openFile(`/api/prescriptions/${rx.id}/pdf${pdfLang ? `?lang=${pdfLang}` : ""}`))}>{t("rx.open_pdf")}</Button>

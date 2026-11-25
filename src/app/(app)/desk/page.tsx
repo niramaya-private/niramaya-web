@@ -7,7 +7,7 @@ import { LiveFeed, type FeedStatus } from "@/lib/ws";
 import type { Appt, DoctorPatient, LiveEvent } from "@/lib/types";
 import { useT } from "@/i18n";
 import { Shell } from "@/components/Shell";
-import { Badge, Button, Card, ErrorNote, Field } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, ErrorNote, Field, PageHeader } from "@/components/ui";
 
 type Detector = { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
 
@@ -49,6 +49,8 @@ function CameraScan({ onCode }: { onCode: (c: string) => void }) {
   );
 }
 
+type Arrival = { patient_id: string; name: string; since: number; via: string; age?: number | null; reason?: string | null };
+
 function Desk() {
   const { t, err } = useT();
   const router = useRouter();
@@ -59,11 +61,11 @@ function Desk() {
   const [qr, setQr] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
 
   const loadPatients = useCallback(async () => {
     try { setPatients((await api<DoctorPatient[]>("/api/doctor/patients")).data); } catch (x) { setError(err(x)); }
   }, [err]);
-
   const loadQueue = useCallback(async () => {
     try { setQueue((await api<Appt[]>("/api/appointments")).data); } catch (x) { setError(err(x)); }
   }, [err]);
@@ -76,7 +78,8 @@ function Desk() {
       if (e.type === "qr_scan") { loadPatients(); loadQueue(); }
     }, setStatus);
     feed.start();
-    return () => feed.stop();
+    const tick = setInterval(() => setNow(Date.now()), 30000);
+    return () => { feed.stop(); clearInterval(tick); };
   }, [loadPatients, loadQueue]);
 
   async function open(code: string) {
@@ -88,68 +91,102 @@ function Desk() {
   }
   const onCamera = useCallback((c: string) => { setQr(c); open(c); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const tone = status === "open" ? "confirmed" : status === "closed" ? "danger" : "draft";
+  async function startConsult(patientId: string) {
+    setBusy(true); setError(null);
+    try {
+      const { data } = await api<{ id: string }>("/api/consults", { body: { patient_id: patientId } });
+      router.push(`/consults/${data.id}`);
+    } catch (x) { setError(err(x)); } finally { setBusy(false); }
+  }
+
+  // The hero is whoever arrived last. With no live scan it falls back to the first person already checked in.
+  const scan = events.find((e) => e.type === "qr_scan" && (e.data as { patient_id?: string }).patient_id);
+  const checked = queue.find((a) => a.status === "checked_in");
+  const arrival: Arrival | null = scan
+    ? { patient_id: (scan.data as { patient_id: string }).patient_id, name: (scan.data as { name?: string }).name ?? "?", since: new Date(scan.ts).getTime(), via: (scan.data as { via?: string }).via === "browser" ? t("desk.event.via_browser") : t("desk.event.via_device", { device: (scan.data as { device?: string }).device ?? "" }) }
+    : checked ? { patient_id: checked.patient_id, name: checked.patient_name ?? "?", since: new Date(checked.starts_at).getTime(), via: t("desk.appt.status.checked_in"), age: checked.age, reason: checked.reason } : null;
+  const waiting = arrival ? Math.max(0, Math.round((now - arrival.since) / 60000)) : 0;
+  const waitingList = queue.filter((a) => a.status === "checked_in" && a.patient_id !== arrival?.patient_id);
+  const online = status === "open";
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <h1 className="text-2xl font-semibold">{t("desk.title")}</h1>
-        <Badge tone={tone}>{t(`desk.status.${status}`)}</Badge>
-      </div>
+      <PageHeader title={t("desk.title")} purpose={t("desk.purpose")} />
       {error && <ErrorNote message={error} />}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card title={t("desk.feed.title")}>
-          {events.length === 0 ? <p className="text-sm text-muted">{t("desk.feed.empty")}</p> : (
-            <ul className="space-y-3" aria-live="polite">
-              {events.map((e) => {
-                const d = e.data as { patient_id?: string; name?: string; via?: string; device?: string };
-                return (
-                  <li key={e.seq} className="flex items-center justify-between gap-3 rounded-lg border border-line p-3">
-                    <div>
-                      <p className="font-medium">{t(`desk.event.${e.type}`, { name: d.name ?? "?" })}</p>
-                      <p className="text-xs text-muted">
-                        {new Date(e.ts).toLocaleTimeString()} · {d.via === "browser" ? t("desk.event.via_browser") : t("desk.event.via_device", { device: d.device ?? "" })}
-                      </p>
-                    </div>
-                    {d.patient_id && <Link className="text-sm font-medium text-neem-700 underline" href={`/patients/${d.patient_id}`}>{t("desk.open_chart")}</Link>}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Card>
+      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
-          <Card title={t("desk.scan.title")}>
-            <form onSubmit={(e) => { e.preventDefault(); open(qr); }} className="space-y-3">
+          {arrival ? (
+            <section key={arrival.patient_id} className="anim-slide rounded-xl border border-neem-300 bg-surface p-6" aria-label={t("desk.next")}>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t("desk.next")}</p>
+              <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-4xl font-semibold">{arrival.name}</h2>
+                  <p className="mt-1 text-sm text-muted">{[arrival.age ? t("desk.age", { age: arrival.age }) : null, arrival.reason, arrival.via].filter(Boolean).join(" · ")}</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-display text-5xl font-semibold leading-none text-saffron">{waiting}</p>
+                  <p className="mt-1 text-xs text-muted">{t("desk.minutes_waiting")}</p>
+                </div>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Button disabled={busy} onClick={() => startConsult(arrival.patient_id)}>{t("desk.start_consult")}</Button>
+                <Link href={`/patients/${arrival.patient_id}`} className="press inline-flex h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:bg-neem-50">{t("desk.open_chart")}</Link>
+              </div>
+            </section>
+          ) : (
+            <EmptyState message={t("desk.empty")} action={<a href="#scan" className="text-sm font-medium text-neem-700 underline">{t("desk.scan.title")}</a>} />
+          )}
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card title={t("desk.waiting")}>
+              {waitingList.length === 0 ? <p className="text-sm text-muted">{t("desk.waiting_empty")}</p> : (
+                <ul className="divide-y divide-line text-sm">
+                  {waitingList.map((a) => (
+                    <li key={a.id} className="flex items-center justify-between gap-2 py-2">
+                      <Link className="font-medium hover:underline" href={`/patients/${a.patient_id}`}>{a.patient_name ?? "?"}</Link>
+                      <Badge tone="confirmed">{t("desk.appt.status.checked_in")}</Badge>
+                    </li>))}
+                </ul>)}
+            </Card>
+            <Card title={t("desk.queue")}>
+              {queue.length === 0 ? <p className="text-sm text-muted">{t("desk.queue_empty")}</p> : (
+                <ul className="divide-y divide-line text-sm">
+                  {queue.map((a) => (
+                    <li key={a.id} className="flex items-center justify-between gap-2 py-2">
+                      <span><span className="font-data">{new Date(a.starts_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span> {a.patient_name ?? "?"}{a.reason ? <span className="text-muted"> · {a.reason}</span> : null}</span>
+                      <Badge tone={a.status === "checked_in" ? "confirmed" : a.status === "booked" ? "neutral" : "draft"}>{t(`desk.appt.status.${a.status}`)}</Badge>
+                    </li>))}
+                </ul>)}
+            </Card>
+          </div>
+        </div>
+
+        <aside className="space-y-6">
+          <Card title={t("desk.device")}>
+            <p className="flex items-center gap-2 text-sm"><span aria-hidden className={`inline-block h-2 w-2 rounded-full ${online ? "bg-fine anim-pulse" : "bg-muted"}`} />{online ? t("nav.device_online") : t(`desk.status.${status}`)}</p>
+            {events[0] && <p className="mt-1 text-xs text-muted">{t(`desk.event.${events[0].type}`, { name: (events[0].data as { name?: string }).name ?? "?" })}, {new Date(events[0].ts).toLocaleTimeString()}</p>}
+          </Card>
+          <Card title={t("desk.my_patients")}>
+            {patients.length === 0 ? <p className="text-sm text-muted">{t("common.none")}</p> : (
+              <ul className="divide-y divide-line">
+                {patients.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                    <Link className="font-medium text-neem-700 hover:underline" href={`/patients/${p.id}`}>{p.name ?? p.id.slice(0, 8)}</Link>
+                    <span className="font-data text-xs text-muted">{new Date(p.access_expires_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                  </li>))}
+              </ul>)}
+          </Card>
+          <details id="scan" className="rounded-xl border border-line bg-surface p-5">
+            <summary className="cursor-pointer font-display text-lg font-semibold">{t("desk.scan.title")}</summary>
+            <form onSubmit={(e) => { e.preventDefault(); open(qr); }} className="mt-3 space-y-3">
               <Field label={t("desk.scan.label")} placeholder={t("desk.scan.placeholder")} value={qr} onChange={(e) => setQr(e.target.value)} />
               <div className="flex flex-wrap items-start gap-3">
                 <Button type="submit" disabled={busy || qr.trim().length < 10}>{t("desk.scan.submit")}</Button>
                 <CameraScan onCode={onCamera} />
               </div>
             </form>
-          </Card>
-          <Card title={t("desk.queue")}>
-            {queue.length === 0 ? <p className="text-sm text-muted">{t("desk.queue_empty")}</p> : (
-              <ul className="divide-y divide-line text-sm">
-                {queue.map((a) => (
-                  <li key={a.id} className="flex items-center justify-between gap-2 py-2">
-                    <span><span className="font-medium">{new Date(a.starts_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span> {a.patient_name ?? "?"}{a.age ? `, ${a.age}` : ""}{a.reason ? <span className="text-muted"> · {a.reason}</span> : null}</span>
-                    <Badge tone={a.status === "checked_in" ? "confirmed" : a.status === "booked" ? "neutral" : "draft"}>{t(`desk.appt.status.${a.status}`)}</Badge>
-                  </li>))}
-              </ul>)}
-          </Card>
-          <Card title={t("desk.my_patients")}>
-            {patients.length === 0 ? <p className="text-sm text-muted">{t("common.none")}</p> : (
-              <ul className="divide-y divide-line">
-                {patients.map((p) => (
-                  <li key={p.id} className="flex items-center justify-between py-2 text-sm">
-                    <Link className="font-medium text-neem-700 underline" href={`/patients/${p.id}`}>{p.name ?? p.id.slice(0, 8)}</Link>
-                    <span className="text-muted">{t("desk.access_until", { time: new Date(p.access_expires_at).toLocaleTimeString() })}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        </div>
+          </details>
+        </aside>
       </div>
     </div>
   );

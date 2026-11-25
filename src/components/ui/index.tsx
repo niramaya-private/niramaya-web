@@ -1,5 +1,5 @@
 "use client";
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/i18n";
 
 export function Button({ variant = "primary", className = "", ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "danger" }) {
@@ -78,15 +78,15 @@ export function SourceChip({ label, onClick }: { label: string; onClick?: () => 
 }
 
 const sevStyle = {
-  stop: "border-stop bg-stop-bg text-ink", check: "border-check bg-check-bg text-ink", info: "border-info bg-info-bg text-ink", not_checked: "border-dashed border-muted/60 bg-transparent text-ink",
+  stop: "border-stop bg-stop-bg text-ink", resolved: "border-info bg-info-bg text-ink", check: "border-check bg-check-bg text-ink", info: "border-info bg-info-bg text-ink", not_checked: "border-dashed border-muted/60 bg-transparent text-ink",
 } as const;
-const sevText = { stop: "text-stop", check: "text-check", info: "text-info", not_checked: "text-muted" } as const;
+const sevText = { resolved: "text-info", stop: "text-stop", check: "text-check", info: "text-info", not_checked: "text-muted" } as const;
 export type Severity = keyof typeof sevStyle;
 
 /** A clinical finding. Colour is never the only signal: each severity has an icon and a word. */
 export function SeverityBanner({ severity, title, children, className = "" }: { severity: Severity; title: React.ReactNode; children?: React.ReactNode; className?: string }) {
   const { t } = useT();
-  const icon = { stop: "!", check: "!", info: "i", not_checked: "-" }[severity];
+  const icon = { stop: "!", resolved: "\u2713", check: "!", info: "i", not_checked: "-" }[severity];
   return (
     <div role={severity === "stop" ? "alert" : undefined} className={`anim-rise rounded-lg border p-3 text-sm ${sevStyle[severity]} ${className}`}>
       <div className="flex items-start gap-2">
@@ -137,4 +137,29 @@ export function DisclaimerBar() {
 export function Mascot({ state = "idle", size = 40 }: { state?: string; size?: number }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={`/nirmaya/nirmaya-${state}.svg`} alt="" width={size} height={size} />;
+}
+
+/** Hold to confirm: a one second press with a progress fill, so a signature cannot happen by accident. Space or Enter held works too. */
+export function HoldButton({ children, onConfirm, disabled, ms = 1000, className = "" }: { children: React.ReactNode; onConfirm: () => void; disabled?: boolean; ms?: number; className?: string }) {
+  const [p, setP] = useState(0);
+  const raf = useRef<number | null>(null);
+  const start = useRef(0);
+  const done = useRef(false);
+  const stop = () => { if (raf.current) cancelAnimationFrame(raf.current); raf.current = null; setP(0); };
+  const tick = () => {
+    const v = Math.min(1, (performance.now() - start.current) / ms);
+    setP(v);
+    if (v >= 1) { if (!done.current) { done.current = true; onConfirm(); } raf.current = null; return; }
+    raf.current = requestAnimationFrame(tick);
+  };
+  const begin = () => { if (disabled || raf.current) return; done.current = false; start.current = performance.now(); raf.current = requestAnimationFrame(tick); };
+  useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
+  return (
+    <button type="button" disabled={disabled} onPointerDown={begin} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+      onKeyDown={(e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); begin(); } }} onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") stop(); }}
+      className={`press relative inline-flex h-10 select-none items-center justify-center overflow-hidden rounded-lg bg-neem-600 px-4 text-sm font-medium text-white disabled:opacity-50 ${className}`}>
+      <span aria-hidden className="absolute inset-y-0 left-0 bg-neem-900/50" style={{ width: `${p * 100}%` }} />
+      <span className="relative">{children}</span>
+    </button>
+  );
 }

@@ -9,14 +9,14 @@ const FREQ = [
   { key: "four", times: ["07:00", "12:00", "17:00", "22:00"] }, { key: "night", times: ["21:00"] },
 ] as const;
 const QUICK_DAYS = [3, 5, 7, 10, 14, 30];
-const cell = "h-9 w-full rounded-md border border-line bg-white px-2 text-sm";
+const cell = "h-9 w-full rounded-md border border-line bg-surface px-2 text-sm";
 
 export const blankMed = (): DraftMed => ({ name: "", dose_text: "", times: ["08:00"], duration_days: 5, food: null, action: "start" });
 
 function Chip({ on, disabled, onClick, children }: { on: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" disabled={disabled} aria-pressed={on} onClick={onClick}
-      className={`min-h-8 rounded-full border px-3 text-xs font-medium focus-visible:outline-2 disabled:opacity-60 ${on ? "border-neem-700 bg-neem-700 text-white" : "border-line bg-white text-ink hover:bg-neem-50"}`}>
+      className={`min-h-8 rounded-full border px-3 text-xs font-medium focus-visible:outline-2 disabled:opacity-60 ${on ? "border-neem-700 bg-neem-700 text-white" : "border-line bg-surface text-ink hover:bg-neem-50"}`}>
       {children}
     </button>
   );
@@ -55,7 +55,7 @@ export function MedicineEditor({ meds, onChange, disabled }: { meds: DraftMed[];
                 <div><p className="mb-1 text-xs text-muted">{t("rx.how_long")}</p>
                   <div className="flex flex-wrap items-center gap-1">
                     {QUICK_DAYS.map((n) => <Chip key={n} on={m.duration_days === n} disabled={disabled} onClick={() => set(i, { duration_days: n })}>{t("rx.days_short", { n })}</Chip>)}
-                    <input aria-label={t("rx.days")} className="ml-2 h-9 w-20 rounded-md border border-line bg-white px-2 text-sm" type="number" min={1} max={365} value={m.duration_days ?? ""} disabled={disabled}
+                    <input aria-label={t("rx.days")} className="ml-2 h-9 w-20 rounded-md border border-line bg-surface px-2 text-sm" type="number" min={1} max={365} value={m.duration_days ?? ""} disabled={disabled}
                       onChange={(e) => set(i, { duration_days: e.target.value ? Number(e.target.value) : null })} />
                   </div></div>
                 <div><p className="mb-1 text-xs text-muted">{t("rx.food")}</p>

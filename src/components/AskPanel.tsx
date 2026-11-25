@@ -48,7 +48,7 @@ export function AskPanel({ patientId }: { patientId: string }) {
     <Card title={t("ask.title")}>
       <p className="mb-3 text-xs text-muted">{t("ask.help")}</p>
       <form onSubmit={ask} className="flex gap-2">
-        <input className="h-10 flex-1 rounded-lg border border-line bg-white px-3 text-sm" value={q} maxLength={500} onChange={(e) => setQ(e.target.value)}
+        <input className="h-10 flex-1 rounded-lg border border-line bg-surface px-3 text-sm" value={q} maxLength={500} onChange={(e) => setQ(e.target.value)}
           placeholder={t("ask.placeholder")} aria-label={t("ask.placeholder")} />
         <Button type="submit" disabled={busy || q.trim().length < 2}>{busy ? t("ask.thinking") : t("ask.send")}</Button>
       </form>

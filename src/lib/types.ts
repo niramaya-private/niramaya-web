@@ -34,3 +34,17 @@ export interface Rx {
   diagnosis: string[]; advice: string[]; tests?: string[]; follow_up_days: number | null; items: RxItem[]; safety?: Safety; created_at: string; signed_at: string | null;
 }
 export interface Appt { id: string; starts_at: string; status: string; reason: string | null; patient_id: string; patient_name: string | null; age: number | null }
+export interface BodyArea { id: string; area: string; side: "left" | "right" | "both" | null; status: "unwell" | "operated" | "implant"; note: string | null; source: string; confirmed: boolean; noted_at: string }
+export interface CareItem { id: string; kind: "advice" | "test" | "follow_up"; text: string; due_on: string | null; status: string }
+export interface VisitSummary { id: string; number: string | null; language: string; lines: string[]; machine_translated: boolean; created_at: string }
+export interface Finding {
+  key: string; kind: string; severity: "stop" | "check" | "info" | "not_checked"; title: string; why: string; rule_id: string; rule_reviewed: boolean;
+  sources: { type: string; id: string; label: string }[]; ask_patient: boolean; requires_reason: boolean;
+  override: { reason: string; approval: string | null; resolved: boolean } | null; patient_answer: string | null;
+}
+export interface ProcedureCheck {
+  id: string; consult_id: string; procedure: string; summary: "stop" | "check" | "nothing_found"; findings: Finding[];
+  coverage: { checked: string[]; not_checked: string[]; statement: string | null; ruleset: { engine: string; reviewed: boolean } };
+  open_stops: number; can_proceed: boolean; patient_asked: number; patient_answered: number; notice: string;
+}
+export interface ProcedureInfo { id: string; name: string; category: string; aliases: string[]; laterality: boolean; bleeding_risk: string }

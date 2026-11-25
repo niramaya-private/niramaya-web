@@ -6,7 +6,7 @@ import { Badge, Button, Card, StateBadge } from "@/components/ui";
 import { MedicineEditor } from "./MedicineEditor";
 
 const lines = (v: string) => v.split("\n").map((x) => x.trim()).filter(Boolean);
-const box = "w-full rounded-md border border-line bg-white p-2 text-sm";
+const box = "w-full rounded-md border border-line bg-surface p-2 text-sm";
 
 export function DraftPanel({ draft, busy, onDirty, onSave, onExtract, onConfirm }: {
   draft: Draft | null; busy: boolean; onDirty?: (d: boolean) => void; onSave: (d: DraftData) => void; onExtract: () => void; onConfirm: () => void;
@@ -33,8 +33,13 @@ export function DraftPanel({ draft, busy, onDirty, onSave, onExtract, onConfirm 
             <textarea className={box} rows={2} disabled={confirmed} value={d.complaints.join("\n")} onChange={(e) => change({ complaints: lines(e.target.value) })} /></label>
           <label className="block text-sm font-medium">{t("consult.diagnosis")}
             <textarea className={box} rows={2} disabled={confirmed} value={d.diagnosis.join("\n")} onChange={(e) => change({ diagnosis: lines(e.target.value) })} /></label>
-          <div><p className="mb-1 text-sm font-medium">{t("consult.medicines")}</p>
-            <MedicineEditor meds={d.medicines} disabled={confirmed} onChange={(m) => change({ medicines: m })} /></div>
+          <details className="rounded-lg border border-line p-3" open={!confirmed && d.medicines.some((m) => (m.needs_review?.length ?? 0) > 0)}>
+            <summary className="cursor-pointer text-sm font-medium">{t("consult.medicines")} ({d.medicines.length}) <span className="ml-1 text-xs font-normal text-muted">{confirmed ? "" : t("consult.edit_meds")}</span></summary>
+            <ul className="mt-2 space-y-1 text-sm">{d.medicines.map((m, i) => (
+              <li key={i} className="flex flex-wrap items-center gap-2"><span className="font-medium">{m.name}</span><span className="font-data text-xs text-muted">{[m.dose_text, m.times.join(" "), m.duration_days ? `${m.duration_days} d` : null].filter(Boolean).join(" · ")}</span>
+                {(m.needs_review?.length ?? 0) > 0 && <Badge tone="check">{t("consult.needs_review")}</Badge>}</li>))}</ul>
+            <div className="mt-3"><MedicineEditor meds={d.medicines} disabled={confirmed} onChange={(m) => change({ medicines: m })} /></div>
+          </details>
           <label className="block text-sm font-medium">{t("consult.advice")}
             <textarea className={box} rows={2} disabled={confirmed} value={d.advice.join("\n")} onChange={(e) => change({ advice: lines(e.target.value) })} /></label>
           <label className="block text-sm font-medium">{t("consult.tests")}
