@@ -3,7 +3,7 @@ schema: 1.0
 round: 4
 phase: brand-kit
 worker: moodforge-brand-architect
-theme: sorted
+theme: niramaya
 version: v1
 created_at: 2026-08-30T00:00:00Z
 sha256: e6adf1329bb6f2a46f82c2b06c8bef4f332ac10d2747da5d34125872b49e11c0
@@ -11,11 +11,11 @@ artifact_role: tokens
 exports: [colors, chips, typography, type-scale, spacing, stroke, radius, motion]
 palette: [#FAF5F2, #1A1A1A, #E2D8D0, #7D7169, #6B5F57, #F9ACCE, #F1A007, #23B471, #5483D3, #8A4BD1, #C43C63, #14199C, #A61B2B, #FCE4CA, #F1E8E2]
 fonts: [Bricolage Grotesque 800, Geist 400/500/600, Geist Mono 500]
-summary: Sorted production CSS custom properties: 15 colours (6 of them the chip taxonomy), 12 type levels, 14 spacing rungs, 7 stroke weights, 7 radii, 3 easings, 7 durations. Every ratio in the comments was computed, not estimated.
+summary: Niramaya production CSS custom properties: 15 colours, 12 type levels, 14 spacing rungs, 7 stroke weights, 7 radii, 3 easings, 7 durations. Every ratio in the comments was computed, not estimated.
 */
 
 /* ══════════════════════════════════════════════════════════════════════
-   SORTED · design tokens
+   design tokens
    Drop this file in once, above everything else. Nothing in the product
    should contain a hex value, a cubic-bezier, or a bare pixel radius.
    Contrast ratios in the comments are measured (WCAG 2.1 relative
@@ -70,22 +70,14 @@ summary: Sorted production CSS custom properties: 15 colours (6 of them the chip
   --dim: #7d7169;
   --dim-2: #6b5f57;
 
-  /* ── the four-bucket taxonomy ───────────────────────────────────────
-     Colour is for the CLOSED set; language is for the unbounded one.
-     These are the four literal values of CategoryNode.bucket. They are
-     fixed in the API type, so a chip can always be assigned honestly,
-     never guessed. Category NAMES are user-defined, unbounded and of
-     arbitrary depth, so they carry in text, never in colour.
+  /* ── the four lane hues ─────────────────────────────────────────────
+     Colour is for the CLOSED set; language is for the unbounded one. In Niramaya these four name the four lanes of
+     a consult (what the patient says, allergies and risks, medicines, follow up) and nothing else. The token names
+     are kept from the kit so the preset stays an exact copy; the landing page maps them in
+     components/landing/data.ts. Amber is only ever clinical risk, so it belongs to the risks lane.
 
-     All 6 pairs satisfy the separation rule (>=45deg hue OR >=25pt L),
-     and every pair passes on HUE ALONE. Tightest gap is 65deg.
-     Every bucket is textSafe (>=4.5:1); the retired six-chip set was
-     not, which is why its icons were load-bearing. Here the icon
-     reinforces rather than rescues, but it is still always present.
-
-     Replaces the invented six-category set (food/bills/invest/
-     transport/shopping/health), which had no counterpart in the data
-     model. See docs round12-taxonomy. */
+     All 6 pairs satisfy the separation rule (>=45deg hue OR >=25pt L), and every pair passes on HUE ALONE.
+     Every hue is textSafe (>=4.5:1), and the icon always reinforces it. */
   --bucket-fixed: #f1a007; /* fixed_costs · H39  S94 L49 · ink 8.10:1 */
   --bucket-invest: #23b471; /* investments · H152 S67 L42 · ink 6.50:1 */
   --bucket-savings: #5483d3; /* savings     · H218 S59 L58 · ink 4.61:1 */
@@ -124,27 +116,10 @@ summary: Sorted production CSS custom properties: 15 colours (6 of them the chip
   --credit: #1a6b43;
 
   /* ── landing page only · never behind the login ─────────────────────
-     Values that exist for the public landing page alone. They live here,
-     with every other colour, so the app has ONE place that names a hex.
-     Declared on :root, not on a scoped block: see the note on the two
-     retired chips below. */
-  /* THE TWO RETIRED CHIPS, BROUGHT BACK FOR ONE SECTION.
-     #8A4BD1 and #C43C63 were Sorted chip colours until the taxonomy dropped
-     from six categories to four buckets. They were retired for one measured
-     reason: ink on them is 3.32:1 and 3.46:1, so a rupee figure could not be
-     set inside them.
-     The capability rows need six distinct floods and the bucket set only has
-     four. These two are the honest fifth and sixth options (already Sorted
-     colours, with recorded provenance) and the constraint that retired them
-     does not apply here, because nothing on this page sets ink inside them.
-     They carry CREAM: 5.42:1 and 5.21:1. Landing page only; they must never
-     return to a chip, a lane or anything behind the login.
-
-     DECLARED ON :root, NOT ON .on-ink. They were first written into the
-     `.on-ink` block, which scopes the dark sections, and the capability
-     rows sit on cream, so `var(--cap-violet)` resolved to nothing and two of
-     the six rows silently lost their flood entirely. A custom property is
-     only as available as the element it is declared on. */
+     Two extra hues for the landing page's six capability rows (the lane palette only has four). Ink on them
+     measures 3.32:1 and 3.46:1, so they carry CREAM (5.42:1 and 5.21:1). They live here with every other colour,
+     so the app has ONE place that names a hex, and on :root because a custom property is only as available as
+     the element it is declared on. They never return to a chip, a lane or anything behind the login. */
   --cap-violet: #8a4bd1;
   --cap-crimson: #c43c63;
 
@@ -157,8 +132,8 @@ summary: Sorted production CSS custom properties: 15 colours (6 of them the chip
 
   /* ── typefaces ──────────────────────────────────────────────────────
      Three roles, no overlap. --disp is never used below 22px. --num is
-     used for every rupee figure without exception, so amounts align in
-     a column and the eye can scan a ledger vertically. */
+     used for every figure without exception, so amounts align in
+     a column and the eye can scan a list vertically. */
   --disp: "Bricolage Grotesque", "Geist", system-ui, sans-serif;
   --ui: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
   --num: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -174,7 +149,7 @@ summary: Sorted production CSS custom properties: 15 colours (6 of them the chip
   --weight-body: 400;
 
   /* ── type scale · 12 rungs ──────────────────────────────────────────
-     The two load-bearing rungs are --type-figure-1 (the Guilt-Free
+     The two load-bearing rungs are --type-figure-1 (the Headline
      number, the emotional centre of the product) and --type-body. */
   --type-micro: 9.5px; /* mono, uppercase, --tracking-micro · row sub-labels */
   --type-label: 10px; /* mono, uppercase, --tracking-label · section labels  */
@@ -186,8 +161,8 @@ summary: Sorted production CSS custom properties: 15 colours (6 of them the chip
   --type-h3: 22px; /* disp · panel titles                                 */
   --type-h2: 26px; /* disp · dashboard date, module headings              */
   --type-h1: 40px; /* disp · page titles, wordmark at small lockup        */
-  --type-figure-2: 52px; /* num  · Net Worth. The number you admire.            */
-  --type-figure-1: 108px; /* num  · Guilt-Free Money. The number that changes    */
+  --type-figure-2: 52px; /* num  · the second figure on a screen.            */
+  --type-figure-1: 108px; /* num  · Headline Money. The number that changes    */
   /*        behaviour. One per screen, never two.        */
   --type-wordmark: 180px; /* disp · cover / brand-book lockup only               */
 
@@ -215,7 +190,7 @@ summary: Sorted production CSS custom properties: 15 colours (6 of them the chip
   --sp-96: 96px;
 
   /* ── stroke ─────────────────────────────────────────────────────────
-     Sorted has no shadows (one documented exception, below). Every edge
+     Niramaya has no shadows (one documented exception, below). Every edge
      in the product is a stroke, so these weights carry the whole sense
      of depth and hierarchy. */
   --stroke-hair: 1px; /* row dividers in --rule                          */
@@ -227,23 +202,23 @@ summary: Sorted production CSS custom properties: 15 colours (6 of them the chip
   --stroke-icon: 2px; /* icon glyphs on a 24-unit grid → 1.42px at 17px  */
   --stroke-focus: 2.5px; /* focus ring. Never thinner.                      */
   --stroke-display: 4px; /* hero chips                                      */
-  --stroke-core: 4.5px; /* hero rupee core                                 */
+  --stroke-core: 4.5px; /* hero core ring                                 */
 
   --dash-tether: 4 6;
 
   /* ── radius ─────────────────────────────────────────────────────────
      Everything interactive is a pill. Everything containing is 22.
-     There is no sharp corner anywhere in Sorted. */
+     There is no sharp corner anywhere in Niramaya. */
   --r-xs: 4px; /* focus-ring corner on inline text                */
   --r-sm: 14px; /* small inline blocks                            */
   --r-otp: 16px; /* the six OTP boxes                              */
   --r-notice: 18px; /* notices                                        */
   --r-panel: 22px; /* THE container radius: panels, modules, cards   */
   --r-card: 26px; /* outer frames that wrap panels                  */
-  --r-pill: 999px; /* buttons, fields, chips, budget bars, nav rows   */
+  --r-pill: 999px; /* buttons, fields, chips, bars, nav rows   */
 
   /* ── shadow · the single exception ──────────────────────────────────
-     There are no shadows in Sorted. No blur, no spread, no elevation,
+     There are no shadows in Niramaya. No blur, no spread, no elevation,
      no ambient occlusion, nothing that fakes light. The one exception
      is the stamp: a hard 2px ink offset with zero blur and zero spread,
      permitted ONLY on the primary pill CTA. It is not a lift. It is a
@@ -265,7 +240,7 @@ summary: Sorted production CSS custom properties: 15 colours (6 of them the chip
   /* ── motion ─────────────────────────────────────────────────────────
      Three curves. No fourth. No springs, no bounce, no overshoot: the
      register is playful-premium, and the playfulness lives in the colour
-     taxonomy, not in the timing function. A financial figure that
+     taxonomy, not in the timing function. A dose or a count that
      overshoots its final value has lied to the user for 80ms. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* enter, press, reveal   */
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* on-screen movement     */

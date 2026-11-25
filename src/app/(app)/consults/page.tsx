@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { useT } from "@/i18n";
 import { Badge, EmptyState, ErrorNote, PageHeader } from "@/components/ui";
 import { Segmented } from "@/components/app/form";
-import { Panel, Skeleton } from "@/components/app/primitives";
+import { Panel, Row, RowName, Skeleton } from "@/components/app/primitives";
 
 interface Row { id: string; patient_id: string; patient_name: string | null; status: "active" | "ended"; source: string; language: string | null; started_at: string; ended_at: string | null }
 const FILTERS = ["all", "active", "ended"] as const;
@@ -34,20 +34,15 @@ function List() {
       )}
       {rows && rows.length === 0 && <EmptyState message={t("consults.empty")} action={<Link href="/desk" className="rounded-xs text-caption text-ink underline underline-offset-[3px]">{t("nav.desk")}</Link>} />}
       {rows && rows.length > 0 && (
-        <Panel className="p-0">
-          <ul data-stagger className="m-0 list-none p-0">
+        <Panel className="py-4">
+          <div data-stagger>
             {rows.map((r, i) => (
-              <li key={r.id} className="row-stagger border-b border-rule last:border-b-0" style={{ ["--i" as string]: i }}>
-                <Link href={`/consults/${r.id}`} className="grid grid-cols-row items-center gap-x-14 px-22 py-14 text-ink no-underline transition-colors duration-hover ease-out hover:bg-ink-wash">
-                  <span aria-hidden className="grid h-chip w-chip place-items-center rounded-pill border-panel border-ink font-num text-caption uppercase">{(r.patient_name ?? "?").slice(0, 1)}</span>
-                  <span className="min-w-0 text-body-s">
-                    <span className="block truncate font-semibold">{r.patient_name ?? "?"}</span>
-                    <span className="mt-2 block truncate font-num text-micro uppercase tracking-micro text-dim-2">{new Date(r.started_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} · {t(`consult.source.${r.source}`)}{r.language ? ` · ${r.language}` : ""}</span>
-                  </span>
-                  <Badge tone={r.status === "active" ? "confirmed" : "neutral"}>{t(`consult.status.${r.status}`)}</Badge>
-                </Link>
-              </li>))}
-          </ul>
+              <Row key={r.id} className="row-stagger" style={{ ["--i" as string]: i }}>
+                <span aria-hidden className="grid h-chip w-chip place-items-center rounded-pill border-panel border-ink font-num text-caption uppercase">{(r.patient_name ?? "?").slice(0, 1)}</span>
+                <RowName name={r.patient_name ?? "?"} href={`/consults/${r.id}`} sub={`${new Date(r.started_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} · ${t(`consult.source.${r.source}`)}${r.language ? ` · ${r.language}` : ""}`} />
+                <Badge tone={r.status === "active" ? "confirmed" : "neutral"}>{t(`consult.status.${r.status}`)}</Badge>
+              </Row>))}
+          </div>
         </Panel>)}
     </div>
   );

@@ -33,7 +33,7 @@ export function DayStrip({ queue, now }: { queue: Appt[]; now: number }) {
   return (
     <div className="min-w-0 rounded-panel border-hair border-rule bg-surface p-22 max-sm:p-18">
       <h2 className="m-0 font-disp text-h4 text-ink">{t("desk.strip.title")}</h2>
-      <p className="m-0 mt-2 font-sans text-caption text-dim-2">{queue.length === 0 ? t("desk.queue_empty") : t("desk.strip.sub", { n: queue.length })}</p>
+      <p className="m-0 mt-2 font-sans text-caption text-dim-2">{queue.length === 0 ? t("desk.queue_empty") : queue.length === 1 ? t("desk.strip.one") : t("desk.strip.sub", { n: queue.length })}</p>
 
       <div className="relative mt-26 h-[96px]" role="list" aria-label={t("desk.queue")}>
         <span aria-hidden className="absolute inset-x-0 top-[38px] h-[1.5px] bg-rule" />

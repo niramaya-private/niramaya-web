@@ -123,7 +123,7 @@ export function Rail({
       />
 
       <div className="flex items-center justify-between gap-12 px-12">
-        <p className="m-0 flex items-center gap-8 font-disp text-[clamp(24px,3.6vh,28px)] font-extrabold leading-none tracking-disp">
+        <p className="m-0 flex items-center gap-8 font-disp text-[clamp(20px,3vh,23px)] font-extrabold leading-none tracking-disp">
           <span
             aria-hidden="true"
             className="grid h-[16px] w-[16px] flex-none grid-cols-2 gap-2 max-[700px]:hidden"

@@ -1,5 +1,5 @@
 /**
- * Sorted · the shared surfaces
+ * the shared surfaces
  *
  * Everything behind the login is built from these. The implementations live in
  * `primitives/` (layout, feedback, figures, rows, data-viz, buttons, dialogs);

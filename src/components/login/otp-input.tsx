@@ -5,7 +5,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Sorted · six-digit code entry
+ * six-digit code entry
  *
  * Bespoke. Shadcn has no equivalent primitive in this project, and the
  * six-separate-inputs pattern most OTP components use is worth avoiding: it

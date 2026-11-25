@@ -2,7 +2,7 @@ import { type ClassValue, clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
 /**
- * tailwind-merge, taught the Sorted scales.
+ * tailwind-merge, taught the Niramaya scales.
  *
  * This is not optional configuration. Out of the box, tailwind-merge only
  * knows Tailwind's stock class names, so every one of our custom `text-*`

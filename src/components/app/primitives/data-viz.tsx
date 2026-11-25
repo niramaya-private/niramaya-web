@@ -12,11 +12,10 @@ import { cn } from "@/lib/utils";
  * (`live`), so the bar never fills from zero on load; only a real mid-session
  * change moves it.
  *
- * OVER BUDGET. `Math.min(100, …)` clamps the fill, so the bar physically
- * cannot say how far past the line you went. Three signals carry it instead:
- * the fill runs to 100%, it hits a 7px INK WALL inside the clipped track, and
- * the overage is named in words. The wall is a SHAPE, so it survives greyscale
- * and deuteranopia, and the total is never tinted, because a total is ink.
+ * OVER THE LINE. `Math.min(100, …)` clamps the fill, so the bar physically
+ * cannot say how far past the line it went. The fill runs to 100% and it hits a 7px INK WALL
+ * inside the clipped track. The wall is a SHAPE, so it survives greyscale
+ * and deuteranopia,
  */
 export function Bar({
   percent,

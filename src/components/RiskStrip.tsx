@@ -25,7 +25,7 @@ export function RiskStrip({ allergies, meds, conditions, areas, allergiesKnown }
   const implants = areas.filter((a) => a.status === "implant" || a.status === "operated");
   const active = conditions.filter((c) => c.status === "active");
   return (
-    <section aria-label={t("risk.title")} className="sticky top-0 z-10 -mx-4 mb-22 rounded-panel border-panel border-ink bg-bg px-22 py-14 lg:-mx-0">
+    <section aria-label={t("risk.title")} className="sticky top-0 z-10 -mx-4 mb-22 rounded-panel border-hair border-rule bg-surface px-22 py-14 lg:-mx-0">
       <div className="flex flex-wrap items-center gap-x-26 gap-y-10">
         <Group label={t("chart.allergies")}>
           {allergies.length === 0

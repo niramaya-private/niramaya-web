@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Sorted · scroll restoration for the app shell
+ * scroll restoration for the app shell
  *
  * WHY THIS EXISTS. Every screen mounts its own `ProtectedLayout`, and from `lg` up its `<main>` is
  * the one element that scrolls. The browser (and Next) only restore the DOCUMENT's scroll, so

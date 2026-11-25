@@ -7,7 +7,7 @@ import { laneVar, type LaneId } from "@/components/landing/data";
 import { LANE_GLYPHS } from "@/components/landing/icons";
 
 /**
- * Sorted · login art: four bucket-colour cards in a fan.
+ * login art: four bucket-colour cards in a fan.
  *
  * Presentational and driven by two props from the sign-in flow:
  *  - `progress` (0 to 4): how many cards are lit. A lit card lifts a little and its corner

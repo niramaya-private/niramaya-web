@@ -6,9 +6,9 @@ import { cn, FOCUS_RING } from "@/lib/utils";
 import { FIELD } from "@/lib/overlay-styles";
 
 /**
- * Sorted · Input
+ * Input
  *
- * shadcn/ui Input retokenised onto the Sorted field: hairline border, pill
+ * shadcn/ui Input retokenised onto the Niramaya field: hairline border, pill
  * radius, surface fill, 40px tall (44px on a phone). The shared look lives in
  * `FIELD` (lib/overlay-styles.ts), so a select and a date field match it.
  *

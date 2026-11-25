@@ -1,7 +1,6 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { formatInr } from "@/lib/format";
 
 /** Figures: ink colours totals, always. A category is colour, a total is ink. */
 
@@ -11,12 +10,11 @@ import { formatInr } from "@/lib/format";
  *
  * WHY NOT BREAKPOINTS. A viewport breakpoint says nothing about the box a
  * figure actually sits in: at 1024px the dashboard's 7fr column is about
- * 350px wide, and a 108px "₹93,459" ran out of its panel, while an eight-digit
- * "₹1,23,45,678" overflowed at every width. `cqi` is 1% of the nearest
+ * 350px wide, and a 108px figure ran out of its panel. `cqi` is 1% of the nearest
  * `container-type: inline-size` ancestor (the wrapper `FitFigure` renders),
- * and a rupee figure is set in a monospaced face, so its width is simply
+ * and a figure is set in a monospaced face, so its width is simply
  * characters × advance. 0.62em is Geist Mono's advance plus the tracking and
- * the slightly wider ₹ glyph, measured, with a little room to spare.
+ * measured, with a little room to spare.
  */
 export function fitFigureFontSize(text: string, maxPx: number, minPx = 28): string {
   const chars = Math.max(1, Array.from(text).length);
@@ -90,43 +88,16 @@ export function StatRow({
   );
 }
 
-/** A right-aligned mono figure with its label above: the panel summary strip. */
-export function Readout({
-  label,
-  value,
-  sub,
-  className,
-}: {
-  label: React.ReactNode;
-  value: number | string;
-  sub?: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("min-w-0", className)}>
-      <span className="block font-num text-micro uppercase tracking-micro text-dim">{label}</span>
-      <span className="money mt-4 block text-h3">
-        {typeof value === "number" ? formatInr(value) : value}
-      </span>
-      {sub ? (
-        <span className="mt-2 block font-num text-micro uppercase tracking-micro text-dim-2">
-          {sub}
-        </span>
-      ) : null}
-    </div>
-  );
-}
 
 /**
  * Estimated width of `text` in em, for the poster figure's face (Bricolage 800, tight
- * tracking, lining numerals): digits 0.6, comma 0.3, rupee sign 0.66, minus 0.5, anything
+ * tracking, lining numerals): digits 0.6, comma 0.3, number sign 0.66, minus 0.5, anything
  * else 0.6. Never below 1 so an empty or one-character value still gets a sane size.
  */
 export function figureEm(text: string): number {
   let em = 0;
   for (const ch of Array.from(text)) {
     if (ch === ",") em += 0.3;
-    else if (ch === "₹") em += 0.66;
     else if (ch === "-" || ch === "−") em += 0.5;
     else em += 0.6;
   }
@@ -146,7 +117,7 @@ export type DisplayFigureSwash = keyof typeof SWASH_CLASS;
 
 /**
  * The poster figure: ONE per page, in a Poster top. `value` is already formatted
- * ("₹95,098"). It is sized to its container with a container query (`cqi`) from an
+ * ("95"). It is sized to its container with a container query (`cqi`) from an
  * estimate of its width, between `minPx` and `maxPx`, and never wraps. `swash` draws a
  * highlighter stroke behind the lower part of the figure. `unknown` shows a dash,
  * never a zero. It never counts up.

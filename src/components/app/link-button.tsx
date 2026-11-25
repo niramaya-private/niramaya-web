@@ -3,7 +3,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Sorted · the text-link action
+ * the text-link action
  *
  * "Edit", "Remove", "Back to this month", "Try again": a quiet underlined word
  * that does something. It is the app's third tier of action, under the filled

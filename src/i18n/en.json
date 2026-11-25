@@ -563,5 +563,6 @@
   "notif.empty_title": "Nothing new.",
   "notif.none_unread": "Notifications, none unread",
   "notif.unread": "Notifications, {n} unread",
-  "notif.sub": "What the desk and the consult room noticed."
+  "notif.sub": "What the desk and the consult room noticed.",
+  "desk.strip.one": "1 appointment, drawn at its time"
 }

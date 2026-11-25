@@ -4,7 +4,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 
 /**
- * Sorted · the overlay foundation
+ * the overlay foundation
  *
  * Every layer that covers the page and asks for the person's attention (the
  * `Modal`, the mobile navigation drawer, the command palette, the image

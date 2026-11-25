@@ -21,7 +21,7 @@ import { useAuth } from "@/lib/auth";
 import { recordRecentPage, routesFor } from "./nav";
 
 /**
- * Sorted · keyboard shortcuts
+ * keyboard shortcuts
  *
  * ONE LISTENER, A REGISTRY. The shell (`ProtectedLayout`) mounts this provider
  * once, and it listens for keydown on `window`. Anything below it registers

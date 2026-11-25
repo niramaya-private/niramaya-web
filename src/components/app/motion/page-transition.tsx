@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 
 /**
- * Sorted · moving between screens
+ * moving between screens
  *
  * Screens change instantly. There is no page transition: no circle reveal, no fade between routes
  * (an earlier View Transition was removed because it was slow to read and ran on every click).

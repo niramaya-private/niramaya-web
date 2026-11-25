@@ -3,17 +3,17 @@ schema: 1.0
 round: 4
 phase: brand-kit
 worker: moodforge-brand-architect
-theme: sorted
+theme: niramaya
 version: v1
 created_at: 2026-08-30T00:00:00Z
 sha256: fee2229964bd28a0f9ce2fc77b816f1af18aa86fd34d6851e6742db06e1e1281
 artifact_role: tokens
 exports: [theme.extend, plugin:stamp, plugin:chip-vars]
-summary: Tailwind 3.4 preset wiring the Sorted tokens into theme.extend so tailwind.config.ts consumes the kit directly instead of duplicating hex values. Ships the stamp-press utility and the shadcn CSS-variable bridge.
+summary: Tailwind 3.4 preset wiring the Niramaya tokens into theme.extend so tailwind.config.ts consumes the kit directly instead of duplicating hex values. Ships the stamp-press utility and the shadcn CSS-variable bridge.
 */
 
 /**
- * SORTED · Tailwind preset
+ * Tailwind preset
  *
  * Usage in tailwind.config.ts:
  *
@@ -34,7 +34,7 @@ const plugin = require("tailwindcss/plugin");
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: ["class"], // Sorted is light-first. No dark theme is defined in v1.
+  darkMode: ["class"], // Niramaya is light-first. No dark theme is defined in v1.
   theme: {
     extend: {
       colors: {
@@ -69,7 +69,7 @@ module.exports = {
         },
 
         // ── shadcn/ui bridge ────────────────────────────────────────────
-        // shadcn components read these names. Mapping them to Sorted tokens
+        // shadcn components read these names. Mapping them to Niramaya tokens
         // is what stops `npx shadcn add button` from looking like default
         // shadcn. Pair with the CSS variable block in README.md.
         background: "var(--bg)",
@@ -136,7 +136,7 @@ module.exports = {
         64: "64px",
         96: "96px",
         chip: "30px", // the chip diameter, used as the row grid's first column
-        track: "16px", // budget-bar track height. Deliberately off the 2px scale:
+        track: "16px", // bar track height. Deliberately off the 2px scale:
         // 14px reads thin under a 30px chip, 18px competes with it.
         // Named so nobody reaches for h-20 (= stock Tailwind 80px).
         rail: "232px", // the sidebar
@@ -250,7 +250,7 @@ module.exports = {
       });
 
       addUtilities({
-        // Every rupee figure. Without tabular-nums an amount column jitters
+        // Every figure. Without tabular-nums an amount column jitters
         // as digits change and the ledger stops being scannable.
         ".money": {
           fontFamily: "var(--num)",

@@ -1,5 +1,5 @@
 /**
- * Sorted · the shared look of every control, menu and overlay
+ * the shared look of every control, menu and overlay
  *
  * One list of class strings so a filter trigger, a select, a popover panel, a
  * dialog and a toast all draw their edges the same way. Whole strings, not

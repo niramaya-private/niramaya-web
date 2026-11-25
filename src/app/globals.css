@@ -74,7 +74,7 @@
     outline-offset: var(--focus-offset);
   }
 
-  /* Tabular figures everywhere a rupee amount can appear. */
+  /* Tabular figures everywhere a number can appear. */
   .tabular {
     font-family: var(--num);
     font-variant-numeric: tabular-nums;
@@ -128,7 +128,7 @@
     border-color: var(--on-ink-hair, var(--bg));
   }
 
-  /* THE STAMP INVERTS. The single permitted shadow in Sorted is
+  /* THE STAMP INVERTS. The single permitted shadow in Niramaya is
      `0 2px 0 var(--ink)`, a stamp, not a lift, and an ink shadow on an ink
      ground is nothing at all. On these sections the CTA is a cream pill and
      the stamp is drawn in `--bucket-guiltfree`.

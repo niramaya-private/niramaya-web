@@ -7,9 +7,9 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
- * Sorted · Button
+ * Button
  *
- * shadcn/ui Button, retokenised onto the Sorted system. Three locked rules
+ * shadcn/ui Button, retokenised onto the Niramaya system. Three locked rules
  * live here and must not be edited away:
  *
  * 1. THE STAMP PRESS. The primary button carries `shadow-stamp`

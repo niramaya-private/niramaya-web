@@ -8,7 +8,7 @@ import { Icon } from "@/components/app/icons";
 import { LinkButton } from "@/components/app/link-button";
 
 /**
- * Sorted · toasts
+ * toasts
  *
  * A toast here is a small ink block (the `ink-stage` remap, so every token inside
  * reads on dark) with the notice radius and a soft lift, because it arrives over
