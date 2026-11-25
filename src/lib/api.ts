@@ -99,3 +99,17 @@ export async function logout() {
   if (t) await fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refresh_token: t.refresh }) }).catch(() => undefined);
 }
+
+/** Fetch a file (PDF) with the session token and open it in a new tab. Errors arrive as ApiError like everything else. */
+export async function openFile(path: string): Promise<void> {
+  const t = tokenStore.get();
+  let res: Response;
+  try { res = await fetch(path, { headers: t ? { Authorization: `Bearer ${t.access}` } : {} }); }
+  catch { throw new ApiError("NETWORK_ERROR", "Cannot reach the server.", 0); }
+  if (!res.ok) {
+    let e = { code: "UNKNOWN", message: "Something went wrong." };
+    try { e = (await res.json()).error ?? e; } catch { if (res.status >= 500) e = { code: "SERVER_UNREACHABLE", message: "The server is not responding." }; }
+    throw new ApiError(e.code, e.message, res.status);
+  }
+  window.open(URL.createObjectURL(await res.blob()), "_blank");
+}

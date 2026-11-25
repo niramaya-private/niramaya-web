@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { LiveFeed, type FeedStatus } from "@/lib/ws";
-import type { DoctorPatient, LiveEvent } from "@/lib/types";
+import type { Appt, DoctorPatient, LiveEvent } from "@/lib/types";
 import { useT } from "@/i18n";
 import { Shell } from "@/components/Shell";
 import { Badge, Button, Card, ErrorNote, Field } from "@/components/ui";
@@ -55,6 +55,7 @@ function Desk() {
   const [events, setEvents] = useState<LiveEvent[]>([]);
   const [status, setStatus] = useState<FeedStatus>("connecting");
   const [patients, setPatients] = useState<DoctorPatient[]>([]);
+  const [queue, setQueue] = useState<Appt[]>([]);
   const [qr, setQr] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,16 +64,20 @@ function Desk() {
     try { setPatients((await api<DoctorPatient[]>("/api/doctor/patients")).data); } catch (x) { setError(err(x)); }
   }, [err]);
 
+  const loadQueue = useCallback(async () => {
+    try { setQueue((await api<Appt[]>("/api/appointments")).data); } catch (x) { setError(err(x)); }
+  }, [err]);
+
   useEffect(() => {
-    loadPatients();
+    loadPatients(); loadQueue();
     const feed = new LiveFeed((e) => {
       if (e.type === "hello") return;
       setEvents((prev) => [e, ...prev].slice(0, 50));
-      if (e.type === "qr_scan") loadPatients();
+      if (e.type === "qr_scan") { loadPatients(); loadQueue(); }
     }, setStatus);
     feed.start();
     return () => feed.stop();
-  }, [loadPatients]);
+  }, [loadPatients, loadQueue]);
 
   async function open(code: string) {
     setBusy(true); setError(null);
@@ -121,6 +126,16 @@ function Desk() {
                 <CameraScan onCode={onCamera} />
               </div>
             </form>
+          </Card>
+          <Card title={t("desk.queue")}>
+            {queue.length === 0 ? <p className="text-sm text-muted">{t("desk.queue_empty")}</p> : (
+              <ul className="divide-y divide-line text-sm">
+                {queue.map((a) => (
+                  <li key={a.id} className="flex items-center justify-between gap-2 py-2">
+                    <span><span className="font-medium">{new Date(a.starts_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span> {a.patient_name ?? "?"}{a.age ? `, ${a.age}` : ""}{a.reason ? <span className="text-muted"> · {a.reason}</span> : null}</span>
+                    <Badge tone={a.status === "checked_in" ? "confirmed" : a.status === "booked" ? "neutral" : "draft"}>{t(`desk.appt.status.${a.status}`)}</Badge>
+                  </li>))}
+              </ul>)}
           </Card>
           <Card title={t("desk.my_patients")}>
             {patients.length === 0 ? <p className="text-sm text-muted">{t("common.none")}</p> : (

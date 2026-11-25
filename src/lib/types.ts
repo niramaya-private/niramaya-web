@@ -15,3 +15,21 @@ export interface Device { id: string; name: string; status: string; doctor_name:
 export interface AuditRow { id: number; ts: string; action: string; outcome: string; actor_role: string | null; request_id: string | null; details: Record<string, unknown> | null }
 
 export interface LiveEvent { seq: number; type: string; data: Record<string, unknown>; ts: string }
+
+export interface Segment { seq: number; speaker: string; text: string; lang: string | null; source: string }
+export interface DraftMed {
+  name: string; generic?: string | null; dose_text: string | null; times: string[]; duration_days: number | null;
+  food: "after_food" | "before_food" | "with_food" | "empty_stomach" | null; action: "start" | "stop";
+  matched?: boolean; needs_review?: string[]; instructions?: string | null;
+}
+export interface DraftData { complaints: string[]; diagnosis: string[]; medicines: DraftMed[]; advice: string[]; follow_up_days: number | null; engine?: string }
+export interface Draft { status: "draft" | "confirmed"; version: number; edited: boolean; data: DraftData }
+export interface Consult { id: string; patient_id: string; status: "active" | "ended"; source: string; language: string | null; segments: Segment[]; draft: Draft | null }
+export interface Alert { key: string; code: string; severity: "info" | "warning" | "critical"; drug: string; other: string | null; message: string; requires_ack: boolean; blocks_signing: boolean }
+export interface Safety { alerts: Alert[]; engine: string; disclaimer?: string }
+export interface RxItem extends DraftMed { id: string; generic: string | null }
+export interface Rx {
+  id: string; number: string | null; patient_id: string; status: "draft" | "signed" | "voided"; language: string;
+  diagnosis: string[]; advice: string[]; follow_up_days: number | null; items: RxItem[]; safety?: Safety; created_at: string; signed_at: string | null;
+}
+export interface Appt { id: string; starts_at: string; status: string; reason: string | null; patient_id: string; patient_name: string | null; age: number | null }

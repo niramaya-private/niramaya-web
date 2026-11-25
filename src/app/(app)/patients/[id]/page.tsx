@@ -2,15 +2,16 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { api, ApiError } from "@/lib/api";
-import type { Allergy, Condition, Doc, Lab, Medication, PatientProfile, VitalSummary } from "@/lib/types";
+import { useRouter } from "next/navigation";
+import { api, ApiError, openFile } from "@/lib/api";
+import type { Allergy, Condition, Doc, Lab, Medication, PatientProfile, Rx, VitalSummary } from "@/lib/types";
 import { useT } from "@/i18n";
 import { Shell } from "@/components/Shell";
 import { Badge, Button, Card, ConsentRequired, ErrorNote, FlagBadge, Loading, StateBadge } from "@/components/ui";
 
 interface Chart {
   profile: PatientProfile; allergies: Allergy[]; conditions: Condition[]; meds: Medication[];
-  vitals: VitalSummary[]; labs: Lab[]; docs: Doc[];
+  vitals: VitalSummary[]; labs: Lab[]; docs: Doc[]; rxs: Rx[];
 }
 
 function age(dob: string | null): number | null {
@@ -22,6 +23,7 @@ function age(dob: string | null): number | null {
 function Chart() {
   const { id } = useParams<{ id: string }>();
   const { t, err } = useT();
+  const router = useRouter();
   const [chart, setChart] = useState<Chart | null>(null);
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,11 +35,11 @@ function Chart() {
       const get = <T,>(p: string) => api<T>(`/api/patients/${id}${p}`).then((r) => r.data);
       // Ask for the profile alone first. If consent is missing this is one denied (and audited) request, not seven.
       const profile = await get<PatientProfile>("");
-      const [allergies, conditions, meds, vitals, labs, docs] = await Promise.all([
+      const [allergies, conditions, meds, vitals, labs, docs, rxs] = await Promise.all([
         get<Allergy[]>("/allergies"), get<Condition[]>("/conditions"),
         get<Medication[]>("/medications?status=active"), get<VitalSummary[]>("/vitals/summary"),
-        get<Lab[]>("/labs"), get<Doc[]>("/documents")]);
-      setChart({ profile, allergies, conditions, meds, vitals, labs, docs });
+        get<Lab[]>("/labs"), get<Doc[]>("/documents"), get<Rx[]>("/prescriptions")]);
+      setChart({ profile, allergies, conditions, meds, vitals, labs, docs, rxs });
       setConsent(false);
     } catch (x) {
       if (x instanceof ApiError && x.code === "CONSENT_REQUIRED") { setConsent(true); setChart(null); } else setError(err(x));
@@ -61,11 +63,18 @@ function Chart() {
   return (
     <div className="space-y-6">
       <Link href="/desk" className="text-sm text-neem-700 underline">{t("chart.back")}</Link>
-      <div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
         <h1 className="text-2xl font-semibold">{p.name ?? "?"}</h1>
         <p className="text-sm text-muted">
           {[a !== null ? t("chart.age", { age: a }) : null, p.sex, p.blood_group].filter(Boolean).join(" · ")}
         </p>
+        </div>
+        <Button onClick={async () => {
+          setActionError(null);
+          try { const { data } = await api<{ id: string }>("/api/consults", { body: { patient_id: id } }); router.push(`/consults/${data.id}`); }
+          catch (x) { setActionError(err(x)); }
+        }}>{t("chart.start_consult")}</Button>
       </div>
       {actionError && <ErrorNote message={actionError} />}
       <div className="grid gap-6 lg:grid-cols-2">
@@ -111,6 +120,15 @@ function Chart() {
                 </td>
               </tr>))}</tbody>
           </table>)}
+      </Card>
+      <Card title={t("chart.prescriptions")}>
+        {chart.rxs.length === 0 ? <p className="text-sm text-muted">{t("chart.rx_none")}</p> : (
+          <ul className="space-y-2 text-sm">{chart.rxs.map((r) => (
+            <li key={r.id} className="flex items-center justify-between gap-2">
+              <span><span className="font-medium">{r.number ?? "-"}</span> <span className="text-muted">{r.items.filter((i) => i.action === "start").map((i) => i.name).join(", ")}</span></span>
+              <span className="flex items-center gap-2"><Badge tone={r.status === "signed" ? "confirmed" : r.status === "voided" ? "danger" : "draft"}>{t(`rx.status.${r.status}`)}</Badge>
+                {r.status !== "draft" && <Button variant="ghost" onClick={() => openFile(`/api/prescriptions/${r.id}/pdf`).catch((x) => setActionError(err(x)))}>{t("chart.open_pdf")}</Button>}</span>
+            </li>))}</ul>)}
       </Card>
       <Card title={t("chart.documents")}>
         {chart.docs.length === 0 ? <p className="text-sm text-muted">{t("common.none")}</p> : (
