@@ -8,13 +8,14 @@ import { MedicineEditor } from "./MedicineEditor";
 const lines = (v: string) => v.split("\n").map((x) => x.trim()).filter(Boolean);
 const box = "w-full rounded-md border border-line bg-white p-2 text-sm";
 
-export function DraftPanel({ draft, busy, onSave, onExtract, onConfirm }: {
-  draft: Draft | null; busy: boolean; onSave: (d: DraftData) => void; onExtract: () => void; onConfirm: () => void;
+export function DraftPanel({ draft, busy, onDirty, onSave, onExtract, onConfirm }: {
+  draft: Draft | null; busy: boolean; onDirty?: (d: boolean) => void; onSave: (d: DraftData) => void; onExtract: () => void; onConfirm: () => void;
 }) {
   const { t } = useT();
   const [d, setD] = useState<DraftData | null>(draft?.data ?? null);
   const [dirty, setDirty] = useState(false);
   useEffect(() => { if (!dirty) setD(draft?.data ?? null); }, [draft, dirty]);
+  useEffect(() => { onDirty?.(dirty); }, [dirty, onDirty]);
   const confirmed = draft?.status === "confirmed";
   const change = (p: Partial<DraftData>) => { setD({ ...(d as DraftData), ...p }); setDirty(true); };
 
@@ -36,6 +37,8 @@ export function DraftPanel({ draft, busy, onSave, onExtract, onConfirm }: {
             <MedicineEditor meds={d.medicines} disabled={confirmed} onChange={(m) => change({ medicines: m })} /></div>
           <label className="block text-sm font-medium">{t("consult.advice")}
             <textarea className={box} rows={2} disabled={confirmed} value={d.advice.join("\n")} onChange={(e) => change({ advice: lines(e.target.value) })} /></label>
+          <label className="block text-sm font-medium">{t("consult.tests")}
+            <textarea className={box} rows={2} disabled={confirmed} value={(d.tests ?? []).join("\n")} onChange={(e) => change({ tests: lines(e.target.value) })} /></label>
           <label className="block text-sm font-medium">{t("consult.follow_up")}
             <input className="ml-2 h-9 w-24 rounded-md border border-line px-2 text-sm" type="number" min={1} max={365} disabled={confirmed} value={d.follow_up_days ?? ""}
               onChange={(e) => change({ follow_up_days: e.target.value ? Number(e.target.value) : null })} /></label>

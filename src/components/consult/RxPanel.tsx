@@ -19,7 +19,9 @@ export function RxPanel({ consultId, enabled }: { consultId: string; enabled: bo
   const [share, setShare] = useState<string | null>(null);
   const [pdfLang, setPdfLang] = useState("");
 
-  const apply = (r: Rx) => { setRx(r); setItems(r.items); setDirty(false); };
+  const [plan, setPlan] = useState<{ advice: string[]; tests: string[]; follow: number | null }>({ advice: [], tests: [], follow: null });
+  const apply = (r: Rx) => { setRx(r); setItems(r.items); setPlan({ advice: r.advice, tests: r.tests ?? [], follow: r.follow_up_days }); setDirty(false); };
+  const lines = (v: string) => v.split("\n").map((x) => x.trim()).filter(Boolean);
   const reload = async (id?: string) => {
     const rid = id ?? rx?.id;
     if (rid) apply((await api<Rx>(`/api/prescriptions/${rid}`)).data);
@@ -58,9 +60,21 @@ export function RxPanel({ consultId, enabled }: { consultId: string; enabled: bo
       {error && <div className="mb-3"><ErrorNote message={error} /></div>}
       <MedicineEditor meds={items} disabled={!draft} onChange={(m) => { setItems(m); setDirty(true); }} />
       {draft && (
+        <div className="mt-4 space-y-3">
+          <label className="block text-sm font-medium">{t("rx.advice")}
+            <textarea className="mt-1 w-full rounded-md border border-line bg-white p-2 text-sm" rows={2} value={plan.advice.join("\n")}
+              onChange={(e) => { setPlan({ ...plan, advice: lines(e.target.value) }); setDirty(true); }} /></label>
+          <label className="block text-sm font-medium">{t("rx.tests")}
+            <textarea className="mt-1 w-full rounded-md border border-line bg-white p-2 text-sm" rows={2} value={plan.tests.join("\n")}
+              onChange={(e) => { setPlan({ ...plan, tests: lines(e.target.value) }); setDirty(true); }} /></label>
+          <label className="block text-sm font-medium">{t("rx.follow_up")}
+            <input className="ml-2 h-9 w-24 rounded-md border border-line px-2 text-sm" type="number" min={1} max={365} value={plan.follow ?? ""}
+              onChange={(e) => { setPlan({ ...plan, follow: e.target.value ? Number(e.target.value) : null }); setDirty(true); }} /></label>
+        </div>)}
+      {draft && (
         <div className="mt-3 flex flex-wrap gap-2">
           <Button disabled={busy || !dirty} onClick={() => run(async () => {
-            const { data } = await api<Rx>(`/api/prescriptions/${rx.id}`, { method: "PUT", body: { items, diagnosis: rx.diagnosis, advice: rx.advice, follow_up_days: rx.follow_up_days } });
+            const { data } = await api<Rx>(`/api/prescriptions/${rx.id}`, { method: "PUT", body: { items, diagnosis: rx.diagnosis, advice: plan.advice, tests: plan.tests, follow_up_days: plan.follow } });
             apply(data); await reload(data.id);
           })}>{t("rx.save")}</Button>
         </div>)}

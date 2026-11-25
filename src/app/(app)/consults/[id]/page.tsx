@@ -19,6 +19,7 @@ function ConsultScreen() {
   const [noConsent, setNoConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
 
   const load = useCallback(async () => {
     try { setC((await api<Consult>(`/api/consults/${id}`)).data); setNoConsent(false); }
@@ -51,12 +52,22 @@ function ConsultScreen() {
         {c.status === "active" && <Button variant="ghost" disabled={busy} onClick={() => act(() => api(`/api/consults/${id}/end`, { method: "POST" }))}>{t("consult.end")}</Button>}
       </div>
       {error && <ErrorNote message={error} />}
+      {c.status === "ended" && c.draft && !confirmed && (
+        <div className="rounded-xl border border-neem-700 bg-neem-50 p-4">
+          <h2 className="text-lg font-semibold">{t("consult.wrapup_title")}</h2>
+          <p className="mt-1 text-sm text-muted">{t("consult.wrapup_note")}</p>
+          <Button className="mt-3" disabled={busy || dirty} onClick={() => act(async () => {
+            await api(`/api/consults/${id}/draft/confirm`, { method: "POST" });
+            await api(`/api/consults/${id}/prescription`, { method: "POST" });
+          })}>{t("consult.wrapup_go")}</Button>
+          {dirty && <p className="mt-1 text-xs text-draft">{t("rx.save_to_recheck")}</p>}
+        </div>)}
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-6">
           <Transcript segments={c.segments} active={c.status === "active"} onAdd={async (text, speaker) => { await act(() => api(`/api/consults/${id}/segments`, { body: { text, speaker } })); }} />
           <RxPanel consultId={id} enabled={confirmed} />
         </div>
-        <DraftPanel draft={c.draft} busy={busy}
+        <DraftPanel draft={c.draft} busy={busy} onDirty={setDirty}
           onSave={(d: DraftData) => act(() => api(`/api/consults/${id}/draft`, { method: "PATCH", body: d }))}
           onExtract={() => act(() => api(`/api/consults/${id}/draft/extract`, { method: "POST" }))}
           onConfirm={() => act(() => api(`/api/consults/${id}/draft/confirm`, { method: "POST" }))} />
