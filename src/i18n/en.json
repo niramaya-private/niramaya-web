@@ -241,5 +241,21 @@
   "rx.coverage.partial": "Partly checked",
   "rx.coverage.none": "Not checked",
   "rx.coverage.matched": "matched to {names} from an unreviewed brand list, dose limits and conditions not checked",
-  "rx.coverage.source": "Interaction data: {name} ({licence}). Public data, not reviewed by a clinician."
+  "rx.coverage.source": "Interaction data: {name} ({licence}). Public data, not reviewed by a clinician.",
+  "brief.title": "Before the visit",
+  "brief.note": "A summary of the record for the last {days} days, from the sources on file. Not advice, check the chart.",
+  "brief.attention": "Needs your attention",
+  "brief.nothing": "Nothing stands out in the record.",
+  "brief.adherence": "Medicines taken",
+  "brief.low": "low",
+  "brief.vitals": "Vitals",
+  "brief.readings": "{n} readings, {bad} out of range",
+  "brief.labs": "Latest confirmed labs",
+  "brief.no_labs": "No confirmed labs yet.",
+  "brief.waiting": "{n} value(s) wait for your review below.",
+  "brief.last_visit": "Last visit and open items",
+  "brief.first_visit": "No earlier signed prescription.",
+  "brief.overdue": "overdue",
+  "brief.care.pending": "open",
+  "brief.care.received": "report received"
 }

@@ -241,5 +241,21 @@
   "rx.coverage.partial": "आंशिक जाँच",
   "rx.coverage.none": "जाँच नहीं हुई",
   "rx.coverage.matched": "बिना समीक्षा वाली ब्रांड सूची से {names} से मिलान, खुराक सीमा और बीमारियों की जाँच नहीं हुई",
-  "rx.coverage.source": "इंटरैक्शन डेटा: {name} ({licence})। सार्वजनिक डेटा, किसी चिकित्सक ने समीक्षा नहीं की।"
+  "rx.coverage.source": "इंटरैक्शन डेटा: {name} ({licence})। सार्वजनिक डेटा, किसी चिकित्सक ने समीक्षा नहीं की।",
+  "brief.title": "मुलाक़ात से पहले",
+  "brief.note": "पिछले {days} दिनों के रिकॉर्ड का सार, मौजूद स्रोतों से। यह सलाह नहीं है, चार्ट देखें।",
+  "brief.attention": "आपके ध्यान के लिए",
+  "brief.nothing": "रिकॉर्ड में कुछ खास नहीं दिखता।",
+  "brief.adherence": "ली गई दवाइयाँ",
+  "brief.low": "कम",
+  "brief.vitals": "वाइटल्स",
+  "brief.readings": "{n} रीडिंग, {bad} सामान्य सीमा से बाहर",
+  "brief.labs": "नवीनतम पुष्ट लैब",
+  "brief.no_labs": "अभी कोई पुष्ट लैब नहीं।",
+  "brief.waiting": "{n} मान आपकी समीक्षा के लिए नीचे हैं।",
+  "brief.last_visit": "पिछली मुलाक़ात और खुले काम",
+  "brief.first_visit": "पहले का कोई हस्ताक्षरित पर्चा नहीं।",
+  "brief.overdue": "देर हो चुकी",
+  "brief.care.pending": "खुला",
+  "brief.care.received": "रिपोर्ट मिली"
 }
