@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { api, ApiError, openFile } from "@/lib/api";
 import type { Allergy, Condition, Doc, Lab, Medication, PatientProfile, Rx, VitalSummary } from "@/lib/types";
 import { useT } from "@/i18n";
+import { AskPanel } from "@/components/AskPanel";
 import { Shell } from "@/components/Shell";
 import { Badge, Button, Card, ConsentRequired, ErrorNote, FlagBadge, Loading, StateBadge } from "@/components/ui";
 
@@ -77,6 +78,7 @@ function Chart() {
         }}>{t("chart.start_consult")}</Button>
       </div>
       {actionError && <ErrorNote message={actionError} />}
+      <AskPanel patientId={id} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title={t("chart.allergies")}>
           {chart.allergies.length === 0 ? <p className="text-sm text-muted">{t("common.none")}</p> : (
