@@ -16,13 +16,12 @@ import { firstField, goAndReveal, revealElement } from "./dom-actions";
 import { readRecentPages, recentPage, routesFor } from "./nav";
 
 /**
- * Sorted · the command palette (Cmd/Ctrl+K)
+ * The command palette (Cmd/Ctrl+K)
  *
  * One box for "take me there" and "do that": every screen, the handful of
- * actions people reach for across screens (add a transaction, import a
- * statement, the review queue, another month on the dashboard, Connected
- * apps, table density), recent pages, and, for anything else typed, a search
- * of the transactions history.
+ * actions a doctor reaches for across screens (scan a QR code, ask the
+ * assistant, consults in progress), recent pages, and the patients who have
+ * given access right now.
  *
  * THE COMBOBOX PATTERN. Focus never leaves the text field: the highlighted
  * result is announced through `aria-activedescendant`, arrows move it, Enter
@@ -84,9 +83,13 @@ function buildItems({
   const items: PaletteItem[] = [];
   const words = (key: string) => t(key).split(",").map((w) => w.trim());
 
-  for (const path of readRecentPages().filter((p) => p !== pathname).slice(0, 4)) {
+  // Several chart or consult pages would all read the same, so only the newest of each kind is listed.
+  const named = new Set<string>();
+  for (const path of readRecentPages().filter((p) => p !== pathname).slice(0, 6)) {
     const page = recentPage(path);
-    if (page) items.push({ id: `recent:${path}`, group: "recent", label: t(page.labelKey), icon: page.icon, run: () => navigate(path) });
+    if (!page || named.has(page.labelKey)) continue;
+    named.add(page.labelKey);
+    items.push({ id: `recent:${path}`, group: "recent", label: t(page.labelKey), icon: page.icon, run: () => navigate(path) });
   }
 
   if (role === "doctor") {

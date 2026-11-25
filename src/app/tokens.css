@@ -3,7 +3,7 @@ schema: 1.0
 round: 4
 phase: brand-kit
 worker: moodforge-brand-architect
-theme: sorted
+theme: niramaya
 version: v1
 created_at: 2026-08-30T00:00:00Z
 sha256: e6adf1329bb6f2a46f82c2b06c8bef4f332ac10d2747da5d34125872b49e11c0
@@ -57,32 +57,18 @@ summary: Niramaya production CSS custom properties: 15 colours (6 of them the ch
   --dim:       #7D7169;
   --dim-2:     #6B5F57;
 
-  /* ── the four-bucket taxonomy ───────────────────────────────────────
-     Colour is for the CLOSED set; language is for the unbounded one.
-     These are the four literal values of CategoryNode.bucket. They are
-     fixed in the API type, so a chip can always be assigned honestly,
-     never guessed. Category NAMES are user-defined, unbounded and of
-     arbitrary depth, so they carry in text, never in colour.
+  /* ── the four lane hues ─────────────────────────────────────────────
+     Colour is for the CLOSED set; language is for the unbounded one. In Niramaya these four name the four lanes of
+     a consult (what the patient says, allergies and risks, medicines, follow up) and nothing else. The token names
+     are kept from the kit so the preset stays an exact copy; the landing page maps them in
+     components/landing/data.ts. Amber is only ever clinical risk, so it belongs to the risks lane.
 
-     All 6 pairs satisfy the separation rule (>=45deg hue OR >=25pt L),
-     and every pair passes on HUE ALONE. Tightest gap is 65deg.
-     Every bucket is textSafe (>=4.5:1); the retired six-chip set was
-     not, which is why its icons were load-bearing. Here the icon
-     reinforces rather than rescues, but it is still always present.
-
-     Replaces the invented six-category set (food/bills/invest/
-     transport/shopping/health), which had no counterpart in the data
-     model. See docs round12-taxonomy. */
-  --bucket-fixed:     #F1A007;  /* fixed_costs · H39  S94 L49 · ink 8.10:1 */
-  --bucket-invest:    #23B471;  /* investments · H152 S67 L42 · ink 6.50:1 */
-  --bucket-savings:   #5483D3;  /* savings     · H218 S59 L58 · ink 4.61:1 */
-  --bucket-guiltfree: #F9ACCE;  /* guilt_free  · H334 S87 L83 · ink 9.80:1 · the hero bucket */
-
-  /* ── direction · for rows that have no bucket ───────────────────────
-     RecurringItem has no category, and income has no destination
-     bucket. Both use a hollow chip with an arrow, never a fill.
-     Chips never guess. */
-  --direction-stroke: var(--ink);
+     All 6 pairs satisfy the separation rule (>=45deg hue OR >=25pt L), and every pair passes on HUE ALONE.
+     Every hue is textSafe (>=4.5:1), and the icon always reinforces it. */
+  --bucket-fixed:     #F1A007;  /* risks       · H39  S94 L49 · ink 8.10:1 */
+  --bucket-invest:    #23B471;  /* medicines   · H152 S67 L42 · ink 6.50:1 */
+  --bucket-savings:   #5483D3;  /* what they say · H218 S59 L58 · ink 4.61:1 */
+  --bucket-guiltfree: #F9ACCE;  /* follow up  · H334 S87 L83 · ink 9.80:1 · the hero hue */
 
   /* ── system colours · never a category ──────────────────────────────
      These two are reserved. A chip may never be assigned either one, and
@@ -92,8 +78,8 @@ summary: Niramaya production CSS custom properties: 15 colours (6 of them the ch
 
   /* ── typefaces ──────────────────────────────────────────────────────
      Three roles, no overlap. --disp is never used below 22px. --num is
-     used for every rupee figure without exception, so amounts align in
-     a column and the eye can scan a ledger vertically. */
+     used for every figure without exception, so numbers align in
+     a column and the eye can scan a list vertically. */
   --disp: "Bricolage Grotesque", "Geist", system-ui, sans-serif;
   --ui:   "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
   --num:  "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -109,8 +95,8 @@ summary: Niramaya production CSS custom properties: 15 colours (6 of them the ch
   --weight-body:     400;
 
   /* ── type scale · 12 rungs ──────────────────────────────────────────
-     The two load-bearing rungs are --type-figure-1 (the Guilt-Free
-     number, the emotional centre of the product) and --type-body. */
+     The two load-bearing rungs are --type-figure-1 (the headline
+     number, the emotional centre of a screen) and --type-body. */
   --type-micro:     9.5px;  /* mono, uppercase, --tracking-micro · row sub-labels */
   --type-label:      10px;  /* mono, uppercase, --tracking-label · section labels  */
   --type-meta:       11px;  /* mono · section numbers, timestamps                  */
@@ -121,8 +107,8 @@ summary: Niramaya production CSS custom properties: 15 colours (6 of them the ch
   --type-h3:         22px;  /* disp · panel titles                                 */
   --type-h2:         26px;  /* disp · dashboard date, module headings              */
   --type-h1:         40px;  /* disp · page titles, wordmark at small lockup        */
-  --type-figure-2:   52px;  /* num  · Net Worth. The number you admire.            */
-  --type-figure-1:  108px;  /* num  · Guilt-Free Money. The number that changes    */
+  --type-figure-2:   52px;  /* num  · the second figure on a screen.                  */
+  --type-figure-1:  108px;  /* num  · the headline figure.                            */
                             /*        behaviour. One per screen, never two.        */
   --type-wordmark:  180px;  /* disp · cover / brand-book lockup only               */
 
@@ -162,7 +148,7 @@ summary: Niramaya production CSS custom properties: 15 colours (6 of them the ch
   --stroke-icon:    2px;    /* icon glyphs on a 24-unit grid → 1.42px at 17px  */
   --stroke-focus:   2.5px;  /* focus ring. Never thinner.                      */
   --stroke-display: 4px;    /* hero chips                                      */
-  --stroke-core:    4.5px;  /* hero rupee core                                 */
+  --stroke-core:    4.5px;  /* hero core ring                                 */
 
   --dash-tether: 4 6;
 
@@ -175,7 +161,7 @@ summary: Niramaya production CSS custom properties: 15 colours (6 of them the ch
   --r-notice:18px;   /* notices                                        */
   --r-panel: 22px;   /* THE container radius: panels, modules, cards   */
   --r-card:  26px;   /* outer frames that wrap panels                  */
-  --r-pill:  999px;  /* buttons, fields, chips, budget bars, nav rows   */
+  --r-pill:  999px;  /* buttons, fields, chips, bars, nav rows   */
 
   /* ── shadow · the single exception ──────────────────────────────────
      There are no shadows in Niramaya. No blur, no spread, no elevation,

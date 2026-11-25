@@ -87,7 +87,7 @@ export function SortStage() {
       tl.from(".l-sort-say", { y: 34, opacity: 0, duration: 1.2 }, 0);
 
       // Fling in CHRONOLOGICAL order, not DOM order. The DOM is grouped by
-      // lane (all three fixed rows, then all three investment rows, …) so
+      // lane (all three complaint lines, then all three risk lines, …) so
       // using the array index here would sort one whole lane at a time and
       // desync the rows from the lane fills, which ARE keyed to arrival order.
       // `data-order` carries the real position in the week.

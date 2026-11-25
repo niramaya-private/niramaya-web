@@ -44,7 +44,6 @@ if (typeof window !== "undefined") {
 }
 
 /** Reduced motion is honoured through gsap.matchMedia(), never a bare check. */
-export const NO_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 export const MOTION_QUERY = "(prefers-reduced-motion: no-preference)";
 /** The custom cursor and magnetic hover are mouse-only affordances. */
 export const FINE_POINTER_QUERY = "(prefers-reduced-motion: no-preference) and (pointer: fine)";

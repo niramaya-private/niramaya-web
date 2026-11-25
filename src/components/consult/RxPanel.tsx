@@ -133,7 +133,7 @@ export function RxPanel({ consultId, enabled, procedureBlocked = false }: { cons
               const { data } = await api<{ path: string }>(`/api/prescriptions/${rx.id}/share`, { body: { days: 7 } });
               setShare(`${location.origin}${data.path}`);
             })}>{t("rx.share")}</Button>
-            <Button variant="danger" disabled={busy} onClick={() => run(async () => {
+            <Button variant="ghost" disabled={busy} onClick={() => run(async () => {
               const reason = window.prompt(t("rx.void_prompt"));
               if (reason) apply((await api<Rx>(`/api/prescriptions/${rx.id}/void`, { body: { reason } })).data);
             })}>{t("rx.void")}</Button>

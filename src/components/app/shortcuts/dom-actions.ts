@@ -5,8 +5,7 @@
  * bring something into view, put focus in it, press a toast's Undo.
  *
  * These reach into the DOM by id rather than through props because the thing
- * they act on lives in a page the shell knows nothing about (the add form on
- * Transactions, the Connected apps panel in Settings), and threading a ref
+ * they act on lives in a page the shell knows nothing about  * Transactions, the Connected apps panel in Settings), and threading a ref
  * from every page up to the shell would couple all of them to it.
  */
 

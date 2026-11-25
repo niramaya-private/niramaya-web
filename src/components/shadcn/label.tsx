@@ -7,7 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
- * Sorted · Label
+ * Label
  *
  * LOCKED contrast rule, enforced by the variants below:
  *

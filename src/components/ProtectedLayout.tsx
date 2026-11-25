@@ -242,7 +242,7 @@ export function ProtectedLayout({ children }: { children: React.ReactNode }) {
   return (
     <ShortcutProvider>
       <NotificationShortcut onToggle={feed.toggle} label={t("notif.title")} />
-      <div className="flex min-h-screen flex-col bg-bg text-ink lg:h-screen lg:flex-row lg:overflow-hidden">
+      <div className="relative flex min-h-screen flex-col bg-bg text-ink lg:h-screen lg:flex-row lg:overflow-hidden">
         <a
           href="#main"
           className="sr-only font-sans text-caption font-semibold focus:not-sr-only focus:absolute focus:left-18 focus:top-18 focus:z-[60] focus:rounded-pill focus:border-panel focus:border-ink focus:bg-bg focus:px-18 focus:py-10 focus:text-ink focus:no-underline"

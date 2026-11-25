@@ -14,8 +14,7 @@ import type { ListedShortcut } from "./ShortcutProvider";
  * The `?` overlay: every shortcut registered right now, by group.
  *
  * Read from the registry when it opens rather than written out by hand, so it
- * lists exactly what this page answers to (the Transactions list keys only
- * appear on Transactions) and cannot drift from what the keys really do.
+ * lists exactly what this page answers to and cannot drift from what the keys really do.
  */
 export function ShortcutHelp({
   open,

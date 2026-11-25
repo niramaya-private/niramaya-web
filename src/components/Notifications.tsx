@@ -8,7 +8,7 @@ import type { LiveEvent } from "@/lib/types";
 import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/app/icons";
-import { EmptyState, SectionLabel, useScrollLock } from "@/components/app/primitives";
+import { Helper, SectionLabel, useScrollLock } from "@/components/app/primitives";
 
 const SHOWN = ["qr_scan", "consult_trigger", "document_captured", "consult_started", "prescription_signed"];
 
@@ -105,7 +105,7 @@ export function NotificationsDrawer({ events, open, onClose }: { events: LiveEve
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-22 py-18">
           {events.length === 0 ? (
-            <EmptyState title={t("notif.empty")} />
+            <Helper>{t("notif.empty")}</Helper>
           ) : (
             <ul className="m-0 list-none p-0">
               {events.map((e) => {

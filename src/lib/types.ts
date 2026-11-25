@@ -12,7 +12,6 @@ export interface Lab { id: string; analyte: string; value: number; unit: string 
 export interface Doc { id: string; filename: string; mime: string; status: string; note: string | null; created_at: string }
 export interface DoctorPatient { id: string; name: string | null; scopes: string[]; access_expires_at: string }
 export interface Device { id: string; name: string; status: string; doctor_name: string | null; last_seen_at: string | null; secret?: string }
-export interface AuditRow { id: number; ts: string; action: string; outcome: string; actor_role: string | null; request_id: string | null; details: Record<string, unknown> | null }
 
 export interface LiveEvent { seq: number; type: string; data: Record<string, unknown>; ts: string }
 

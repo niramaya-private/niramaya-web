@@ -237,17 +237,3 @@ export function rankByQuery<T>(items: readonly T[], query: string, fields: (item
   return scored.sort((a, b) => b.score - a.score || a.index - b.index).map((s) => s.item);
 }
 
-/**
- * Whether focus sits in an open disclosure (a popover, a menu) or on the
- * button that opened it. Escape there belongs to that popup, which closes
- * itself; a list clearing its selection on the same press would be a surprise.
- */
-export function isInsideOpenPopup(el: Element | null | undefined): boolean {
-  if (!el || typeof el.closest !== "function") return false;
-  if (el.closest('[aria-expanded="true"][aria-controls]')) return true;
-  const doc = el.ownerDocument;
-  return Array.from(doc.querySelectorAll('[aria-expanded="true"][aria-controls]')).some((trigger) => {
-    const panel = doc.getElementById(trigger.getAttribute("aria-controls") ?? "");
-    return Boolean(panel && panel.contains(el));
-  });
-}

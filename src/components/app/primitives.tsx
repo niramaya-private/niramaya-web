@@ -5,10 +5,10 @@ import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
-import { Icon, type IconName } from "@/components/app/icons";
+import { Icon } from "@/components/app/icons";
 
 /**
- * Sorted · the shared surfaces
+ * The shared surfaces
  *
  * Everything behind the login is built from these. Depth comes from strokes,
  * never from shadows: the only shadow in the whole system is the 2px flat
@@ -27,7 +27,7 @@ export function Panel({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col rounded-panel border-panel border-ink bg-bg p-22",
+        "flex min-w-0 flex-col rounded-card border-panel border-rule bg-[color:var(--panel)] p-22",
         className
       )}
       {...props}
@@ -37,78 +37,6 @@ export function Panel({
   );
 }
 
-/**
- * A `Panel` whose body starts collapsed (or open, via `defaultOpen`) behind
- * a click on its own header. For supporting/audit-detail content that
- * doesn't need to compete with the primary content on a page for attention
- * on first load (a lots table under a holdings summary, a tax deduction
- * editor under the regime comparison a visit is usually actually for) —
- * everything is still one click away, just not fighting for the same amount
- * of visual weight as the thing the page is for. `meta` stays visible even
- * collapsed (e.g. a count), so the header alone answers "is there anything
- * here worth opening."
- */
-export function CollapsiblePanel({
-  title,
-  meta,
-  defaultOpen = false,
-  children,
-  className,
-  id,
-  open: controlledOpen,
-  onOpenChange,
-}: {
-  title: React.ReactNode;
-  meta?: React.ReactNode;
-  defaultOpen?: boolean;
-  children: React.ReactNode;
-  className?: string;
-  /** Forwarded to the root `Panel`: lets another screen deep-link here
-   * (e.g. an anchor href="#this-id") the same way a plain `Panel` would. */
-  id?: string;
-  /**
-   * Controlled mode. Pass this when the open state has to outlive the panel
-   * itself (a parent that can briefly stop rendering it during a refetch) or
-   * be set from outside (a deep link that should land on it opened). Without
-   * it the panel keeps its own state, as before.
-   */
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}) {
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
-  const open = controlledOpen ?? uncontrolledOpen;
-  const bodyId = React.useId();
-  const setOpen = (next: boolean) => {
-    if (controlledOpen === undefined) setUncontrolledOpen(next);
-    onOpenChange?.(next);
-  };
-  return (
-    <Panel id={id} className={className}>
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        aria-controls={bodyId}
-        className="mb-0 flex w-full items-center justify-between gap-14 bg-transparent p-0 text-left"
-      >
-        <SectionLabel>{title}</SectionLabel>
-        <span className="flex items-center gap-10">
-          {meta ? <SectionLabel className="text-right">{meta}</SectionLabel> : null}
-          <Icon
-            name="chevronDown"
-            size={14}
-            className={cn("transition-transform duration-hover ease-out", open && "rotate-180")}
-          />
-        </span>
-      </button>
-      {open ? (
-        <div id={bodyId} className="reveal-in mt-14">
-          {children}
-        </div>
-      ) : null}
-    </Panel>
-  );
-}
 
 /**
  * The § label. Mono, uppercase, tracked, --dim.
@@ -145,48 +73,6 @@ export function Helper({
   );
 }
 
-export function PanelHeader({
-  title,
-  meta,
-  id,
-  className,
-  children,
-}: {
-  title: React.ReactNode;
-  meta?: React.ReactNode;
-  id?: string;
-  className?: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div className={cn("mb-14 flex items-baseline justify-between gap-14", className)}>
-      <SectionLabel id={id}>{title}</SectionLabel>
-      {meta ? <SectionLabel className="text-right">{meta}</SectionLabel> : null}
-      {children}
-    </div>
-  );
-}
-
-/** The footnote strip under a panel's content. Hairline above, mono, --dim. */
-export function PanelFooter({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <p
-      className={cn(
-        "mt-14 flex items-center gap-8 border-t border-rule pt-12",
-        "m-0 font-num text-micro uppercase tracking-micro text-dim",
-        className
-      )}
-    >
-      {children}
-    </p>
-  );
-}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Figures · ink colours totals, always
@@ -197,15 +83,14 @@ export function PanelFooter({
  * `maxPx` and floored at `minPx`.
  *
  * WHY NOT BREAKPOINTS. A viewport breakpoint says nothing about the box a
- * figure actually sits in: at 1024px the dashboard's 7fr column is about
- * 350px wide, and a 108px "₹93,459" ran out of its panel, while an eight-digit
- * "₹1,23,45,678" overflowed at every width. `cqi` is 1% of the nearest
+ * figure actually sits in: at 1024px a column can be about
+ * 350px wide, and a 108px figure ran out of its panel. `cqi` is 1% of the nearest
  * `container-type: inline-size` ancestor (the wrapper `FitFigure` renders),
- * and a rupee figure is set in a monospaced face, so its width is simply
- * characters × advance. 0.62em is Geist Mono's advance plus the tracking and
- * the slightly wider ₹ glyph, measured, with a little room to spare.
+ * and a figure is set in a monospaced face, so its width is simply
+ * characters × advance. 0.62em is Geist Mono's advance plus the tracking,
+ * measured, with a little room to spare.
  */
-export function fitFigureFontSize(text: string, maxPx: number, minPx = 28): string {
+function fitFigureFontSize(text: string, maxPx: number, minPx = 28): string {
   const chars = Math.max(1, Array.from(text).length);
   const perChar = 100 / (chars * 0.62);
   return `clamp(${minPx}px, ${perChar.toFixed(2)}cqi, ${maxPx}px)`;
@@ -234,7 +119,7 @@ export function FitFigure({
   return (
     <div className={cn("w-full min-w-0 [container-type:inline-size]", wrapperClassName)}>
       <p
-        className={cn("money m-0 whitespace-nowrap leading-[1.05]", className)}
+        className={cn("figure m-0 whitespace-nowrap leading-[1.05]", className)}
         style={{ fontSize: fitFigureFontSize(sizeText, maxPx, minPx) }}
         {...props}
       >
@@ -244,188 +129,34 @@ export function FitFigure({
   );
 }
 
-/**
- * The 108px figure. There is exactly ONE of these on any screen.
- *
- * On the dashboard it is Guilt-Free Money, which is the number that decides
- * whether you order in tonight. Elsewhere it is whatever that screen exists to
- * tell you. It is never tinted: a total is ink, a category is colour.
- */
-export function FigurePrimary({
-  value,
-  className,
-  ...props
-}: { value: string } & React.HTMLAttributes<HTMLParagraphElement>) {
-  return (
-    <FitFigure sizeText={value} maxPx={108} minPx={32} wrapperClassName="mt-10" className={className} {...props}>
-      {value}
-    </FitFigure>
-  );
-}
 
-/** The 52px companion. Half the weight of attention, deliberately. */
-export function FigureSecondary({
-  value,
-  className,
-  ...props
-}: { value: string } & React.HTMLAttributes<HTMLParagraphElement>) {
-  return (
-    <FitFigure sizeText={value} maxPx={52} minPx={24} className={className} {...props}>
-      {value}
-    </FitFigure>
-  );
-}
 
-/** A labelled sub-figure. Used under the primary figure and in stat strips. */
-export function Stat({
-  label,
-  value,
-  className,
-}: {
-  label: React.ReactNode;
-  value: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("min-w-0", className)}>
-      <span className="block font-num text-micro uppercase tracking-micro text-dim">{label}</span>
-      <span className="money mt-2 block text-body">{value}</span>
-    </div>
-  );
-}
 
-/** A row of stats separated from what is above it by a hairline. */
-export function StatRow({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        "mt-18 grid gap-22 border-t border-rule pt-14",
-        "grid-cols-2",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Rows
 // ═══════════════════════════════════════════════════════════════════════════
 
-/**
- * The row: chip · content · amount. The single most repeated layout in the
- * product, and the reason the chip column is a fixed 30px: an untethered row
- * leaves its gutter EMPTY rather than shifting left, so the chip column never
- * wavers as you scan down.
- */
-export function Row({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn(
-        "grid grid-cols-row items-center gap-x-14 gap-y-8 border-b border-rule py-12",
-        "last:border-b-0",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-}
 
-/** The tether variant: an empty 22px gutter ahead of the chip. */
-export function TetherRow({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn(
-        "grid grid-cols-row-tether items-center border-b border-rule py-10",
-        "last:border-b-0",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-}
 
-/**
- * A row's primary name, with an optional mono sub-line under it.
- *
- * The sub-line is --dim-2, not --dim. It carries real information a person
- * reads (a date, the account, what a rule files into), and --dim at 4.37:1
- * fails AA for exactly that kind of text: see the contrast table in
- * tokens.css. --dim stays reserved for § labels, which are furniture.
- */
-export function RowName({
-  name,
-  sub,
-  className,
-}: {
-  name: React.ReactNode;
-  sub?: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <span className={cn("min-w-0 pr-14 text-body-s", className)}>
-      <span className="block truncate">{name}</span>
-      {sub ? (
-        <span className="mt-2 block truncate font-num text-micro uppercase tracking-micro text-dim-2">
-          {sub}
-        </span>
-      ) : null}
-    </span>
-  );
-}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // The bar
 // ═══════════════════════════════════════════════════════════════════════════
 
 /**
- * A progress bar with shadcn Progress's mechanics: the indicator is full width
- * and slides in from the left with `translateX`. Transform only: never width,
- * because animating width is a layout property and a layout property in a list
- * of forty rows is a jank generator.
- *
- * It renders at its final value on first paint. The transition is opt-in
- * (`live`), so the bar never fills from zero on load; only a real mid-session
- * change moves it.
- *
- * OVER BUDGET. `Math.min(100, …)` clamps the fill, so the bar physically
- * cannot say how far past the line you went. Three signals carry it instead:
- * the fill runs to 100%, it hits a 7px INK WALL inside the clipped track, and
- * the overage is named in words. The wall is a SHAPE, so it survives greyscale
- * and deuteranopia, and the total is never tinted, because a total is ink.
+ * A track and a fill: ink outline, a pill, the fill clipped inside it. It renders at its final value on first
+ * paint and never animates from zero.
  */
 export function Bar({
   percent,
   fill,
-  over = false,
-  live = false,
   label,
   className,
 }: {
   percent: number;
-  /** A Tailwind background utility: always a bucket token, never a raw hex. */
+  /** A Tailwind background utility: always a palette token, never a raw hex. */
   fill: string;
-  over?: boolean;
-  live?: boolean;
   label: string;
   className?: string;
 }) {
@@ -434,23 +165,9 @@ export function Bar({
     <div
       role="img"
       aria-label={label}
-      className={cn(
-        "relative h-track overflow-hidden rounded-pill border-panel border-ink bg-transparent",
-        className
-      )}
+      className={cn("relative h-track overflow-hidden rounded-pill border-panel border-ink bg-transparent", className)}
     >
-      <div
-        className={cn(
-          "h-full w-full",
-          fill,
-          live && "transition-transform duration-dropdown ease-in-out",
-          "motion-reduce:transition-none"
-        )}
-        style={{ transform: `translateX(${clamped - 100}%)` }}
-      />
-      {over ? (
-        <span aria-hidden className="absolute inset-y-0 right-0 w-[7px] bg-ink" />
-      ) : null}
+      <div className={cn("h-full w-full", fill)} style={{ transform: `translateX(${clamped - 100}%)` }} />
     </div>
   );
 }
@@ -482,19 +199,6 @@ export function Skeleton({
   );
 }
 
-/** A dashed track at the bar's exact height, so nothing reflows on the swap. */
-export function BarSkeleton({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "block h-track rounded-pill border-panel border-dashed border-dim bg-transparent",
-        "animate-chip-pulse motion-reduce:animate-none motion-reduce:opacity-50",
-        className
-      )}
-    />
-  );
-}
 
 /**
  * The empty state: one of the few places the authenticated app is allowed a
@@ -601,224 +305,12 @@ export const Notice = React.forwardRef<
 // Page furniture
 // ═══════════════════════════════════════════════════════════════════════════
 
-export function PageHeader({
-  title,
-  meta,
-  actions,
-  className,
-}: {
-  title: React.ReactNode;
-  meta?: React.ReactNode;
-  actions?: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("mb-22 flex flex-wrap items-end justify-between gap-22", className)}>
-      <div className="min-w-0">
-        <h1 className="m-0 font-disp text-h2 leading-[1.05] tracking-disp text-ink sm:text-h1">
-          {title}
-        </h1>
-        {meta ? (
-          <p className="m-0 mt-8 font-num text-micro uppercase tracking-micro text-dim">{meta}</p>
-        ) : null}
-      </div>
-      {actions ? <div className="flex flex-wrap items-center gap-12">{actions}</div> : null}
-    </div>
-  );
-}
 
-/** A grid of panels. 7fr/5fr on the desktop dashboard, even elsewhere. */
-export function PanelGrid({
-  className,
-  children,
-  cols = "even",
-}: {
-  className?: string;
-  children: React.ReactNode;
-  cols?: "even" | "wide-left" | "wide-right";
-}) {
-  return (
-    <div
-      className={cn(
-        "grid gap-22",
-        cols === "even" && "lg:grid-cols-2",
-        cols === "wide-left" && "lg:grid-cols-[7fr_5fr]",
-        cols === "wide-right" && "lg:grid-cols-[5fr_7fr]",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
 
-/**
- * The right-hand side of a page's own `grid items-start gap-22
- * xl:grid-cols-[7fr_5fr]` split (an add/edit form, mostly, sometimes a few
- * stacked panels — see Settings). At `xl` and up it sticks below the page's
- * own top padding and scrolls on its own once its content outgrows the room
- * that's left, instead of either scrolling away above the fold while the
- * wider column still has more below it, or (its old failure mode here: it
- * used to be `sticky` with no height cap at all) hanging off the bottom of
- * the screen with no way to reach the rest. Below `xl` it's a plain block —
- * both columns already stack there and share the page's own scroll, which is
- * correct on a narrow screen.
- *
- * `top-32` matches `ProtectedLayout`'s own `<main>` top padding at this
- * breakpoint (`lg:pt-32`, unchanged going into `xl`), so the panel settles
- * exactly where it started once it's scrolled into its stuck position rather
- * than jumping flush to the very top of the viewport. `76px` is that same
- * 32px plus `<main>`'s `pb-44` bottom padding, so this column's own
- * scrollbar (once it needs one) never runs its content under that padding.
- */
-export function PinnedColumn({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn(
-        "xl:sticky xl:top-32 xl:max-h-[calc(100vh-76px)] xl:self-start xl:overflow-y-auto",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-}
 
-/**
- * The page-header shortcut to a page's add form, for screens narrower than
- * `xl`.
- *
- * Below `xl` the `PinnedColumn` stops being a side column and stacks AFTER the
- * main list, so on a phone "Add a transaction" sits under a hundred rows of
- * history with nothing on screen saying it exists. This button is that
- * signpost: it scrolls the form into view and puts focus in its first field,
- * so a keyboard or screen-reader user lands where a sighted one is looking.
- * At `xl` and up the form is already beside the list, so it hides itself.
- */
-export function JumpToFormButton({
-  targetId,
-  label,
-  className,
-}: {
-  targetId: string;
-  label: string;
-  className?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        const target = document.getElementById(targetId);
-        if (!target) return;
-        const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-        target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-        const field = target.querySelector<HTMLElement>(
-          "input:not([type=hidden]):not([disabled]):not(.sr-only), select:not([disabled]), textarea:not([disabled])"
-        );
-        // preventScroll: focus must not fight the smooth scroll that is
-        // already moving the form into view.
-        field?.focus({ preventScroll: true });
-      }}
-      className={cn(
-        "inline-flex items-center gap-8 rounded-pill border-panel border-ink bg-transparent px-18 py-8",
-        "font-sans text-caption font-semibold text-ink",
-        "transition-colors duration-hover ease-out hover:bg-ink-wash xl:hidden",
-        className
-      )}
-    >
-      <Icon name="chevronDown" size={13} />
-      {label}
-    </button>
-  );
-}
 
-/**
- * How many rows of a list get the entrance stagger: the count present the
- * first time the list had any rows at all.
- *
- * The stagger belongs to the skeleton-to-data swap only. Rows appended later
- * by "Load more" or "Show more" mount with the class too, and without this
- * cutoff every one of them faded in from zero on its own delay, which after a
- * few pages meant rows that stayed invisible for seconds. Rows at or past the
- * cutoff render plainly. `resetKey` restarts the count for a genuinely new
- * list (a different filter), which does deserve its own entrance.
- */
-export function useStaggerCutoff(count: number, resetKey?: string): number {
-  const ref = React.useRef<{ key: string | undefined; cutoff: number | null }>({
-    key: resetKey,
-    cutoff: null,
-  });
-  if (ref.current.key !== resetKey) ref.current = { key: resetKey, cutoff: null };
-  if (ref.current.cutoff === null && count > 0) ref.current.cutoff = count;
-  return ref.current.cutoff ?? 0;
-}
 
-/** A small circular icon button: the row-level affordance. */
-export const IconButton = React.forwardRef<
-  HTMLButtonElement,
-  React.ButtonHTMLAttributes<HTMLButtonElement> & { icon: IconName; label: string }
->(function IconButton({ icon, label, className, ...props }, ref) {
-  return (
-    <button
-      ref={ref}
-      type="button"
-      aria-label={label}
-      title={label}
-      className={cn(
-        "grid h-chip w-chip flex-none place-items-center rounded-pill",
-        "border-panel border-ink bg-transparent text-ink",
-        "transition-colors duration-hover ease-out hover:bg-ink-wash",
-        "disabled:cursor-default disabled:opacity-[.55]",
-        className
-      )}
-      {...props}
-    >
-      <Icon name={icon} size={15} />
-    </button>
-  );
-});
 
-/**
- * A table that can still be reached when it does not fit.
- *
- * `overflow-x: auto` alone is a mouse-and-trackpad affordance: a keyboard user
- * cannot scroll a container that is not focusable, so any column past the fold
- * is simply unreachable for them. Giving the wrapper `tabIndex={0}` and a
- * `role="region"` with a name makes it a real, focusable, announced scroller:
- * the same fix the landing page's horizontal rail carries.
- *
- * The columns that matter most are still visible without scrolling at every
- * width; see the `hidden sm:table-cell` treatment at each call site.
- */
-export function ScrollableTable({
-  label,
-  className,
-  children,
-}: {
-  label: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      role="region"
-      aria-label={label}
-      tabIndex={0}
-      className={cn(
-        "-mx-4 overflow-x-auto px-4",
-        "focus-visible:outline-focus focus-visible:outline-[2.5px] focus-visible:outline-offset-[3px]",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Scroll lock · the page behind a dialog holds still
@@ -1060,95 +552,7 @@ export function Modal({
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════
-// Confirm · the app's own "are you sure", instead of the browser's
-// ═══════════════════════════════════════════════════════════════════════════
 
-export interface ConfirmRequest {
-  /** The § heading. Name the thing, so the dialog is not a generic warning. */
-  title: string;
-  /** A sentence about what happens, and whether it can be undone. */
-  body?: React.ReactNode;
-  /** The verb on the button that goes ahead. Defaults to "Delete". */
-  confirmLabel?: string;
-  /** The way out. Defaults to "Cancel". */
-  cancelLabel?: string;
-}
-
-/**
- * A confirm the product actually owns.
- *
- * `window.confirm` is the browser's, not ours: it is unstyled, it cannot name
- * anything in the product's own voice, it blocks the main thread, and on a
- * phone it arrives as a system sheet with the site's hostname above it. Every
- * destructive flow that cannot be handed an Undo instead asks here.
- *
- * Used as a pair: `confirm(...)` returns a promise that resolves true or
- * false, and `dialog` is rendered somewhere inside the component.
- *
- *   const { confirm, dialog } = useConfirm();
- *   onClick={async () => { if (await confirm({ title: "…" })) remove(); }}
- *   …
- *   {dialog}
- *
- * The CANCEL BUTTON IS THE ONE FOCUSED on open, and it sits away from where
- * the trigger was: nobody should destroy something by pressing Enter twice.
- */
-export type Confirm = (request: ConfirmRequest) => Promise<boolean>;
-
-export function useConfirm(): { confirm: Confirm; dialog: React.ReactNode } {
-  const { t } = useT();
-  const [pending, setPending] = React.useState<ConfirmRequest | null>(null);
-  const resolveRef = React.useRef<((ok: boolean) => void) | null>(null);
-  const cancelRef = React.useRef<HTMLButtonElement>(null);
-
-  const settle = React.useCallback((ok: boolean) => {
-    resolveRef.current?.(ok);
-    resolveRef.current = null;
-    setPending(null);
-  }, []);
-
-  const confirm = React.useCallback((request: ConfirmRequest) => {
-    // A second question while one is open answers the first with "no" rather
-    // than leaving its promise hanging forever.
-    resolveRef.current?.(false);
-    setPending(request);
-    return new Promise<boolean>((resolve) => {
-      resolveRef.current = resolve;
-    });
-  }, []);
-
-  const dialog = pending ? (
-    <Modal
-      open
-      onClose={() => settle(false)}
-      title={`§ ${pending.title}`}
-      initialFocusRef={cancelRef}
-      className="max-w-[420px]"
-    >
-      {pending.body ? <Helper className="max-w-[46ch]">{pending.body}</Helper> : null}
-      <div className="mt-18 flex flex-wrap items-center justify-end gap-12 border-t border-rule pt-18">
-        <button
-          ref={cancelRef}
-          type="button"
-          onClick={() => settle(false)}
-          className="tap rounded-xs bg-transparent p-0 font-sans text-caption text-dim-2 underline underline-offset-[3px] transition-colors duration-hover ease-out hover:text-ink"
-        >
-          {pending.cancelLabel ?? t("common.cancel")}
-        </button>
-        <button
-          type="button"
-          onClick={() => settle(true)}
-          className="inline-flex items-center justify-center gap-8 whitespace-nowrap rounded-pill border-panel border-ink bg-ink px-22 py-10 font-sans text-caption font-semibold text-bg shadow-stamp transition-[transform,box-shadow] duration-press ease-out active:translate-y-2 active:shadow-stamp-pressed motion-reduce:transition-none"
-        >
-          {pending.confirmLabel ?? t("common.confirm")}
-        </button>
-      </div>
-    </Modal>
-  ) : null;
-
-  return { confirm, dialog };
-}
 
 const FOCUSABLE_SELECTOR = [
   "a[href]",

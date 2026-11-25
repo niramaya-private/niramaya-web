@@ -13,14 +13,11 @@ import { Select } from "@/components/app/form";
 import { HeroConstellation } from "@/components/login/hero-constellation";
 import { Notice, type LoginError } from "@/components/login/notice";
 import { OtpInput } from "@/components/login/otp-input";
-import { Wordmark } from "@/components/app/wordmark";
 
 type Stage = "identifier" | "code";
 
 /** A second code cannot be asked for sooner than this, and the screen counts it down. */
 const RESEND_SECONDS = 30;
-/** No request should hang forever: a stalled connection would leave the form disabled with no way out. */
-const REQUEST_TIMEOUT_MS = 20_000;
 
 /** Codes where asking again will not help, so the notice takes focus and says to read it. */
 const TERMINAL = new Set(["OTP_LOCKED", "OTP_HOURLY_LIMIT", "ACCOUNT_DISABLED", "NOT_STAFF"]);
@@ -128,6 +125,7 @@ function LoginForm() {
           }
         } catch (x) {
           setCode("");
+          setDev(false);
           setError(toError(x));
         }
       }),
@@ -155,8 +153,7 @@ function LoginForm() {
 
         {/* ── form ─────────────────────────────────────────────────────── */}
         <section className="order-0 w-full lg:order-none">
-          <div className="mb-32 flex items-center justify-between gap-14">
-            <Wordmark />
+          <div className="mb-32 flex items-center justify-end gap-14">
             <div className="w-[132px]">
               <label className="sr-only" htmlFor="lang">{t("nav.language")}</label>
               <Select id="lang" value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="py-8 pl-14 pr-32 text-caption">

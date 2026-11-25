@@ -4,7 +4,7 @@
  * the cursor: a precision crosshair
  *
  * A small gapped crosshair that follows the pointer, and tightens into a
- * rotated mark with a guilt-free centre over anything you can act on.
+ * rotated mark with a pink centre over anything you can act on.
  *
  * WHY A CROSSHAIR. The page's world is an instrument: a departure board of real
  * bank alerts, mono figures, hairline rules, a diagram drawn to scale. A ring
@@ -16,13 +16,13 @@
  * VISIBILITY WITHOUT A BLEND MODE. Each stroke is CASED: an ink line 3.6px wide
  * underneath, a cream line 1.6px on top. That is the cartographer's trick for a
  * line that has to cross any terrain, and it means the mark is legible on the
- * ink hero, on cream, and on a saturated bucket fill without knowing which it
+ * ink hero, on cream, and on a saturated colour fill without knowing which it
  * is over. The cursor before this used `mix-blend-mode: difference` for the
  * same guarantee and it cost a full-document recomposite on every pointer move;
  * casing costs nothing and never changes.
  *
  * THE STATE CHANGE IS ONE TWEEN. Over an interactive element the mark rotates
- * 45°, TIGHTENS to 0.8, and its guilt-free centre fades in: a plus becoming a
+ * 45°, TIGHTENS to 0.8, and its pink centre fades in: a plus becoming a
  * cross, locking on. It shrinks rather than swells on purpose: the first pass
  * scaled it up and put a 44px cross straight over the "Sign in" label, hiding
  * the word the pointer was aimed at. `closest()` runs on every move because it

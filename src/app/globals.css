@@ -33,17 +33,10 @@
     --ui: var(--font-geist-sans), var(--font-devanagari), var(--font-malayalam), var(--font-tamil), system-ui, -apple-system, "Segoe UI", sans-serif;
     --num: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    /* THE TWO RETIRED CHIPS, BROUGHT BACK FOR ONE SECTION.
-       #8A4BD1 and #C43C63 were Sorted chip colours until the taxonomy dropped
-       from six categories to four buckets. They were retired for one measured
-       reason: ink on them is 3.32:1 and 3.46:1, so a rupee figure could not be
-       set inside them.
-       The capability rows need six distinct floods and the bucket set only has
-       four. These two are the honest fifth and sixth options (already Sorted
-       colours, with recorded provenance) and the constraint that retired them
-       does not apply here, because nothing on this page sets ink inside them.
-       They carry CREAM: 5.42:1 and 5.21:1. Landing page only; they must never
-       return to a chip, a lane or anything behind the login.
+    /* TWO EXTRA HUES FOR ONE SECTION.
+       The landing page's capability rows need six distinct floods and the lane palette only has four. These are the
+       fifth and sixth. Ink on them measures 3.32:1 and 3.46:1, so they carry CREAM (5.42:1 and 5.21:1). Landing
+       page only; they never return to a chip, a lane or anything behind the login.
 
        DECLARED ON :root, NOT ON .on-ink. They were first written into the
        `.on-ink` block, which scopes the dark sections, and the capability
@@ -58,6 +51,11 @@
        not picked, so it tracks --ink if the ink ever moves. Plain fallback
        first for browsers without color-mix(). */
     --board-cell: #232323;
+
+    /* The authenticated app's panel ground: cream lifted a little toward white, so a panel reads as a sheet on the
+       page without a shadow. Derived from --bg, never picked. */
+    --panel: #fdfbfa;
+    --panel: color-mix(in srgb, var(--bg) 45%, white);
     --board-cell: color-mix(in srgb, var(--bg) 6%, var(--ink));
   }
 
@@ -83,7 +81,7 @@
     outline-offset: var(--focus-offset);
   }
 
-  /* Tabular figures everywhere a rupee amount can appear. */
+  /* Tabular figures everywhere a number can change under the reader. */
   .tabular {
     font-family: var(--num);
     font-variant-numeric: tabular-nums;
@@ -137,7 +135,7 @@
     border-color: var(--on-ink-hair, var(--bg));
   }
 
-  /* THE STAMP INVERTS. The single permitted shadow in Sorted is
+  /* THE STAMP INVERTS. The single permitted shadow in this product is
      `0 2px 0 var(--ink)`, a stamp, not a lift, and an ink shadow on an ink
      ground is nothing at all. On these sections the CTA is a cream pill and
      the stamp is drawn in `--bucket-guiltfree`.
@@ -209,10 +207,10 @@
   }
 
   /* The legend sits at the foot of the board, outside the radial's reach, so
-     on a phone the four bucket names landed directly on grid characters and
+     on a phone the four lane names landed directly on grid characters and
      became unreadable. Same answer as the plate: a ground, not an effect,
      ink rising from the bottom edge, opaque under the type. */
-  /* THE ROOM RAIL. Segment widths are the buckets' real shares of the month, so
+  /* THE ROOM RAIL. Segment widths are the sections' real shares of the visit, so
      the progress indicator and the proportional bar are the same object: it
      says where you are spatially rather than as "3 / 4", and teaches the split
      while doing it. The room you are standing in fills ink; the rest sit at
@@ -237,19 +235,19 @@
     background: linear-gradient(to top, var(--ink) 0%, var(--ink) 62%, transparent 100%);
   }
 
-  /* THE BIG-LIST HOVER. A full-width capability row floods with its bucket
+  /* THE BIG-LIST HOVER. A full-width capability row floods with its own
      colour on hover AND on keyboard focus: focus is not an afterthought here,
      it is the same state. The flood is a scaleX on a colour layer from the
      left edge: transform only, never a width. The description NEVER animates
      opacity, so it is legible before, during and after, and to a reader that
      never triggers the state at all. */
   /* SIX ROWS, SIX FLOODS, NO REPEATS.
-     Colouring by bucket gave two rows the same hue (four buckets, six rows).
+     Colouring by lane gave two rows the same hue (four lanes, six rows).
      Flooding everything ink removed the repeat by removing the colour. Both
      were wrong in the same way: treating six capabilities as if they had to
-     be derived from four buckets. They don't: nothing in this section IS a
-     bucket. Each row carries its own `--cap-fill` and its own `--cap-on` from
-     data.ts, four from the bucket hues and two from the retired chips. */
+     be derived from four lanes. They don't: nothing in this section IS a
+     lane. Each row carries its own `--cap-fill` and its own `--cap-on` from
+     data.ts, four from the lane hues and two from the extra hues above. */
   .cap-row {
     isolation: isolate;
   }

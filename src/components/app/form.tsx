@@ -4,11 +4,10 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/shadcn/label";
-import { Input } from "@/components/shadcn/input";
 import { Icon } from "@/components/app/icons";
 
 /**
- * Sorted · form controls
+ * form controls
  *
  * The field: 1.5px ink border, pill radius, transparent fill, 16px text.
  *
@@ -61,49 +60,7 @@ export function Field({
   );
 }
 
-/** A form's field grid. One column on a phone, two from `sm` up. */
-export function FieldGrid({
-  className,
-  children,
-  cols = 2,
-}: {
-  className?: string;
-  children: React.ReactNode;
-  cols?: 1 | 2 | 3;
-}) {
-  return (
-    <div
-      className={cn(
-        "grid gap-14",
-        cols === 2 && "sm:grid-cols-2",
-        cols === 3 && "sm:grid-cols-2 lg:grid-cols-3",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
 
-/** The row a form's submit button sits on. Hairline above, right-aligned. */
-export function FormActions({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        "mt-18 flex flex-wrap items-center justify-end gap-12 border-t border-rule pt-18",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Select
@@ -160,19 +117,6 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function 
 // Text-ish inputs
 // ═══════════════════════════════════════════════════════════════════════════
 
-/**
- * A partly-typed rupee figure: digits, at most one point, an optional leading
- * minus. Deliberately permissive about being INCOMPLETE ("", "-", "12.") so
- * the field can be typed into from the left without a character being
- * swallowed halfway through.
- */
-
-export const DateInput = React.forwardRef<
-  HTMLInputElement,
-  React.InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }
->(function DateInput({ className, ...props }, ref) {
-  return <Input ref={ref} type="date" className={cn("font-num text-input", className)} {...props} />;
-});
 
 export const TextArea = React.forwardRef<
   HTMLTextAreaElement,
@@ -200,55 +144,6 @@ export const TextArea = React.forwardRef<
 // Checkbox
 // ═══════════════════════════════════════════════════════════════════════════
 
-/**
- * A checkbox drawn as a small square in the house stroke.
- *
- * The native input is kept and only its paint is replaced (`appearance-none`),
- * so it stays a real checkbox: space toggles it, a label click reaches it, and
- * a screen reader announces its state without any aria plumbing.
- */
-export function Checkbox({
-  id,
-  label,
-  helper,
-  className,
-  ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & {
-  id: string;
-  label: React.ReactNode;
-  helper?: React.ReactNode;
-}) {
-  return (
-    <div className={cn("flex items-start gap-12", className)}>
-      <span className="relative mt-2 grid h-22 w-22 flex-none place-items-center">
-        <input
-          id={id}
-          type="checkbox"
-          className={cn(
-            "peer h-22 w-22 appearance-none rounded-xs border-panel border-ink bg-transparent",
-            "checked:bg-ink",
-            "focus-visible:outline-focus focus-visible:outline-[2.5px] focus-visible:outline-offset-[3px]",
-            "disabled:cursor-default disabled:opacity-[.55]"
-          )}
-          {...props}
-        />
-        <Icon
-          name="check"
-          size={13}
-          className="pointer-events-none absolute text-bg opacity-0 peer-checked:opacity-100"
-        />
-      </span>
-      <label htmlFor={id} className="min-w-0 select-none text-body-s text-ink">
-        {label}
-        {helper ? (
-          <span className="mt-2 block font-sans text-caption leading-[1.45] text-dim-2">
-            {helper}
-          </span>
-        ) : null}
-      </label>
-    </div>
-  );
-}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Segmented control · for a closed set of 2–4 options

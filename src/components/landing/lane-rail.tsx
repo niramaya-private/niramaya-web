@@ -39,7 +39,7 @@ const GEOMETRY: Ribbon[] = (() => {
     const x1 = x + (W * b.share) / 100;
     const bx0 = i * (VES_W + GAP);
     const bx1 = bx0 + VES_W;
-    // Level height is proportional to the share, scaled so the largest bucket
+    // Level height is proportional to the share, scaled so the largest section
     // nearly fills its vessel: the vessels are equal so the LEVELS carry the
     // comparison a second time, after the ribbon widths have made it once.
     const lvlH = (VES_H - 16) * (b.share / SHARES[0].share);

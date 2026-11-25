@@ -27,9 +27,9 @@ export function Transcript({ segments, active, onAdd }: { segments: Segment[]; a
       </div>
       {active && (
         <form className="flex flex-wrap gap-8" onSubmit={async (e) => { e.preventDefault(); setBusy(true); try { await onAdd(text, speaker); setText(""); } finally { setBusy(false); } }}>
-          <div className="w-[9rem]"><Select className="py-10 pl-14 pr-32 text-body-s" value={speaker} onChange={(e) => setSpeaker(e.target.value)} aria-label={t("consult.speaker")}>
+          <div className="w-full"><Select className="py-10 pl-14 pr-32 text-body-s" value={speaker} onChange={(e) => setSpeaker(e.target.value)} aria-label={t("consult.speaker")}>
             <option value="doctor">{t("consult.speaker.doctor")}</option><option value="patient">{t("consult.speaker.patient")}</option></Select></div>
-          <Input className="min-w-0 flex-1 py-10 text-body-s" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("consult.type_line")} aria-label={t("consult.type_line")} />
+          <Input className="min-w-0 flex-1 basis-[10rem] py-10 text-body-s" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("consult.type_line")} aria-label={t("consult.type_line")} />
           <Button type="submit" disabled={busy || !text.trim()}>{t("consult.add_line")}</Button>
         </form>)}
     </Card>
