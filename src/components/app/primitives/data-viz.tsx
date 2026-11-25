@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
  * OVER THE LINE. `Math.min(100, …)` clamps the fill, so the bar physically
  * cannot say how far past the line it went. The fill runs to 100% and it hits a 7px INK WALL
  * inside the clipped track. The wall is a SHAPE, so it survives greyscale
- * and deuteranopia,
+ * and deuteranopia.
  */
 export function Bar({
   percent,
