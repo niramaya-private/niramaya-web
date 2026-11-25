@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { LANGUAGES, useT, type Lang } from "@/i18n";
 import { DisclaimerBar, Loading, Mascot } from "@/components/ui";
 import { CommandPalette } from "@/components/CommandPalette";
+import { Notifications } from "@/components/Notifications";
 import type { Role } from "@/lib/types";
 
 const Icon = ({ d }: { d: string }) => (
@@ -75,9 +76,12 @@ export function Shell({ roles, children }: { roles: Role[]; children: React.Reac
         </aside>
         <main className="min-w-0 flex-1 px-6 py-6 sm:px-8"><div className="mx-auto max-w-[1200px]">
           {user.role === "doctor" && (
-            <button onClick={() => setPalette(true)} className="press mb-5 flex h-10 w-full max-w-md items-center justify-between rounded-lg border border-line bg-surface px-3 text-sm text-muted hover:border-neem-600">
-              <span>{t("nav.search")}</span><kbd className="font-data rounded border border-line px-1.5 text-[10px]">Ctrl K</kbd>
-            </button>)}
+            <div className="mb-5 flex items-center gap-3">
+              <button onClick={() => setPalette(true)} className="press flex h-10 w-full max-w-md items-center justify-between rounded-lg border border-line bg-surface px-3 text-sm text-muted hover:border-neem-600">
+                <span>{t("nav.search")}</span><kbd className="font-data rounded border border-line px-1.5 text-[10px]">Ctrl K</kbd>
+              </button>
+              <Notifications />
+            </div>)}
           {children}
         </div></main>
       </div>

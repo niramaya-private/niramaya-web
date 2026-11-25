@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/i18n";
+import { api } from "@/lib/api";
 
 export function Button({ variant = "primary", className = "", ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "danger" }) {
   const v = { primary: "bg-neem-600 text-white hover:bg-neem-700", ghost: "border border-line bg-surface text-ink hover:bg-neem-50", danger: "bg-stop text-white hover:opacity-90" }[variant];
@@ -61,13 +62,35 @@ export function Loading() {
   return <p role="status" className="text-sm text-muted">{t("common.loading")}</p>;
 }
 
-/** A first-class screen, not an empty state. */
-export function ConsentRequired() {
-  const { t } = useT();
+/** A first-class screen, not an empty state. With a patient id it also offers emergency (break-glass) access: a written reason, 30 minutes, read only, always reviewed. */
+export function ConsentRequired({ patientId, onOpened }: { patientId?: string; onOpened?: () => void }) {
+  const { t, err } = useT();
+  const [ask, setAsk] = useState(false);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function open() {
+    setBusy(true); setError(null);
+    try { await api("/api/break-glass", { body: { patient_id: patientId, reason: reason.trim() } }); setAsk(false); onOpened?.(); }
+    catch (x) { setError(err(x)); } finally { setBusy(false); }
+  }
   return (
     <div role="alert" className="mx-auto max-w-lg rounded-xl border border-line bg-surface p-8 text-center">
-      <h1 className="mb-2 font-display text-xl font-semibold">{t("chart.consent.title")}</h1>
+      <Mascot state="concerned" size={72} />
+      <h1 className="mb-2 mt-2 font-display text-xl font-semibold">{t("chart.consent.title")}</h1>
       <p className="text-sm text-muted">{t("chart.consent.body")}</p>
+      {patientId && !ask && <button onClick={() => setAsk(true)} className="mt-5 text-sm font-medium text-stop underline">{t("bg.open")}</button>}
+      {patientId && ask && (
+        <div className="mt-5 rounded-lg border border-stop bg-stop-bg p-4 text-left">
+          <p className="font-medium">{t("bg.title")}</p>
+          <p className="mt-1 text-sm text-muted">{t("bg.note")}</p>
+          <textarea aria-label={t("bg.reason")} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("bg.reason")} className="mt-3 w-full rounded-md border border-line bg-surface p-2 text-sm text-ink" />
+          {error && <p className="mt-2 text-sm text-stop">{error}</p>}
+          <div className="mt-3 flex gap-2">
+            <Button variant="danger" disabled={busy || reason.trim().length < 15} onClick={open}>{t("bg.go")}</Button>
+            <Button variant="ghost" onClick={() => setAsk(false)}>{t("common.cancel")}</Button>
+          </div>
+        </div>)}
     </div>
   );
 }

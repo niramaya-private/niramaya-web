@@ -377,5 +377,13 @@
   "assistant.done": "Done. It is saved and in the audit log.",
   "assistant.cancelled": "Cancelled. Nothing was changed.",
   "assistant.role": "Nirmaya helps you read the record. It does not diagnose or change doses.",
-  "assistant.rules": "Answers come only from records you have access to. Findings come from the safety rules, not from the model. Rules are not clinician reviewed."
+  "assistant.rules": "Answers come only from records you have access to. Findings come from the safety rules, not from the model. Rules are not clinician reviewed.",
+  "notif.title": "Notifications",
+  "notif.close": "Close",
+  "notif.empty": "Nothing new. Scans, documents and signed prescriptions show up here.",
+  "bg.open": "Emergency access",
+  "bg.title": "Emergency access, read only",
+  "bg.note": "Use this only when the patient cannot agree in time. It lasts 30 minutes, cannot change anything, is recorded and is reviewed by an admin.",
+  "bg.reason": "Reason, at least 15 characters",
+  "bg.go": "Open emergency access"
 }

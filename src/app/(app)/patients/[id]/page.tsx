@@ -61,7 +61,7 @@ function Chart() {
     catch (x) { setActionError(err(x)); if (x instanceof ApiError && x.code === "LAB_ALREADY_REVIEWED") await load(); }
   }
 
-  if (consent) return <ConsentRequired />;
+  if (consent) return <ConsentRequired patientId={id} onOpened={load} />;
   if (error) return <ErrorNote message={error} onRetry={load} />;
   if (!chart) return <Loading />;
   const { profile: p } = chart;
