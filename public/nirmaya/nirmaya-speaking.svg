@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Nirmaya, speaking, soft pulse">
+<title>Nirmaya speaking: speaking, soft pulse</title>
+<style>
+svg *{transform-box:fill-box}
+#lean,#breath{transform-origin:120px 218px;transform-box:view-box}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes talk{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+@keyframes wave{0%,100%{opacity:.2}50%{opacity:.9}}
+.wave{fill:none;stroke:#7FB89F;stroke-width:4;stroke-linecap:round;opacity:.7}
+#mouth{transform-origin:121px 170px;transform-box:view-box}
+@media (prefers-reduced-motion:no-preference){#breath{animation:pulse .9s ease-in-out infinite}#mouth{animation:talk .45s ease-in-out infinite}.eye{animation:blink 5s infinite}.wave{animation:wave 1.2s ease-in-out infinite}.wave+.wave{animation-delay:.3s}}@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+</style>
+
+<ellipse cx="120" cy="228" rx="56" ry="6" fill="#0E3527" opacity=".14"/>
+<g id="lean"><g id="breath">
+<path id="body" d="M120 218 C62 218 34 174 42 128 C50 84 96 52 152 34 C172 82 202 102 202 144 C202 188 172 218 120 218 Z" fill="#2E8A68"/>
+<path d="M62 150 C56 116 78 84 110 66" fill="none" stroke="#7FB89F" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+<path d="M120 217 L120 188 M127 104 C134 86 142 68 150 52" fill="none" stroke="#1F6F54" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<path id="tip" d="M152 34 C158 48 164 58 171 66 C160 58 150 56 142 50 Z" fill="#E0A030"/>
+<g id="eyes"><g class="eye" style="transform-origin:96px 132px;transform-box:view-box"><ellipse cx="96" cy="132" rx="12" ry="14" fill="#fff"/><circle class="pupil" cx="96" cy="133" r="6.5" fill="#0E3527"/></g><g class="eye" style="transform-origin:146px 132px;transform-box:view-box"><ellipse cx="146" cy="132" rx="12" ry="14" fill="#fff"/><circle class="pupil" cx="146" cy="133" r="6.5" fill="#0E3527"/></g></g><ellipse id="mouth" cx="121" cy="170" rx="9" ry="7" fill="#0E3527"/>
+</g></g>
+<path class="wave" d="M214 120 Q226 136 214 152"/><path class="wave" d="M226 108 Q244 136 226 164"/>
+</svg>

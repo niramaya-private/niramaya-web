@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Nirmaya, thinking, slow orbit">
+<title>Nirmaya thinking: thinking, slow orbit</title>
+<style>
+svg *{transform-box:fill-box}
+#lean,#breath{transform-origin:120px 218px;transform-box:view-box}
+@keyframes orbit{to{transform:rotate(360deg)}}
+#orbit{transform-origin:120px 128px;transform-box:view-box}
+@media (prefers-reduced-motion:no-preference){#orbit{animation:orbit 10s linear infinite}.eye{animation:blink 6s infinite}}@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+</style>
+<g id="orbit"><circle cx="120" cy="128" r="110" fill="none" stroke="#7FB89F" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity=".8"/><circle cx="230" cy="128" r="7" fill="#E0A030"/></g>
+<ellipse cx="120" cy="228" rx="56" ry="6" fill="#0E3527" opacity=".14"/>
+<g id="lean"><g id="breath">
+<path id="body" d="M120 218 C62 218 34 174 42 128 C50 84 96 52 152 34 C172 82 202 102 202 144 C202 188 172 218 120 218 Z" fill="#2E8A68"/>
+<path d="M62 150 C56 116 78 84 110 66" fill="none" stroke="#7FB89F" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+<path d="M120 217 L120 188 M127 104 C134 86 142 68 150 52" fill="none" stroke="#1F6F54" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<path id="tip" d="M152 34 C158 48 164 58 171 66 C160 58 150 56 142 50 Z" fill="#E0A030"/>
+<g id="eyes"><g class="eye" style="transform-origin:96px 132px;transform-box:view-box"><ellipse cx="96" cy="132" rx="12" ry="14" fill="#fff"/><circle class="pupil" cx="99" cy="128" r="6.5" fill="#0E3527"/></g><g class="eye" style="transform-origin:146px 132px;transform-box:view-box"><ellipse cx="146" cy="132" rx="12" ry="14" fill="#fff"/><circle class="pupil" cx="149" cy="128" r="6.5" fill="#0E3527"/></g></g><path id="mouth" d="M110 169 L132 169" fill="none" stroke="#0E3527" stroke-width="3.5" stroke-linecap="round"/>
+</g></g>
+
+</svg>

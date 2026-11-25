@@ -1,27 +1,128 @@
 @import "tailwindcss";
 
-/* Design tokens. Use these, never ad hoc colours or spacing. */
+/* Design tokens, mirrored from niramaya-docs/design/shared/tokens.css (spec 0019). Use these, never ad hoc colours or spacing. */
+@theme inline {
+  --color-paper: var(--c-paper);
+  --color-surface: var(--c-surface);
+  --color-wash: var(--c-wash);
+  --color-line: var(--c-line);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-neem-50: var(--c-neem-50);
+  --color-neem-100: var(--c-neem-100);
+  --color-neem-300: var(--c-neem-300);
+  --color-neem-500: var(--c-neem-500);
+  --color-neem-600: var(--c-neem-600);
+  --color-neem-700: var(--c-neem-700);
+  --color-neem-900: var(--c-neem-900);
+  --color-saffron: var(--c-saffron);
+  --color-saffron-50: var(--c-saffron-50);
+  --color-stop: var(--c-stop);
+  --color-stop-bg: var(--c-stop-bg);
+  --color-check: var(--c-check);
+  --color-check-bg: var(--c-check-bg);
+  --color-info: var(--c-info);
+  --color-info-bg: var(--c-info-bg);
+  --color-fine: var(--c-fine);
+  --color-fine-bg: var(--c-fine-bg);
+  --color-unknown: var(--c-unknown);
+  --color-unknown-bg: var(--c-unknown-bg);
+  --color-draft: var(--c-draft);
+  --color-draft-bg: var(--c-draft-bg);
+  --color-danger: var(--c-danger);
+  --color-danger-bg: var(--c-danger-bg);
+  --color-ok-bg: var(--c-ok-bg);
+}
 @theme {
-  --color-neem-50: #f0f8f2;
-  --color-neem-100: #d9eede;
-  --color-neem-600: #2f7d4f;
-  --color-neem-700: #256640;
-  --color-neem-900: #123524;
-  --color-ink: #17201b;
-  --color-muted: #5b6a62;
-  --color-line: #dbe3de;
-  --color-paper: #fbfcfb;
-  --color-draft: #b45309;
-  --color-draft-bg: #fef3c7;
-  --color-unknown: #475569;
-  --color-unknown-bg: #e2e8f0;
-  --color-danger: #b91c1c;
-  --color-danger-bg: #fee2e2;
-  --color-ok-bg: #dcfce7;
-  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  /* Severity scale: red and amber only ever mean something clinical. */
+  /* Older names kept so existing screens follow the new scale. */
+  --radius-card: 12px;
+  --font-sans: var(--font-inter), var(--font-devanagari), var(--font-malayalam), var(--font-tamil), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+:root {
+  --c-paper: #fbfaf7;
+  --c-surface: #ffffff;
+  --c-wash: #f3f1eb;
+  --c-line: #e4e1d8;
+  --c-ink: #16201b;
+  --c-muted: #5b6860;
+  --c-neem-50: #eaf4ef;
+  --c-neem-100: #cfe6db;
+  --c-neem-300: #7fb89f;
+  --c-neem-500: #2e8a68;
+  --c-neem-600: #1f6f54;
+  --c-neem-700: #185a44;
+  --c-neem-900: #0e3527;
+  --c-saffron: #e0a030;
+  --c-saffron-50: #fbf1db;
+  --c-stop: #b3261e;
+  --c-stop-bg: #fbe9e7;
+  --c-check: #b26a00;
+  --c-check-bg: #fff1d9;
+  --c-info: #2b5fa8;
+  --c-info-bg: #e6eef9;
+  --c-fine: #2e7d4f;
+  --c-fine-bg: #e4f3ea;
+  --c-unknown: #5b6860;
+  --c-unknown-bg: #efede6;
+  --c-draft: #5b6860;
+  --c-draft-bg: #f3f1eb;
+  --c-danger: #b3261e;
+  --c-danger-bg: #fbe9e7;
+  --c-ok-bg: #e4f3ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --c-paper: #0f1512;
+    --c-surface: #151d19;
+    --c-wash: #1b2520;
+    --c-line: #26322c;
+    --c-ink: #e8eee9;
+    --c-muted: #9aa8a0;
+    --c-neem-50: #13241d;
+    --c-neem-100: #1a3328;
+    --c-stop: #f2928b;
+    --c-stop-bg: #3a1d1b;
+    --c-check: #e8b35a;
+    --c-check-bg: #352a14;
+    --c-info: #8db4e8;
+    --c-info-bg: #17263a;
+    --c-fine: #7fcb9c;
+    --c-fine-bg: #15301f;
+    --c-saffron-50: #33290f;
+    --c-unknown-bg: #1f2a25;
+    --c-draft-bg: #1b2520;
+    --c-ok-bg: #15301f;
+    --c-danger: #f2928b;
+    --c-danger-bg: #3a1d1b;
+  }
 }
 
+
 html { background: var(--color-paper); color: var(--color-ink); }
-body { font-family: var(--font-sans); }
-html[lang="hi"] body { font-family: var(--font-devanagari), var(--font-sans); }
+body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; }
+h1, h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
+.font-display { font-family: var(--font-display); }
+.font-data { font-family: var(--font-mono); }
 :focus-visible { outline: 2px solid var(--color-neem-600); outline-offset: 2px; }
+
+/* Motion: three curves, short durations. Reduced motion removes movement. */
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@keyframes shake { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.anim-rise { animation: rise 0.32s var(--ease-settle) both; }
+.anim-slide { animation: slide-in 0.32s var(--ease-spring) both; }
+.anim-shake { animation: shake 0.28s var(--ease-settle); }
+.anim-pulse { animation: pulse-dot 1.6s ease-in-out infinite; }
+.press { transition: transform 0.12s var(--ease-settle), background-color 0.12s, border-color 0.12s; }
+.press:active:not(:disabled) { transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}

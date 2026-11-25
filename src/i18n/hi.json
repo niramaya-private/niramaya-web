@@ -257,5 +257,22 @@
   "brief.first_visit": "पहले का कोई हस्ताक्षरित पर्चा नहीं।",
   "brief.overdue": "देर हो चुकी",
   "brief.care.pending": "खुला",
-  "brief.care.received": "रिपोर्ट मिली"
+  "brief.care.received": "रिपोर्ट मिली",
+  "app.disclaimer_short": "केवल निर्णय सहायता।",
+  "app.disclaimer_tail": "नकली डेटा। हर बात की पुष्टि चिकित्सक करता है।",
+  "sev.stop": "रुकें",
+  "sev.check": "जाँचें",
+  "sev.info": "सूचना",
+  "sev.not_checked": "जाँचा नहीं गया",
+  "nav.patients_short": "मरीज़",
+  "nav.consults": "परामर्श",
+  "nav.assistant": "सहायक",
+  "nav.collapse": "छोटा करें",
+  "nav.search": "मरीज़ खोजें",
+  "nav.device_online": "डेस्क डिवाइस चालू",
+  "nav.device_offline": "डेस्क डिवाइस बंद",
+  "login.hero": "हर परामर्श के लिए एक शांत डेस्क।",
+  "login.hero_sub": "स्कैन करें, सुनें, पर्चा लिखें। हर सुझाव आपकी पुष्टि तक केवल मसौदा है।",
+  "login.resend": "कोड फिर भेजें",
+  "login.resend_in": "{s} सेकंड में फिर भेजें"
 }

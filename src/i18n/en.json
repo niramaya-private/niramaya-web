@@ -257,5 +257,22 @@
   "brief.first_visit": "No earlier signed prescription.",
   "brief.overdue": "overdue",
   "brief.care.pending": "open",
-  "brief.care.received": "report received"
+  "brief.care.received": "report received",
+  "app.disclaimer_short": "Decision support only.",
+  "app.disclaimer_tail": "Synthetic data. A clinician confirms everything.",
+  "sev.stop": "Stop",
+  "sev.check": "Check",
+  "sev.info": "Info",
+  "sev.not_checked": "Not checked",
+  "nav.patients_short": "Patients",
+  "nav.consults": "Consults",
+  "nav.assistant": "Assistant",
+  "nav.collapse": "Collapse",
+  "nav.search": "Search patients or jump to",
+  "nav.device_online": "Desk device online",
+  "nav.device_offline": "Desk device offline",
+  "login.hero": "A calm desk for every consult.",
+  "login.hero_sub": "Scan, listen, prescribe. Every suggestion is a draft until you confirm it.",
+  "login.resend": "Send the code again",
+  "login.resend_in": "Send again in {s}s"
 }

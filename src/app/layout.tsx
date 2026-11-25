@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
-import { Hanken_Grotesk, Noto_Sans_Devanagari } from "next/font/google";
+import { Fraunces, Inter, JetBrains_Mono, Noto_Sans_Devanagari, Noto_Sans_Malayalam, Noto_Sans_Tamil } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 
-const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-devanagari" });
+const malayalam = Noto_Sans_Malayalam({ subsets: ["malayalam"], variable: "--font-malayalam" });
+const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], variable: "--font-tamil" });
 
 export const metadata: Metadata = {
   title: "Niramaya",
@@ -13,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${hanken.variable} ${devanagari.variable}`}>
+    <html lang="en" className={`${inter.variable} ${fraunces.variable} ${mono.variable} ${devanagari.variable} ${malayalam.variable} ${tamil.variable}`}>
       <body className="min-h-screen antialiased">
         <Providers>{children}</Providers>
       </body>
