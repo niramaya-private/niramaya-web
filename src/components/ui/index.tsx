@@ -143,16 +143,22 @@ export function Mascot({ state = "idle", size = 40 }: { state?: string; size?: n
 export function HoldButton({ children, onConfirm, disabled, ms = 1000, className = "" }: { children: React.ReactNode; onConfirm: () => void; disabled?: boolean; ms?: number; className?: string }) {
   const [p, setP] = useState(0);
   const raf = useRef<number | null>(null);
-  const start = useRef(0);
   const done = useRef(false);
+  const onConfirmRef = useRef(onConfirm);
+  useEffect(() => { onConfirmRef.current = onConfirm; });
   const stop = () => { if (raf.current) cancelAnimationFrame(raf.current); raf.current = null; setP(0); };
-  const tick = () => {
-    const v = Math.min(1, (performance.now() - start.current) / ms);
-    setP(v);
-    if (v >= 1) { if (!done.current) { done.current = true; onConfirm(); } raf.current = null; return; }
-    raf.current = requestAnimationFrame(tick);
+  const begin = () => {
+    if (disabled || raf.current) return;
+    done.current = false;
+    const t0 = performance.now();
+    const step = () => {
+      const v = Math.min(1, (performance.now() - t0) / ms);
+      setP(v);
+      if (v >= 1) { if (!done.current) { done.current = true; onConfirmRef.current(); } raf.current = null; return; }
+      raf.current = requestAnimationFrame(step);
+    };
+    raf.current = requestAnimationFrame(step);
   };
-  const begin = () => { if (disabled || raf.current) return; done.current = false; start.current = performance.now(); raf.current = requestAnimationFrame(tick); };
   useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
   return (
     <button type="button" disabled={disabled} onPointerDown={begin} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
