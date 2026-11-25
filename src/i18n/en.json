@@ -235,5 +235,11 @@
   "consult.wrapup_go": "Confirm and prepare prescription",
   "admin.moved_title": "Admin has moved",
   "admin.moved_body": "Clinic management now lives in the separate admin console, which asks for an authenticator code. Open the admin console to manage staff, devices and the audit trail.",
-  "admin.moved_open": "Open the admin console"
+  "admin.moved_open": "Open the admin console",
+  "rx.coverage.title": "How much of each medicine was checked",
+  "rx.coverage.full": "Fully checked",
+  "rx.coverage.partial": "Partly checked",
+  "rx.coverage.none": "Not checked",
+  "rx.coverage.matched": "matched to {names} from an unreviewed brand list, dose limits and conditions not checked",
+  "rx.coverage.source": "Interaction data: {name} ({licence}). Public data, not reviewed by a clinician."
 }

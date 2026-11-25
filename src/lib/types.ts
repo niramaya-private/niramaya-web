@@ -26,7 +26,8 @@ export interface DraftData { complaints: string[]; diagnosis: string[]; medicine
 export interface Draft { status: "draft" | "confirmed"; version: number; edited: boolean; data: DraftData }
 export interface Consult { id: string; patient_id: string; status: "active" | "ended"; source: string; language: string | null; segments: Segment[]; draft: Draft | null }
 export interface Alert { key: string; code: string; severity: "info" | "warning" | "critical"; drug: string; other: string | null; message: string; requires_ack: boolean; blocks_signing: boolean }
-export interface Safety { alerts: Alert[]; engine: string; disclaimer?: string }
+export interface Coverage { drug: string; level: "full" | "partial" | "none"; via: string | null; ingredients: string[] }
+export interface Safety { alerts: Alert[]; engine: string; disclaimer?: string; coverage?: Coverage[]; sources?: { name: string; licence: string; status: string; url: string }[] }
 export interface RxItem extends DraftMed { id: string; generic: string | null }
 export interface Rx {
   id: string; number: string | null; patient_id: string; status: "draft" | "signed" | "voided"; language: string;

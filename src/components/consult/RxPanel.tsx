@@ -84,6 +84,15 @@ export function RxPanel({ consultId, enabled }: { consultId: string; enabled: bo
           <h3 className="mb-1 text-sm font-semibold">{t("rx.safety")}</h3>
           <p className="mb-2 text-xs text-muted">{t("rx.safety_note")}{rx.safety ? ` (${rx.safety.engine})` : ""}</p>
           {dirty && <p className="mb-2 text-sm text-draft">{t("rx.save_to_recheck")}</p>}
+          {!dirty && (rx.safety?.coverage?.length ?? 0) > 0 && (
+            <ul className="mb-3 space-y-1 text-sm" aria-label={t("rx.coverage.title")}>
+              {rx.safety!.coverage!.map((c) => (
+                <li key={c.drug} className="flex flex-wrap items-center gap-2">
+                  <Badge tone={c.level === "full" ? "neutral" : c.level === "partial" ? "draft" : "danger"}>{t(`rx.coverage.${c.level}`)}</Badge>
+                  <span className="font-medium">{c.drug}</span>
+                  {c.level === "partial" && <span className="text-xs text-muted">{t("rx.coverage.matched", { names: c.ingredients.join(" + ") })}</span>}
+                </li>))}
+            </ul>)}
           {alerts.length === 0 && !dirty && <p className="rounded-lg bg-ok-bg px-3 py-2 text-sm">{t("rx.no_alerts")}</p>}
           <ul className="space-y-2">
             {alerts.map((a) => (
@@ -97,6 +106,7 @@ export function RxPanel({ consultId, enabled }: { consultId: string; enabled: bo
                       onChange={(e) => setAcks({ ...acks, [a.key]: e.target.value })} /></label>)}
               </li>))}
           </ul>
+          {(rx.safety?.sources?.length ?? 0) > 0 && <p className="mt-2 text-xs text-muted">{t("rx.coverage.source", { name: rx.safety!.sources![0].name, licence: rx.safety!.sources![0].licence })}</p>}
           <Button className="mt-3" disabled={busy || dirty || !ready || items.length === 0} onClick={() => run(async () => {
             const { data } = await api<Rx>(`/api/prescriptions/${rx.id}/sign`, { body: { acknowledgements: acks } });
             apply({ ...data, safety: undefined });
