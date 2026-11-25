@@ -7,11 +7,13 @@ import { LiveFeed, type FeedStatus } from "@/lib/ws";
 import type { Appt, DoctorPatient, LiveEvent } from "@/lib/types";
 import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { Badge, Button, Card, ErrorNote, Mascot } from "@/components/ui";
+import { Badge, Button, ErrorNote, Mascot } from "@/components/ui";
 import { Input } from "@/components/shadcn/input";
 import { Field } from "@/components/app/form";
 import { Icon } from "@/components/app/icons";
-import { Bar, FitFigure, Helper, Panel, SectionLabel } from "@/components/app/primitives";
+import { LinkButton } from "@/components/app/link-button";
+import { Bar, DisplayFigure, Helper, Panel, PanelHeader, Row, RowName, SectionHead, Skeleton } from "@/components/app/primitives";
+import { DayStrip } from "./_components/DayStrip";
 
 type Detector = { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
 
@@ -56,22 +58,23 @@ function CameraScan({ onCode }: { onCode: (c: string) => void }) {
 type Arrival = { patient_id: string; name: string; since: number; via: string; age?: number | null; reason?: string | null };
 
 const hhmm = (iso: string | number) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const HIDE_KEY = "niramaya:desk-checklist-hidden";
 
-/** A step in the "today" checklist: a ticked disc when done, a dashed numbered disc when not. */
-function Step({ n, done, title, body, action }: { n: number; done: boolean; title: string; body?: string; action?: React.ReactNode }) {
-  return (
-    <li className="flex items-center gap-14 border-b border-rule py-14 last:border-b-0">
-      <span aria-hidden className={cn("grid h-[30px] w-[30px] flex-none place-items-center rounded-pill font-num text-caption", done ? "bg-ink text-bg" : "border-panel border-dashed border-dim text-dim-2")}>
-        {done ? <Icon name="check" size={14} /> : n}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className={cn("m-0 text-body-s", done ? "text-dim-2" : "font-semibold")}>{title}</p>
-        {!done && body ? <p className="m-0 mt-2 font-sans text-caption text-dim-2">{body}</p> : null}
-      </div>
-      {!done && action}
-    </li>
+/** One step of the checklist: a ticked disc when it is true, a dashed numbered disc when it is not. */
+function StepMark({ done, index }: { done: boolean; index: number }) {
+  return done ? (
+    <span aria-hidden className="grid h-chip w-chip place-items-center rounded-pill border-panel border-ink bg-ink text-bg">
+      <Icon name="check" size={15} />
+    </span>
+  ) : (
+    <span aria-hidden className="grid h-chip w-chip place-items-center rounded-pill border-panel border-dashed border-dim-2 font-num text-caption text-dim-2">
+      {index + 1}
+    </span>
   );
 }
+
+/** The small outlined pill that sits on the hero's pink field, as on the finance overview. */
+const HERO_PILL = "inline-flex items-center gap-8 rounded-pill border-hair border-current bg-transparent min-h-[40px] px-18 py-[9px] font-sans text-body-s font-semibold text-ink no-underline transition-colors duration-hover ease-out hover:bg-ink-wash max-sm:min-h-44";
 
 export default function Desk() {
   const { t, err, lang } = useT();
@@ -85,7 +88,9 @@ export default function Desk() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const scanRef = useRef<HTMLDetailsElement>(null);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => { setHidden(localStorage.getItem(HIDE_KEY) === "1"); }, []);
+  const hide = () => { localStorage.setItem(HIDE_KEY, "1"); setHidden(true); };
 
   const loadPatients = useCallback(async () => {
     try { setPatients((await api<DoctorPatient[]>("/api/doctor/patients")).data); } catch (x) { setError(err(x)); }
@@ -139,125 +144,142 @@ export default function Desk() {
   const last = events[0];
 
   const steps = [
-    { done: online, title: t("desk.step.online"), body: t("desk.step.online_body") },
-    { done: queue.length > 0, title: t("desk.step.appointments"), body: t("desk.step.appointments_body") },
+    { done: online, title: t("desk.step.online"), body: t("desk.step.online_body"), action: null },
+    { done: queue.length > 0, title: t("desk.step.appointments"), body: t("desk.step.appointments_body"), action: null },
     { done: arrival !== null, title: t("desk.step.arrived"), body: t("desk.step.arrived_body"),
-      action: <Button variant="ghost" onClick={() => { if (scanRef.current) { scanRef.current.open = true; scanRef.current.scrollIntoView({ behavior: "smooth", block: "center" }); } }}>{t("desk.scan.title_short")}</Button> },
+      action: <Button asChild size="sm" variant="ghost" className="min-h-[44px]"><a href="#scan">{t("desk.scan.title_short")}</a></Button> },
     { done: activeConsults > 0, title: t("desk.step.consult"), body: t("desk.step.consult_body"),
-      action: arrival ? <Button disabled={busy} onClick={() => startConsult(arrival.patient_id)}>{t("desk.start_consult")}</Button> : undefined },
+      action: arrival ? <Button size="sm" className="min-h-[44px]" disabled={busy} onClick={() => startConsult(arrival.patient_id)}>{t("desk.start_consult")}</Button> : null },
   ];
-  const doneCount = steps.filter((s) => s.done).length;
+  const doneCount = steps.filter((x) => x.done).length;
+  const nextIndex = steps.findIndex((x) => !x.done);
   const today = new Date(now).toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" });
+  const loading = queue.length === 0 && patients.length === 0 && status === "connecting";
 
   return (
-    <div className="flex flex-col gap-22">
-      {error && <ErrorNote message={error} />}
-
-      {/* ── the hero: whoever is next, and how long they have waited ── */}
-      <section aria-label={t("desk.next")} className="relative overflow-hidden rounded-card bg-bucket-guiltfree p-22 text-ink sm:p-32">
-        <div className="flex flex-wrap items-center justify-between gap-14">
-          <SectionLabel className="text-ink">{today}</SectionLabel>
-          <span className="inline-flex items-center gap-8 rounded-pill border-panel border-dashed border-ink px-14 py-6 font-num text-micro uppercase tracking-micro">
-            <span aria-hidden className={cn("h-8 w-8 rounded-pill", online ? "bg-ink" : "border-panel border-ink")} />
-            {t("desk.device")} · {online ? t("desk.status.open") : t(`desk.status.${status}`)}
+    <>
+      <header className="mb-26">
+        <div className="flex flex-wrap items-center justify-between gap-x-14 gap-y-10">
+          <p className="m-0 font-sans text-body-s font-semibold text-ink">{today}</p>
+          <span
+            className={cn(
+              "inline-flex min-h-[40px] items-center gap-10 rounded-pill border-panel border-ink bg-surface py-4 pl-6 pr-14 max-sm:min-h-44",
+              "font-sans text-body-s font-semibold text-ink"
+            )}
+          >
+            <span
+              aria-hidden
+              className={cn("grid h-[30px] min-w-[30px] place-items-center rounded-pill px-6", online ? "bg-ink text-bg" : "border-panel border-dashed border-ink bg-transparent text-ink")}
+            >
+              <Icon name={online ? "check" : "unknown"} size={14} />
+            </span>
+            <span>{t("desk.device")} · {online ? t("desk.status.open") : t(`desk.status.${status}`)}</span>
           </span>
         </div>
 
-        {arrival ? (
-          <div key={arrival.patient_id} className="reveal-in mt-22">
-            <h1 className="m-0 font-disp leading-[1.02] tracking-disp" style={{ fontSize: "clamp(36px, 6vw, 72px)" }}>{arrival.name}</h1>
-            <p className="m-0 mt-10 max-w-[46ch] font-sans text-body">{[arrival.age ? t("desk.age", { age: arrival.age }) : null, arrival.reason, arrival.via].filter(Boolean).join(" · ")}</p>
-            <p className="m-0 mt-26 text-body-s font-semibold">{t("desk.minutes_waiting")}</p>
-            <FitFigure sizeText={String(waiting)} maxPx={140} minPx={64} wrapperClassName="mt-6 max-w-[520px]" className="tracking-[-0.02em]">{waiting}</FitFigure>
-            <div className="mt-22 flex flex-wrap items-center gap-12">
-              <Button disabled={busy} onClick={() => startConsult(arrival.patient_id)}>{t("desk.start_consult")}</Button>
-              <Link href={`/patients/${arrival.patient_id}`} className="inline-flex items-center justify-center rounded-pill border-panel border-ink bg-transparent px-22 py-10 font-sans text-caption font-semibold text-ink no-underline shadow-stamp transition-[transform,box-shadow] duration-press ease-out active:translate-y-2 active:shadow-stamp-pressed motion-reduce:transition-none">{t("desk.open_chart")}</Link>
-              <span className="rounded-pill bg-ink px-14 py-6 font-sans text-caption font-semibold text-bg">{t("desk.waiting_count", { n: waitingList.length })}</span>
-            </div>
-          </div>
-        ) : (
-          <div className="mt-22">
-            <h1 className="m-0 font-disp leading-[1.02] tracking-disp" style={{ fontSize: "clamp(36px, 6vw, 72px)" }}>{t("desk.empty_title")}</h1>
-            <p className="m-0 mt-10 max-w-[46ch] font-sans text-body">{t("desk.empty")}</p>
-            <p aria-hidden className="figure m-0 mt-26 leading-none tracking-[-0.02em]" style={{ fontSize: "clamp(64px, 12vw, 140px)" }}>--</p>
-            <div className="mt-22">
-              <Button onClick={() => { if (scanRef.current) { scanRef.current.open = true; scanRef.current.scrollIntoView({ behavior: "smooth", block: "center" }); } }}>{t("desk.scan.title_short")}</Button>
-            </div>
-          </div>
-        )}
-        <div aria-hidden className="pointer-events-none absolute bottom-22 right-22 hidden sm:block"><Mascot state={arrival ? "listening" : "sleeping"} size={132} /></div>
-      </section>
+        <div className="mt-26 grid items-stretch gap-x-32 gap-y-26 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+          <section aria-labelledby="wait-h" className="min-w-0">
+            {loading ? (
+              <Skeleton className="h-[220px] w-full max-w-[560px] rounded-sm" />
+            ) : arrival ? (
+              <div key={arrival.patient_id}>
+                <h1 id="wait-h" className="m-0 font-sans text-body font-semibold">{t("desk.next")}: {arrival.name}</h1>
+                <p className="m-0 mt-2 font-sans text-caption text-dim-2">{[arrival.age ? t("desk.age", { age: arrival.age }) : null, arrival.reason, arrival.via].filter(Boolean).join(" · ")}</p>
+                <DisplayFigure value={String(waiting)} swash="guiltfree" maxPx={132} className="mt-10" aria-label={t("desk.minutes_waiting")} />
+                <p className="m-0 mt-14 font-sans text-body text-ink">{t("desk.minutes_waiting_line", { time: hhmm(arrival.since) })}</p>
+                <p className="m-0 mt-4 font-sans text-body-s text-dim-2">{t("desk.waiting_count", { n: waitingList.length })}</p>
+                <div className="mt-18 flex flex-wrap items-center gap-12">
+                  <Button disabled={busy} onClick={() => startConsult(arrival.patient_id)}>{t("desk.start_consult")}</Button>
+                  <Link href={`/patients/${arrival.patient_id}`} className={HERO_PILL}>{t("desk.open_chart")}<Icon name="chevronRight" size={14} /></Link>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <h1 id="wait-h" className="m-0 font-sans text-body font-semibold">{t("desk.next")}</h1>
+                <DisplayFigure value="–" unknown swash="ink" maxPx={132} className="mt-10" />
+                <p className="m-0 mt-14 font-disp text-h3 leading-[1.2] tracking-disp">{t("desk.empty_title")}</p>
+                <p className="m-0 mt-4 max-w-[52ch] font-sans text-body-s text-dim-2">{t("desk.empty")}</p>
+                <div className="mt-18"><Button asChild><a href="#scan">{t("desk.scan.title_short")}</a></Button></div>
+              </div>
+            )}
+          </section>
+          <DayStrip queue={queue} now={now} />
+        </div>
+      </header>
 
-      {/* ── today, as a checklist: each step is ticked by what is really happening ── */}
-      <section aria-labelledby="today-h">
-        <Panel className="rounded-card p-22 sm:p-26">
-          <h2 id="today-h" className="m-0 font-disp text-h3 leading-[1.1] tracking-disp">{t("desk.today")}</h2>
-          <p className="m-0 mt-4 font-disp text-h2 leading-[1.1] tracking-disp">{t("desk.today_sub")}</p>
-          <Helper className="mt-10 max-w-[56ch]">{t("desk.today_body")}</Helper>
-          <p className="m-0 mb-8 mt-18 text-caption font-semibold">{t("desk.done_of", { n: doneCount, total: steps.length })}</p>
-          <Bar percent={(doneCount / steps.length) * 100} fill="bg-ink" label={t("desk.done_of", { n: doneCount, total: steps.length })} />
-          <ul className="m-0 mt-14 list-none p-0">
-            {steps.map((s, i) => <Step key={s.title} n={i + 1} {...s} />)}
-          </ul>
+      {error && <div className="mb-22"><ErrorNote message={error} /></div>}
+
+      {/* ── today, as a checklist: each step ticks itself when it is true ── */}
+      {!hidden ? (
+        <Panel id="today" aria-labelledby="today-h" className="reveal-in mb-22">
+          <PanelHeader title={t("desk.today")} className="mb-8" />
+          <h2 id="today-h" className="m-0 font-disp text-h3 leading-[1.25] tracking-disp text-ink">{t("desk.today_sub")}</h2>
+          <Helper className="mt-4 max-w-[56ch]">{t("desk.today_body")}</Helper>
+          <p className="m-0 mt-14 text-caption font-semibold">{t("desk.done_of", { n: doneCount, total: steps.length })}</p>
+          <Bar className="mt-6" percent={(doneCount / steps.length) * 100} fill="bg-ink" label={t("desk.done_of", { n: doneCount, total: steps.length })} />
+          <ol className="m-0 mt-8 list-none p-0">
+            {steps.map((x, i) => (
+              <li key={x.title} className="grid grid-cols-[30px_1fr] gap-x-14 gap-y-10 border-b border-rule py-14 last:border-b-0 sm:grid-cols-[30px_1fr_auto] sm:items-center">
+                <StepMark done={x.done} index={i} />
+                <div className="min-w-0">
+                  <p className={cn("m-0 text-body-s", x.done ? "text-dim-2" : "font-semibold")}>{x.done ? <span className="sr-only">{t("desk.done")}: </span> : null}{x.title}</p>
+                  {x.done ? null : <Helper className="mt-2">{x.body}</Helper>}
+                </div>
+                {x.done || !x.action ? null : <div className={cn("col-start-2 flex flex-wrap items-center gap-x-14 gap-y-4 sm:col-start-3 sm:justify-end", i !== nextIndex && "opacity-90")}>{x.action}</div>}
+              </li>
+            ))}
+          </ol>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-x-14 gap-y-4 border-t border-rule pt-12">
+            <span className="text-caption text-dim-2">{t("desk.hide_note")}</span>
+            <LinkButton onClick={hide} tall>{t("desk.hide")}</LinkButton>
+          </div>
         </Panel>
-      </section>
+      ) : null}
+
+      {hidden ? <LinkButton onClick={() => { localStorage.removeItem(HIDE_KEY); setHidden(false); }} className="mb-22">{t("desk.show")}</LinkButton> : null}
 
       {/* ── the last thing the desk heard ── */}
       {last && (
-        <Panel className="flex-row flex-wrap items-center justify-between gap-14">
-          <div className="flex items-center gap-14">
-            <span aria-hidden className="font-num text-body text-dim">--</span>
-            <div>
-              <p className="m-0 font-sans text-caption text-dim-2">{t("desk.feed.title")}</p>
-              <p className="m-0 text-body-s">{t(`desk.event.${last.type}`, { name: (last.data as { name?: string }).name ?? "?", number: (last.data as { number?: string }).number ?? "" })}, {new Date(last.ts).toLocaleTimeString()}</p>
-            </div>
+        <Panel className="mb-22 flex-row flex-wrap items-center justify-between gap-14">
+          <div className="min-w-0">
+            <p className="m-0 font-sans text-caption text-dim-2">{t("desk.feed.title")}</p>
+            <p className="m-0 text-body-s">{t(`desk.event.${last.type}`, { name: (last.data as { name?: string }).name ?? "?", number: (last.data as { number?: string }).number ?? "" })}, {new Date(last.ts).toLocaleTimeString()}</p>
           </div>
           {(last.data as { patient_id?: string }).patient_id && (
-            <Link href={`/patients/${(last.data as { patient_id: string }).patient_id}`} className="rounded-pill border-panel border-ink px-22 py-10 font-sans text-caption font-semibold text-ink no-underline transition-colors duration-hover ease-out hover:bg-ink-wash">{t("desk.open_chart")}</Link>
+            <Link href={`/patients/${(last.data as { patient_id: string }).patient_id}`} className={cn(HERO_PILL, "border-ink")}>{t("desk.open_chart")}</Link>
           )}
         </Panel>
       )}
 
-      <div className="grid gap-22 lg:grid-cols-[1fr_minmax(0,360px)]">
+      <SectionHead title={t("desk.queue")} caption={t("desk.queue_caption")} />
+      <div className="grid items-start gap-22 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-22">
-          <div className="grid gap-22 md:grid-cols-2">
-            <Card title={t("desk.waiting")} meta={waitingList.length}>
-              {waitingList.length === 0 ? <Helper>{t("desk.waiting_empty")}</Helper> : (
-                <ul className="m-0 list-none p-0">
-                  {waitingList.map((a) => (
-                    <li key={a.id} className="flex items-center justify-between gap-12 border-b border-rule py-10 text-body-s last:border-b-0">
-                      <Link className="font-semibold text-ink underline-offset-[3px] hover:underline" href={`/patients/${a.patient_id}`}>{a.patient_name ?? "?"}</Link>
-                      <Badge tone="confirmed">{t("desk.appt.status.checked_in")}</Badge>
-                    </li>))}
-                </ul>)}
-            </Card>
-            <Card title={t("desk.queue")} meta={queue.length}>
-              {queue.length === 0 ? <Helper>{t("desk.queue_empty")}</Helper> : (
-                <ul className="m-0 list-none p-0">
-                  {queue.map((a) => (
-                    <li key={a.id} className="flex items-center justify-between gap-12 border-b border-rule py-10 text-body-s last:border-b-0">
-                      <span className="min-w-0"><span className="font-num text-caption">{hhmm(a.starts_at)}</span> {a.patient_name ?? "?"}{a.reason ? <span className="text-dim-2"> · {a.reason}</span> : null}</span>
-                      <Badge tone={a.status === "checked_in" ? "confirmed" : a.status === "booked" ? "neutral" : "draft"}>{t(`desk.appt.status.${a.status}`)}</Badge>
-                    </li>))}
-                </ul>)}
-            </Card>
-          </div>
+          <Panel>
+            <PanelHeader title={t("desk.waiting")} meta={waitingList.length} />
+            {waitingList.length === 0 ? <Helper>{t("desk.waiting_empty")}</Helper> : (
+              <div>{waitingList.map((a) => (
+                <Row key={a.id}>
+                  <span aria-hidden className="grid h-chip w-chip place-items-center rounded-pill border-panel border-ink font-num text-caption uppercase">{(a.patient_name ?? "?").slice(0, 1)}</span>
+                  <RowName name={a.patient_name ?? "?"} href={`/patients/${a.patient_id}`} sub={a.reason ?? undefined} />
+                  <Badge tone="confirmed">{t("desk.appt.status.checked_in")}</Badge>
+                </Row>))}</div>)}
+          </Panel>
+          <Panel>
+            <PanelHeader title={t("desk.queue")} meta={queue.length} />
+            {queue.length === 0 ? <Helper>{t("desk.queue_empty")}</Helper> : (
+              <div>{queue.map((a) => (
+                <Row key={a.id}>
+                  <span aria-hidden className="grid h-chip w-chip place-items-center rounded-pill border-panel border-rule font-num text-micro">{hhmm(a.starts_at)}</span>
+                  <RowName name={a.patient_name ?? "?"} href={`/patients/${a.patient_id}`} sub={a.reason ?? undefined} />
+                  <Badge tone={a.status === "checked_in" ? "confirmed" : a.status === "booked" ? "neutral" : "draft"}>{t(`desk.appt.status.${a.status}`)}</Badge>
+                </Row>))}</div>)}
+          </Panel>
         </div>
 
         <aside className="flex min-w-0 flex-col gap-22">
-          <Card title={t("desk.my_patients")} meta={patients.length}>
-            {patients.length === 0 ? <Helper>{t("common.none")}</Helper> : (
-              <ul className="m-0 list-none p-0">
-                {patients.map((p) => (
-                  <li key={p.id} className="flex items-center justify-between gap-12 border-b border-rule py-10 text-body-s last:border-b-0">
-                    <Link className="font-semibold text-ink underline-offset-[3px] hover:underline" href={`/patients/${p.id}`}>{p.name ?? p.id.slice(0, 8)}</Link>
-                    <span className="font-num text-caption text-dim-2">{hhmm(p.access_expires_at)}</span>
-                  </li>))}
-              </ul>)}
-          </Card>
-          <details id="scan" ref={scanRef} className="rounded-panel border-panel border-ink p-22">
-            <summary className="flex cursor-pointer items-center justify-between gap-12 rounded-xs font-disp text-h3 leading-[1.1] tracking-disp">{t("desk.scan.title")}<Icon name="chevronDown" size={16} /></summary>
-            <form onSubmit={(e) => { e.preventDefault(); open(qr); }} className="mt-18 flex flex-col gap-14">
+          <Panel id="scan">
+            <PanelHeader title={t("desk.scan.title")} />
+            <form onSubmit={(e) => { e.preventDefault(); open(qr); }} className="flex flex-col gap-14">
               <Field id="qr-code" label={t("desk.scan.label")}>
                 <Input id="qr-code" placeholder={t("desk.scan.placeholder")} value={qr} onChange={(e) => setQr(e.target.value)} className="py-10 text-body-s" />
               </Field>
@@ -266,9 +288,20 @@ export default function Desk() {
                 <CameraScan onCode={onCamera} />
               </div>
             </form>
-          </details>
+          </Panel>
+          <Panel>
+            <PanelHeader title={t("desk.my_patients")} meta={patients.length} />
+            {patients.length === 0 ? <Helper>{t("common.none")}</Helper> : (
+              <div>{patients.map((p) => (
+                <Row key={p.id}>
+                  <span aria-hidden className="grid h-chip w-chip place-items-center rounded-pill border-panel border-ink font-num text-caption uppercase">{(p.name ?? "?").slice(0, 1)}</span>
+                  <RowName name={p.name ?? p.id.slice(0, 8)} href={`/patients/${p.id}`} sub={t("chart.access_until", { time: hhmm(p.access_expires_at) })} />
+                  <span />
+                </Row>))}</div>)}
+          </Panel>
+          <div aria-hidden className="hidden justify-center xl:flex"><Mascot state={arrival ? "listening" : "sleeping"} size={96} /></div>
         </aside>
       </div>
-    </div>
+    </>
   );
 }

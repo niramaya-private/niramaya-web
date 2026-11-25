@@ -103,10 +103,7 @@ function buildItems({
             currentPath: pathname,
             path: "/desk",
             find: () => document.getElementById("scan"),
-            reveal: (el) => {
-              if (el instanceof HTMLDetailsElement) el.open = true;
-              revealElement(el, firstField(el));
-            },
+            reveal: (el) => revealElement(el, firstField(el)),
           }),
       },
       {

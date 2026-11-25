@@ -551,5 +551,17 @@
   "error.screen_body": "Nothing you saved has been lost. Try again, or head back to the desk.",
   "error.global_kicker": "Something broke",
   "error.global_title": "Niramaya could not load.",
-  "error.global_body": "Nothing you saved has been lost. Try again, and if it keeps happening, reload the page."
+  "error.global_body": "Nothing you saved has been lost. Try again, and if it keeps happening, reload the page.",
+  "desk.done": "Done",
+  "desk.hide": "Hide for now",
+  "desk.hide_note": "Hide this now and bring it back from the desk.",
+  "desk.show": "Show the checklist again",
+  "desk.minutes_waiting_line": "minutes since they checked in at {time}.",
+  "desk.queue_caption": "Who is here and who is booked",
+  "desk.strip.title": "Today",
+  "desk.strip.sub": "{n} appointments, drawn at their time",
+  "notif.empty_title": "Nothing new.",
+  "notif.none_unread": "Notifications, none unread",
+  "notif.unread": "Notifications, {n} unread",
+  "notif.sub": "What the desk and the consult room noticed."
 }

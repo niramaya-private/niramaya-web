@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { Button as BaseButton } from "@/components/shadcn/button";
 import { Icon, type IconName } from "@/components/app/icons";
-import { EmptyState as EmptyBlock, Helper, Notice as NoticeBlock, Panel, SectionLabel } from "@/components/app/primitives";
+import { EmptyState as EmptyBlock, Helper, Notice as NoticeBlock, Panel, PanelHeader, TitleBar } from "@/components/app/primitives";
 import {} from "@/components/app/form";
 import { Textarea } from "@/components/shadcn/textarea";
 
@@ -21,12 +21,7 @@ export function Button({ variant = "primary", size = "sm", className, ...p }: Om
 export function Card({ title, meta, children, className, id }: { title?: string; meta?: React.ReactNode; children: React.ReactNode; className?: string; id?: string }) {
   return (
     <Panel id={id} className={className}>
-      {title && (
-        <div className="mb-14 flex items-baseline justify-between gap-14">
-          <h2 className="m-0 font-disp text-h3 leading-[1.1] tracking-disp text-ink">{title}</h2>
-          {meta ? <SectionLabel className="text-right">{meta}</SectionLabel> : null}
-        </div>
-      )}
+      {title && <PanelHeader title={title} meta={meta} />}
       {children}
     </Panel>
   );
@@ -145,23 +140,16 @@ export function SeverityBanner({ severity, title, children, className }: { sever
   );
 }
 
+/** The slim top for list and index pages: the one `h1`, a plain sentence under it, actions on the right. */
 export function PageHeader({ title, purpose, action }: { title: string; purpose?: string; action?: React.ReactNode }) {
-  return (
-    <div className="mb-22 flex flex-wrap items-end justify-between gap-22">
-      <div className="min-w-0">
-        <h1 className="m-0 font-disp text-h2 leading-[1.05] tracking-disp text-ink sm:text-h1">{title}</h1>
-        {purpose && <p className="m-0 mt-8 max-w-[62ch] font-sans text-body text-dim-2">{purpose}</p>}
-      </div>
-      {action ? <div className="flex flex-wrap items-center gap-12">{action}</div> : null}
-    </div>
-  );
+  return <TitleBar title={title} meta={purpose} actions={action} />;
 }
 
-/** One sentence and one action, drawn as a panel. */
-export function EmptyState({ message, action }: { message: string; action?: React.ReactNode }) {
+/** One sentence and one way forward, drawn as a panel. */
+export function EmptyState({ message, action, icon }: { message: string; action?: React.ReactNode; icon?: IconName }) {
   return (
-    <Panel className="items-start border-dashed">
-      <EmptyBlock title={message} action={action} className="py-4" />
+    <Panel>
+      <EmptyBlock icon={icon} title={message} action={action} />
     </Panel>
   );
 }
