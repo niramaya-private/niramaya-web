@@ -232,5 +232,8 @@
   "consult.tests": "Tests to get done (one per line)",
   "consult.wrapup_title": "Visit ended: check the medicines and sign",
   "consult.wrapup_note": "The machine drafted this schedule from the conversation. Change anything that is wrong, then confirm.",
-  "consult.wrapup_go": "Confirm and prepare prescription"
+  "consult.wrapup_go": "Confirm and prepare prescription",
+  "admin.moved_title": "Admin has moved",
+  "admin.moved_body": "Clinic management now lives in the separate admin console, which asks for an authenticator code. Open the admin console to manage staff, devices and the audit trail.",
+  "admin.moved_open": "Open the admin console"
 }
