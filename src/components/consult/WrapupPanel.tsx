@@ -33,7 +33,7 @@ export function WrapupPanel({ consultId, patientId }: { consultId: string; patie
       try {
         const { data } = await api<Wrapup>(`/api/consults/${consultId}/wrapup`);
         if (dead) return;
-        const done = Boolean(data && (data.summary || data.draft_message || data.case_memory_saved));
+        const done = Boolean(data) && data.status !== "pending" && data.status !== "running";
         if (done) { setW(data); setMsg((m) => m || data.draft_message || ""); setState("ready"); return; }
         if (++n < POLLS) { setState("pending"); timer = setTimeout(poll, GAP_MS); } else setState("missing");
       } catch (x) {
@@ -45,6 +45,10 @@ export function WrapupPanel({ consultId, patientId }: { consultId: string; patie
     poll();
     return () => { dead = true; clearTimeout(timer); };
   }, [consultId, err]);
+
+  const sm = w && typeof w.summary === "object" && w.summary ? w.summary : null;
+  const flat = (v: string | string[] | null | undefined) => (Array.isArray(v) ? v.join("; ") : v ?? "");
+  const rows = sm ? ([["wrapup.problem", flat(sm.problem)], ["wrapup.diagnosis", flat(sm.diagnosis)], ["wrapup.medicines", flat(sm.medicines)], ["wrapup.advice", flat(sm.advice)], ["wrapup.follow_up", flat(sm.follow_up)]] as const).filter(([, v]) => v) : [];
 
   async function send() {
     setBusy(true); setError(null);
@@ -68,7 +72,14 @@ export function WrapupPanel({ consultId, patientId }: { consultId: string; patie
       {state === "error" && error && <div className="mt-14"><ErrorNote message={error} /></div>}
       {state === "ready" && w && (
         <div className="mt-14 flex flex-col gap-14">
-          {w.summary && <div><p className="m-0 mb-4 flex items-center gap-8 font-sans text-caption font-semibold text-dim-2">{t("wrapup.summary")} <Badge tone="draft">{t("chart.state.draft")}</Badge></p><p className="m-0 whitespace-pre-wrap break-words text-body-s leading-[1.5]">{w.summary}</p></div>}
+          {rows.length > 0 && (
+            <div>
+              <p className="m-0 mb-6 flex items-center gap-8 font-sans text-caption font-semibold text-dim-2">{t("wrapup.summary")} <Badge tone="draft">{t("chart.state.draft")}</Badge></p>
+              <dl className="m-0 grid gap-x-18 gap-y-6 font-sans text-body-s sm:grid-cols-[auto_1fr]">
+                {rows.map(([k, v]) => <div key={k} className="contents"><dt className="text-dim-2">{t(k)}</dt><dd className="m-0 break-words">{v}</dd></div>)}
+              </dl>
+            </div>)}
+          {typeof w.summary === "string" && w.summary && <p className="m-0 whitespace-pre-wrap break-words text-body-s leading-[1.5]">{w.summary}</p>}
           {w.draft_message && !skipped && !sent && (
             <div>
               <label htmlFor="wrapup-msg" className="mb-4 flex items-center gap-8 font-sans text-caption font-semibold text-dim-2">{t("wrapup.message")} <Badge tone="draft">{t("chart.state.draft")}</Badge></label>
@@ -78,7 +89,8 @@ export function WrapupPanel({ consultId, patientId }: { consultId: string; patie
             </div>)}
           {sent && <p className="m-0 text-body-s font-semibold">{t("wrapup.sent")}</p>}
           {skipped && <Helper>{t("wrapup.skipped")}</Helper>}
-          {!w.summary && !w.draft_message && <Helper>{t("wrapup.nothing")}</Helper>}
+          {!w.draft_message && !sent && <Helper>{t("wrapup.after_sign")}</Helper>}
+          {!w.summary && !w.draft_message && !w.case_memory_saved && <Helper>{t("wrapup.nothing")}</Helper>}
         </div>)}
     </Panel>
   );

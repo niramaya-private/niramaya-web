@@ -31,7 +31,7 @@ export function Transcript({ consultId, segments, active, onAdd }: { consultId: 
   useEffect(() => { if (!active) rec.stop(); }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const listening = rec.status === "listening";
-  const msg = rec.status === "denied" ? t("mic.denied") : rec.status === "unsupported" ? t("mic.unsupported") : rec.failed ? t("mic.upload_failed", { message: rec.failed }) : null;
+  const msg = rec.status === "denied" ? t("mic.denied") : rec.status === "norecord" ? t("mic.no_record") : rec.status === "unsupported" ? t("mic.unsupported") : rec.failed ? t("mic.upload_failed", { message: rec.failed }) : null;
   return (
     <Card title={t("consult.transcript")} meta={<StateBadge state="draft" />}>
       {active && (
@@ -60,6 +60,7 @@ export function Transcript({ consultId, segments, active, onAdd }: { consultId: 
                 <span className="break-words text-body-s leading-[1.45]">{s.text}</span>
                 <span className="mt-4 flex flex-wrap items-center gap-6">
                   {s.source === "audio" && <><Badge tone="draft">{t("chart.state.draft")}</Badge><Badge><Icon name="mic" size={10} />{t("consult.mic")}</Badge></>}
+                  {s.text.startsWith("[simulated") && <Badge tone="unknown"><Icon name="unknown" size={10} />{t("mic.simulated")}</Badge>}
                   {s.lang && <Badge tone="info">{s.lang}</Badge>}
                 </span>
               </span>

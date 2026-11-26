@@ -685,5 +685,14 @@
   "wrapup.skipped": "Skipped. Nothing was sent.",
   "wrapup.nothing": "Nothing to show yet.",
   "kb.case.advice": "Advice",
-  "kb.case.follow_up": "Follow up"
+  "kb.case.follow_up": "Follow up",
+  "assistant.provider": "Answered by: {name}",
+  "mic.no_record": "The patient has not allowed recording. Ask them to turn on recording in the Niramaya app, then scan again. You can still type the lines.",
+  "mic.simulated": "Simulated",
+  "wrapup.after_sign": "A message to the patient is drafted once you sign the prescription.",
+  "wrapup.advice": "Advice",
+  "wrapup.follow_up": "Follow up",
+  "wrapup.problem": "Problem",
+  "wrapup.diagnosis": "Diagnosis",
+  "wrapup.medicines": "Medicines"
 }

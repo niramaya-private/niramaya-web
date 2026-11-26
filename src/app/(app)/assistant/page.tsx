@@ -14,10 +14,10 @@ import { Input } from "@/components/shadcn/input";
 import { Icon } from "@/components/app/icons";
 import { Helper, Panel, SectionLabel } from "@/components/app/primitives";
 
-interface Source { type: string; id?: string; label: string; url?: string | null }
+interface Source { n?: number; kind?: string; type: string; id?: string; label: string; url?: string | null }
 interface Confirm { id: string; summary: string; will_change?: string; expires_at?: string }
-interface Step { name: string; detail?: string; done: boolean }
-interface Reply { answer: string; sources: Source[]; state: "answered" | "refused" | "emergency" | "confirm"; confirm?: Confirm | null; steps?: Step[] }
+interface Step { name: string; detail?: string; done: boolean; ok?: boolean }
+interface Reply { answer: string; sources: Source[]; state: "answered" | "refused" | "emergency" | "confirm"; confirm?: Confirm | null; steps?: Step[]; notes?: string[]; provider?: string }
 interface Turn { role: "user" | "assistant"; text: string; reply?: Reply; steps?: Step[] }
 
 const PROMPTS = ["assistant.p1", "assistant.p2", "assistant.p3"];
@@ -34,15 +34,16 @@ const kindOf = (type: string) => KIND[type] ?? KIND[type === "knowledge" ? "kb" 
 
 function SourceBadge({ s }: { s: Source }) {
   const { t } = useT();
-  const k = kindOf(s.type);
+  const kind = s.kind ?? s.type;
+  const k = kindOf(kind);
   const body = (
     <span className={cn("inline-flex max-w-full items-center gap-6 rounded-pill border-panel px-10 py-2 font-sans text-caption", k.cls)}>
       <span className="font-num text-micro uppercase tracking-micro">{t(k.key)}</span>
       <span className="truncate">{s.label}</span>
-      {s.type === "web" && <span className="whitespace-nowrap font-num text-micro uppercase tracking-micro text-dim-2">{t("assistant.external")}</span>}
+      {kind === "web" && <span className="whitespace-nowrap font-num text-micro uppercase tracking-micro text-dim-2">{t("assistant.external")}</span>}
     </span>
   );
-  return s.type === "web" && s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer" className="no-underline">{body}</a> : body;
+  return kind === "web" && s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer" className="no-underline">{body}</a> : body;
 }
 
 function StepList({ steps, live }: { steps: Step[]; live: boolean }) {
@@ -57,7 +58,7 @@ function StepList({ steps, live }: { steps: Step[]; live: boolean }) {
             <span aria-hidden className="mt-2 grid h-16 w-16 flex-none place-items-center">
               {running
                 ? <span className="block h-14 w-14 animate-spin rounded-pill border-[2px] border-ink border-t-transparent motion-reduce:animate-none" />
-                : <Icon name="check" size={14} />}
+                : s.ok === false ? <Icon name="unknown" size={14} /> : <Icon name="check" size={14} />}
             </span>
             <span className="min-w-0"><span className="font-semibold text-ink">{label === `agent.step.${s.name}` ? s.name.replace(/_/g, " ") : label}</span>
               {s.detail && <span className="block break-words text-dim-2">{s.detail}</span>}</span>
@@ -106,12 +107,14 @@ function Assistant() {
     const body = { message, language: lang, history, web, ...(patient ? { patient_id: patient } : {}), ...(consult ? { consult_id: consult } : {}) };
     const steps: Step[] = [];
     let reply: Reply | null = null;
+    let providerLine: string | undefined;
     try {
       try {
         for await (const ev of postSse("/api/agent/run", body, ctl.signal)) {
           if (ev.type === "step") {
+            if (ev.name === "provider") { providerLine = ev.detail ? String(ev.detail) : undefined; continue; } // which path ran: shown as one quiet line
             steps.forEach((s) => { s.done = true; });
-            steps.push({ name: String(ev.name), detail: ev.detail ? String(ev.detail) : undefined, done: false });
+            steps.push({ name: String(ev.name), detail: ev.detail ? String(ev.detail) : undefined, done: false, ok: ev.ok !== false });
             setLive(steps.map((s) => ({ ...s })));
           } else if (ev.type === "answer") {
             reply = ev as unknown as Reply;
@@ -131,7 +134,7 @@ function Assistant() {
       }
       steps.forEach((s) => { s.done = true; });
       const r = reply;
-      setTurns((p) => [...p, { role: "assistant", text: r.answer, reply: { ...r, sources: r.sources ?? [] }, steps: steps.length ? steps : r.steps?.map((s) => ({ ...s, done: true })) }]);
+      setTurns((p) => [...p, { role: "assistant", text: r.answer, reply: { ...r, sources: r.sources ?? [], provider: providerLine ?? r.provider }, steps: steps.length ? steps : r.steps?.map((s) => ({ ...s, done: true })) }]);
       setSpeaking(true);
       setTimeout(() => setSpeaking(false), 2600);
     } catch (x) { if (!ctl.signal.aborted) { setError(err(x)); setErrored(true); } }
@@ -187,7 +190,9 @@ function Assistant() {
                     {x.steps && x.steps.length > 0 && (
                       <details className="mt-10"><summary className="cursor-pointer font-sans text-caption text-dim-2">{t("assistant.steps_n", { n: x.steps.length })}</summary><div className="mt-8"><StepList steps={x.steps} live={false} /></div></details>)}
                     {x.reply && x.reply.sources.length > 0 && <div className="mt-10 flex flex-wrap gap-6">{x.reply.sources.map((s, n) => <SourceBadge key={`${n}-${s.type}${s.id ?? ""}`} s={s} />)}</div>}
-                    {x.reply?.sources.some((s) => s.type === "web") && <Helper className="mt-6">{t("assistant.web_note")}</Helper>}
+                    {x.reply?.notes?.map((n, k) => <Helper key={k} className="mt-6">{n}</Helper>)}
+                    {x.reply?.provider && <p className="m-0 mt-6 font-sans text-micro text-dim-2">{t("assistant.provider", { name: x.reply.provider })}</p>}
+                    {x.reply?.sources.some((s) => (s.kind ?? s.type) === "web") && <Helper className="mt-6">{t("assistant.web_note")}</Helper>}
                     {x.role === "assistant" && x.reply && <button type="button" onClick={() => copy(x.text)} className="mt-10 rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-[3px]">{t("common.copy")}</button>}
                     {x.reply?.confirm && (
                       <div className="mt-14 rounded-notice border-panel border-ink bg-bg p-14 text-ink">

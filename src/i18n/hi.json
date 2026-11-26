@@ -685,5 +685,14 @@
   "wrapup.skipped": "छोड़ा गया। कुछ नहीं भेजा गया।",
   "wrapup.nothing": "अभी दिखाने को कुछ नहीं।",
   "kb.case.advice": "सलाह",
-  "kb.case.follow_up": "फ़ॉलो अप"
+  "kb.case.follow_up": "फ़ॉलो अप",
+  "assistant.provider": "उत्तर देने वाला: {name}",
+  "mic.no_record": "मरीज़ ने रिकॉर्डिंग की अनुमति नहीं दी है। उनसे Niramaya ऐप में रिकॉर्डिंग चालू करने को कहें, फिर दोबारा स्कैन करें। आप पंक्तियाँ टाइप कर सकते हैं।",
+  "mic.simulated": "नकली",
+  "wrapup.after_sign": "प्रिस्क्रिप्शन पर हस्ताक्षर करने के बाद मरीज़ के लिए संदेश तैयार होता है।",
+  "wrapup.advice": "सलाह",
+  "wrapup.follow_up": "फ़ॉलो अप",
+  "wrapup.problem": "समस्या",
+  "wrapup.diagnosis": "निदान",
+  "wrapup.medicines": "दवाएँ"
 }

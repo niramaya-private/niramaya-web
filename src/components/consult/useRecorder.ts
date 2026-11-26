@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, uploadRaw } from "@/lib/api";
 
-export type RecorderStatus = "idle" | "starting" | "listening" | "denied" | "unsupported" | "error";
+export type RecorderStatus = "idle" | "starting" | "listening" | "denied" | "unsupported" | "norecord" | "error";
 const CHUNK_MS = 4000;
 const MIME = "audio/webm;codecs=opus";
 
@@ -37,6 +37,8 @@ export function useRecorder(consultId: string, startSeq: number, language: strin
     setStatus((v) => (v === "listening" || v === "starting" ? "idle" : v));
   }, []);
 
+  const stopRef = useRef(stop);
+  stopRef.current = stop;
   const start = useCallback(async () => {
     setFailed(null);
     const Rec = typeof MediaRecorder !== "undefined" ? MediaRecorder : null;
@@ -74,7 +76,9 @@ export function useRecorder(consultId: string, startSeq: number, language: strin
           const n = seq.current++;
           const rate = Math.round(ctx.sampleRate);
           uploadRaw(`/api/consults/${consultId}/audio?seq=${n}&rate=${rate}${langRef.current !== "auto" ? `&lang=${encodeURIComponent(langRef.current)}` : ""}`, blob).catch((x) => {
-            if (x instanceof ApiError) setFailed(x.message);
+            if (!(x instanceof ApiError)) return;
+            if (x.code === "CONSENT_REQUIRED") { stopRef.current(); setStatus("norecord"); } // the patient has not allowed recording
+            else if (x.code !== "AUDIO_INVALID") setFailed(x.message); // a broken chunk is dropped quietly, the next one carries on
           });
         }
       };

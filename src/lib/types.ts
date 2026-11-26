@@ -63,4 +63,4 @@ export type KbKind = "rule" | "protocol" | "note";
 export interface KbEntry { id: string; title: string; body: string; kind: KbKind; tags: string[]; enabled: boolean; created_at?: string }
 export interface KbCaseSummary { problem?: string | string[] | null; diagnosis?: string | string[] | null; medicines?: string | string[] | null; advice?: string | string[] | null; follow_up?: string | null; confirmed?: boolean }
 export interface KbCase { id: string; summary: KbCaseSummary | string | null; text?: string | null; label?: string | null; consult_id?: string | null; created_at: string }
-export interface Wrapup { case_memory_saved: boolean; summary: string | null; draft_message: string | null; status?: string }
+export interface Wrapup { case_memory_saved: boolean; case_memory_id?: string | null; summary: KbCaseSummary | string | null; draft_message: string | null; status?: string }
