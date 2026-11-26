@@ -8,7 +8,8 @@ import { languageOfText, REPLY_LANGUAGES } from "@/lib/script-lang";
 import { useAgentRun } from "@/lib/use-agent-run";
 import { useSpeech } from "@/lib/use-speech";
 import { AssistantBar } from "@/app/(app)/assistant/_components/AssistantBar";
-import { SourceBadge, StepList, TranslatedNote } from "@/components/agent/parts";
+import { StepList, TranslatedNote } from "@/components/agent/parts";
+import { AnswerText, SourcesRow } from "@/components/agent/citations";
 import { Nirmaya, type NirmayaState } from "@/components/mascot/Nirmaya";
 import { Select } from "@/components/app/form";
 import { Icon } from "@/components/app/icons";
@@ -107,9 +108,9 @@ export function PatientAssistant({ patientId }: { patientId: string | null }) {
                     {agent.turns.map((x, i) => (
                       <div key={i} className={cn("flex", x.role === "user" ? "justify-end" : "justify-start")}>
                         <div className={cn("min-w-0 max-w-[92%] rounded-[18px] px-14 py-10 font-sans text-body-s", x.role === "user" ? "bg-ink text-bg" : "border-hair border-rule bg-ink-wash text-ink")}>
-                          <p className="m-0 whitespace-pre-wrap break-words leading-[1.5]">{x.text}</p>
-                          {x.reply?.answer_en && <TranslatedNote english={x.reply.answer_en} />}
-                          {x.reply && x.reply.sources.length > 0 && <div className="mt-8 flex flex-wrap gap-4">{x.reply.sources.filter((s, n, all) => all.findIndex((o) => o.label === s.label) === n).slice(0, 6).map((s, n) => <SourceBadge key={`${n}-${s.type}`} s={s} />)}</div>}
+                          <AnswerText text={x.text} sources={x.reply?.sources ?? []} patientId={patientId} className="m-0 whitespace-pre-wrap break-words leading-[1.5]" />
+                          {x.reply?.answer_en && <TranslatedNote english={x.reply.answer_en} sources={x.reply.sources} patientId={patientId} />}
+                          {x.reply && <SourcesRow sources={x.reply.sources} patientId={patientId} />}
                           {x.steps && x.steps.length > 0 && <details className="group mt-8"><summary className="inline-flex cursor-pointer list-none items-center gap-6 rounded-pill bg-surface px-10 py-2 text-caption font-medium text-dim-2 [&::-webkit-details-marker]:hidden"><Icon name="check" size={11} />{t("assistant.steps_n", { n: x.steps.length })}</summary><div className="mt-8"><StepList steps={x.steps} live={false} /></div></details>}
                         </div>
                       </div>))}

@@ -92,6 +92,24 @@ function Knowledge() {
   });
   const openEditor = (d: Draft) => { setSaveError(null); setDraft(d); };
 
+  // A source badge in an answer links here: open that rule, or bring that learned case into view.
+  const ruleId = sp.get("rule"), caseId = sp.get("case");
+  useEffect(() => {
+    if (!ruleId || !rules) return;
+    const r = rules.find((x) => x.id === ruleId);
+    if (r) openEditor({ id: r.id, title: r.title, body: r.body, kind: r.kind, tags: r.tags.join(", "), enabled: r.enabled });
+    setParam("rule", null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ruleId, rules]);
+  const [flash, setFlash] = useState<string | null>(null);
+  useEffect(() => {
+    if (!caseId || !cases) return;
+    setFlash(caseId);
+    requestAnimationFrame(() => document.getElementById(`case-${caseId}`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
+    const id = setTimeout(() => setFlash(null), 2600);
+    return () => clearTimeout(id);
+  }, [caseId, cases]);
+
   const liveRules = useMemo(() => (rules ?? []).filter((r) => !pendingIds.includes(`kb-${r.id}`)), [rules, pendingIds]);
   const liveCases = useMemo(() => (cases ?? []).filter((c) => !pendingIds.includes(`case-${c.id}`)), [cases, pendingIds]);
   const needle = q.trim().toLowerCase();
@@ -172,7 +190,7 @@ function Knowledge() {
       ) : (
         <>
           {cases === null && !error ? <CardSkeletons /> : liveCases.length === 0 ? <Empty title={t("kb.cases_empty")} body={t("kb.cases_empty_body")} /> : shownCases.length === 0 ? <Empty title={t("kb.no_match")} /> : (
-            <ul className={GRID}>{shownCases.map((c) => <li key={c.id}><CaseCard c={c} onDelete={() => removeCase(c)} /></li>)}</ul>)}
+            <ul className={GRID}>{shownCases.map((c) => <li key={c.id} id={`case-${c.id}`} className={cn("rounded-panel transition-shadow duration-modal ease-out", flash === c.id && "shadow-[0_0_0_3px_var(--mint)]")}><CaseCard c={c} onDelete={() => removeCase(c)} /></li>)}</ul>)}
         </>)}
 
       <RuleEditor draft={draft} onChange={setDraft} onClose={() => setDraft(null)} onSave={() => void save()} busy={busy} error={saveError} triggerRef={addRef} />

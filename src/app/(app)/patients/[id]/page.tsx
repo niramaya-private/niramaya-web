@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useStartConsult } from "@/lib/use-start-consult";
 import { api, ApiError } from "@/lib/api";
@@ -41,7 +41,8 @@ export default function PatientPage() {
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("overview");
+  const wanted = useSearchParams().get("tab");
+  const [tab, setTab] = useState<Tab>((TABS as readonly string[]).includes(wanted ?? "") ? (wanted as Tab) : "overview");
   const [sending, setSending] = useState(false);
   const [msgKey, setMsgKey] = useState(0);
   const [resumeId, setResumeId] = useState<string | null>(null);

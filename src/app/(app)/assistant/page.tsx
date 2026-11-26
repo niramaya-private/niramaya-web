@@ -20,7 +20,8 @@ import { useSpeech } from "@/lib/use-speech";
 import { Switch } from "@/components/app/Switch";
 import { HistoryPanel, type Conv } from "./_components/History";
 
-import { SourceBadge, StepList, TranslatedNote, type Confirm, type Reply, type Source, type Step } from "@/components/agent/parts";
+import { StepList, TranslatedNote, type Confirm, type Reply, type Source, type Step } from "@/components/agent/parts";
+import { AnswerText, SourcesRow } from "@/components/agent/citations";
 
 interface Turn { role: "user" | "assistant"; text: string; reply?: Reply; steps?: Step[] }
 
@@ -110,7 +111,7 @@ function Assistant() {
     message: t("assistant.history.deleted"),
     run: async () => { try { await api(`/api/agent/conversations/${c.id}`, { method: "DELETE" }); } catch (x) { setNotice(err(x)); } loadHistory(); },
   });
-  const reopen = (c: Conv) => { setActiveId(c.id); setTurns(c.messages.filter((m) => m.role === "user" || m.role === "assistant").map((m) => ({ role: m.role as "user" | "assistant", text: m.content }))); };
+  const reopen = (c: Conv) => { setActiveId(c.id); setTurns(c.messages.filter((m) => m.role === "user" || m.role === "assistant").map((m) => ({ role: m.role as "user" | "assistant", text: m.content, ...(m.role === "assistant" ? { reply: { answer: m.content, sources: m.sources ?? [], state: "answered" as const } } : {}) }))); };
   const chip = (c: (typeof CHIPS)[number]) => {
     if (c.run) { void ask(t(c.text)); return; }
     setQ(t(c.text));
@@ -266,11 +267,11 @@ function Assistant() {
                     x.role === "user" ? "bg-ink text-bg" : x.reply?.state === "emergency" ? "sev-stop border-panel" : x.reply?.state === "refused" ? "border-panel border-dashed border-dim" : "border-hair border-rule bg-ink-wash")}>
                     {x.reply?.state === "emergency" && <p role="alert" className="m-0 mb-6 font-num text-micro uppercase tracking-micro text-alert">{t("assistant.emergency")}</p>}
                     {x.reply?.state === "refused" && <p className="m-0 mb-6"><Badge tone="draft">{t("assistant.refused")}</Badge></p>}
-                    <p className="m-0 whitespace-pre-wrap break-words leading-[1.5]">{x.text}</p>
-                    {x.reply?.answer_en && <TranslatedNote english={x.reply.answer_en} />}
+                    <AnswerText text={x.text} sources={x.reply?.sources ?? []} patientId={patient} className="m-0 whitespace-pre-wrap break-words leading-[1.5]" />
+                    {x.reply?.answer_en && <TranslatedNote english={x.reply.answer_en} sources={x.reply.sources} patientId={patient} />}
                     {x.steps && x.steps.length > 0 && (
                       <details className="group mt-10"><summary className="inline-flex cursor-pointer list-none items-center gap-6 rounded-pill bg-ink-wash px-12 py-4 font-sans text-caption font-medium text-dim-2 hover:text-ink [&::-webkit-details-marker]:hidden"><Icon name="check" size={12} />{t("assistant.steps_n", { n: x.steps.length })}<Icon name="chevronDown" size={12} className="transition-transform duration-hover group-open:rotate-180" /></summary><div className="mt-10"><StepList steps={x.steps} live={false} /></div></details>)}
-                    {x.reply && x.reply.sources.length > 0 && <div className="mt-10 flex flex-wrap gap-6">{x.reply.sources.filter((s, n, all) => all.findIndex((o) => (o.kind ?? o.type) === (s.kind ?? s.type) && o.label === s.label && (o.url ?? "") === (s.url ?? "")) === n).map((s, n) => <SourceBadge key={`${n}-${s.type}${s.id ?? ""}`} s={s} />)}</div>}
+                    {x.reply && <SourcesRow sources={x.reply.sources} patientId={patient} />}
                     {x.reply?.notes?.filter((n) => !x.text.includes(n.replace(/^Not checked: /, "").replace(/\.$/, ""))).map((n, k) => <Helper key={k} className="mt-6">{n}</Helper>)}
                     {x.reply?.provider && <p className="m-0 mt-6 font-sans text-micro text-dim-2">{t("assistant.provider", { name: x.reply.provider })}</p>}
                     {x.role === "assistant" && x.reply && <button type="button" onClick={() => copy(x.text)} className="mt-10 rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-[3px]">{t("common.copy")}</button>}

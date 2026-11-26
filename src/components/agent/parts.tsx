@@ -1,41 +1,17 @@
 "use client";
 import { useState } from "react";
 import { useT } from "@/i18n";
-import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui";
 import { Icon, type IconName } from "@/components/app/icons";
+import { AnswerText } from "./citations";
 
-export interface Source { n?: number; kind?: string; type: string; id?: string; label: string; url?: string | null }
+export interface Source { n?: number; kind?: string; type: string; id?: string; label: string; url?: string | null; snippet?: string }
 export interface Confirm { id: string; summary: string; will_change?: string; expires_at?: string }
 export interface Step { name: string; detail?: string; done: boolean; ok?: boolean }
 export interface Reply { answer: string; sources: Source[]; state: "answered" | "refused" | "emergency" | "confirm"; confirm?: Confirm | null; steps?: Step[]; notes?: string[]; provider?: string; answer_language?: string; answer_en?: string | null }
 
-/** Source kinds: a record line, a safety rule, the doctor's own rules, the doctor's earlier cases and the open web. */
-const KIND: Record<string, { key: string; cls: string }> = {
-  record: { key: "assistant.src.record", cls: "border-ink bg-transparent text-ink" },
-  safety: { key: "assistant.src.safety", cls: "sev-check" },
-  kb: { key: "assistant.src.kb", cls: "border-pine-2 bg-hero-field text-ink" },
-  case: { key: "assistant.src.case", cls: "border-pine-2 bg-mint-soft text-ink" },
-  web: { key: "assistant.src.web", cls: "border-dashed border-dim bg-transparent text-ink" },
-};
-const kindOf = (type: string) => KIND[type] ?? KIND[type === "knowledge" ? "kb" : type === "rule" ? "safety" : "record"];
-
-export function SourceBadge({ s }: { s: Source }) {
-  const { t } = useT();
-  const kind = s.kind ?? s.type;
-  const k = kindOf(kind);
-  const body = (
-    <span className={cn("inline-flex max-w-full items-center gap-6 rounded-pill border-panel px-10 py-2 font-sans text-caption", k.cls)}>
-      <span className="font-num text-micro uppercase tracking-micro">{t(k.key)}</span>
-      <span className="truncate">{s.label}</span>
-      {kind === "web" && <span className="whitespace-nowrap font-num text-micro uppercase tracking-micro text-dim-2">{t("assistant.external")}</span>}
-    </span>
-  );
-  return kind === "web" && s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer" className="no-underline">{body}</a> : body;
-}
-
 /** A machine translation is a draft: say so, and let the doctor read the grounded English it came from. */
-export function TranslatedNote({ english }: { english: string }) {
+export function TranslatedNote({ english, sources = [], patientId = null }: { english: string; sources?: Source[]; patientId?: string | null }) {
   const { t } = useT();
   const [show, setShow] = useState(false);
   return (
@@ -44,7 +20,7 @@ export function TranslatedNote({ english }: { english: string }) {
         <Badge tone="draft">{t("assistant.translated")}</Badge>
         <button type="button" aria-expanded={show} onClick={() => setShow((v) => !v)} className="rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-[3px]">{show ? t("assistant.hide_english") : t("assistant.show_english")}</button>
       </div>
-      {show && <p lang="en" className="reveal-in m-0 mt-8 whitespace-pre-wrap break-words rounded-notice border-hair border-dashed border-dim px-14 py-10 font-sans text-body-s leading-[1.5] text-dim-2">{english}</p>}
+      {show && <AnswerText text={english} sources={sources} patientId={patientId} className="reveal-in m-0 mt-8 whitespace-pre-wrap break-words rounded-notice border-hair border-dashed border-dim px-14 py-10 font-sans text-body-s leading-[1.5] text-dim-2" />}
     </div>
   );
 }

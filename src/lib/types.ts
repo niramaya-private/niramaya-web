@@ -36,7 +36,7 @@ export interface Consult {
 export type FlagSeverity = "stop" | "check" | "info" | "not_checked";
 export interface RiskFlag {
   key: string; severity: FlagSeverity; title: string; why: string; subject: string | null; kind: "history" | "medicine" | "procedure"; rule_id: string | null;
-  requires_reason: boolean; override: { reason: string; approval: string | null; resolved: boolean } | null; procedure?: string; blocks_signing?: boolean;
+  requires_reason: boolean; override: { reason: string; approval: string | null; resolved: boolean } | null; procedure?: string; blocks_signing?: boolean; drug?: string; other?: string | null;
 }
 export interface HistoryGlanceData {
   age: number | null; sex: string | null; language: string | null; allergies_known: boolean;

@@ -114,6 +114,17 @@ export async function openFile(path: string): Promise<void> {
   window.open(URL.createObjectURL(await res.blob()), "_blank");
 }
 
+/** Fetch a file (PDF) with the session token and hand back the bytes, for an in page preview or a download. */
+export async function fetchBlob(path: string, retry = true): Promise<Blob> {
+  const t = tokenStore.get();
+  let res: Response;
+  try { res = await fetch(path, { headers: t ? { Authorization: `Bearer ${t.access}` } : {} }); }
+  catch { throw new ApiError("NETWORK_ERROR", "Cannot reach the server.", 0); }
+  if (res.status === 401 && retry && (await refreshTokens())) return fetchBlob(path, false);
+  if (!res.ok) throw await failure(res);
+  return res.blob();
+}
+
 /** Turn a failed response into an ApiError carrying the server's stable code. */
 async function failure(res: Response): Promise<ApiError> {
   let e = { code: "UNKNOWN", message: "Something went wrong." };

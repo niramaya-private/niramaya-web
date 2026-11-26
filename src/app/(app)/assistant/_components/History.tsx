@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 import { Nirmaya } from "@/components/mascot/Nirmaya";
 import { Icon } from "@/components/app/icons";
 import { SidePanel } from "@/components/app/primitives";
+import type { Source } from "@/components/agent/parts";
 
-interface Source { kind?: string; type?: string }
 export interface Conv { id: string; updated_at: string; preview: string; messages: { role: string; content: string; sources?: Source[] }[] }
 
 const DAY = 86400000;

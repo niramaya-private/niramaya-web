@@ -32,7 +32,7 @@ function Chip({ on, disabled, onClick, children }: { on: boolean; disabled?: boo
 const same = (a: string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /** One panel per medicine: what, how much, how often, for how long, with or without food. Every part is one tap to change. */
-export function MedicineEditor({ meds, onChange, disabled }: { meds: DraftMed[]; onChange: (m: DraftMed[]) => void; disabled?: boolean }) {
+export function MedicineEditor({ meds, onChange, disabled, hideAdd }: { meds: DraftMed[]; onChange: (m: DraftMed[]) => void; disabled?: boolean; hideAdd?: boolean }) {
   const { t } = useT();
   const set = (i: number, patch: Partial<DraftMed>) => onChange(meds.map((m, j) => (j === i ? { ...m, ...patch } : m)));
   return (
@@ -78,7 +78,7 @@ export function MedicineEditor({ meds, onChange, disabled }: { meds: DraftMed[];
           </div>
         );
       })}
-      {!disabled && <div><Button type="button" variant="ghost" onClick={() => onChange([...meds, blankMed()])}>{t("rx.add_medicine")}</Button></div>}
+      {!disabled && !hideAdd && <div><Button type="button" variant="ghost" onClick={() => onChange([...meds, blankMed()])}>{t("rx.add_medicine")}</Button></div>}
     </div>
   );
 }
