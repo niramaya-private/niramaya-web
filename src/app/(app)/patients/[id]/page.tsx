@@ -164,7 +164,7 @@ export default function PatientPage() {
         {chart.care.length === 0 ? <Helper>{t("chart.careplan_empty")}</Helper> : (
           <ul className={list}>{chart.care.map((c) => (
             <li key={c.id} className={rowCls}><span>{c.text}</span>
-              <span className="flex items-center gap-8">{c.due_on && <span className="font-num text-caption text-dim-2">{c.due_on}</span>}<Badge tone={c.status === "done" || c.status === "received" ? "confirmed" : "draft"}>{c.status}</Badge></span></li>))}</ul>)}
+              <span className="flex items-center gap-8">{c.due_on && <span className="font-num text-caption text-dim-2">{new Date(c.due_on).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}</span>}<Badge tone={c.status === "done" || c.status === "received" ? "confirmed" : "draft"}>{c.status}</Badge></span></li>))}</ul>)}
       </Card>),
   };
 
