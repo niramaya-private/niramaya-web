@@ -39,6 +39,8 @@ export class LiveFeed {
     ws.onmessage = (m) => {
       const e = JSON.parse(m.data) as LiveEvent;
       if (e.type === "pong") return;
+      // The server's counter went backwards: the API restarted. Start counting from its new value, or every later event looks already seen.
+      if (e.type === "hello" && typeof e.seq === "number" && this.lastSeq !== null && e.seq < this.lastSeq) this.lastSeq = e.seq;
       if (typeof e.seq === "number" && e.type !== "hello") {
         if (this.lastSeq !== null && e.seq <= this.lastSeq) return; // already seen after a replay
         this.lastSeq = e.seq;
