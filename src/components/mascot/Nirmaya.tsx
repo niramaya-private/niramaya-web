@@ -679,7 +679,8 @@ const MAP: Record<NirmayaState, Mascot> = {
 };
 
 /** With no real voice level, stand in for the syllable envelope the phone gets from the audio player. */
-function fakeLevel(state: NirmayaState, nowMs: number, level?: number) {
+function fakeLevel(state: NirmayaState, nowMs: number, level?: number | (() => number)) {
+  if (typeof level === "function") return level();
   if (level !== undefined) return level;
   if (state !== "speaking") return 0;
   const t = nowMs / 1000;
@@ -688,13 +689,13 @@ function fakeLevel(state: NirmayaState, nowMs: number, level?: number) {
 
 /**
  * `size` is the layout square. The canvas inside it is `CANVAS_SCALE` times larger and overflows on all sides
- * (pointer events off), so no ring state is ever cut off by the canvas. `level` (0 to 1) is the mic level while
+ * (pointer events off), so no ring state is ever cut off by the canvas. `level` (0 to 1, or a function read every frame) is the mic level while
  * listening or the voice level while speaking, when the caller has one.
  */
-export function Nirmaya({ state = "idle", size = 96, level, className }: { state?: NirmayaState; size?: number; level?: number; className?: string }) {
+export function Nirmaya({ state = "idle", size = 96, level, className }: { state?: NirmayaState; size?: number; level?: number | (() => number); className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef<NirmayaState>(state);
-  const levelRef = useRef<number | undefined>(level);
+  const levelRef = useRef<number | (() => number) | undefined>(level);
   stateRef.current = state; levelRef.current = level;
   const side = size * CANVAS_SCALE;
 

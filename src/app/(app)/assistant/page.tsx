@@ -22,6 +22,7 @@ import { HistoryPanel, type Conv } from "./_components/History";
 
 import { StepList, TranslatedNote, type Confirm, type Reply, type Source, type Step } from "@/components/agent/parts";
 import { AnswerText, SourcesRow } from "@/components/agent/citations";
+import { ListenButton, SpeechNotice } from "@/components/agent/Listen";
 
 interface Turn { role: "user" | "assistant"; text: string; reply?: Reply; steps?: Step[] }
 
@@ -45,7 +46,10 @@ function Assistant() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [q, setQ] = useState("");
   const [web, setWeb] = useState(false);
-  const [aloud, setAloud] = useState(false);
+  // Read aloud is remembered. Typed questions follow it; a question asked by voice is always answered by voice.
+  const [aloud, setAloudState] = useState(false);
+  useEffect(() => { try { setAloudState(localStorage.getItem("niramaya.aloud") === "1"); } catch { /* storage unavailable: stays off */ } }, []);
+  const setAloud = (v: boolean) => { setAloudState(v); try { localStorage.setItem("niramaya.aloud", v ? "1" : "0"); } catch { /* not remembered */ } };
   const [replyLang, setReplyLang] = useState("auto");
   const [simulated, setSimulated] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -62,13 +66,13 @@ function Assistant() {
   const field = useRef<HTMLTextAreaElement>(null);
   const abort = useRef<AbortController | null>(null);
   const { schedule, pendingIds } = useDelayedCommit();
-  const speech = useSpeech((code) => setNotice(t(dictationProblemKey(code))));
+  const speech = useSpeech();
   const voice = useDictation({
     lang: replyLang,
     // Stop sends what was heard at once, in the language it was heard in. A simulated transcript is shown, never sent on its own.
     onHeard: (h) => {
       setQ(h.text); setSimulated(h.simulated); setNotice(null);
-      if (!h.simulated && h.text.trim()) void ask(h.text, h.language?.slice(0, 2));
+      if (!h.simulated && h.text.trim()) void ask(h.text, h.language?.slice(0, 2), true);
     },
     onProblem: (code) => setNotice(t(dictationProblemKey(code))),
   });
@@ -118,7 +122,7 @@ function Assistant() {
     requestAnimationFrame(() => { const el = field.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
   };
 
-  async function ask(text: string, heard?: string) {
+  async function ask(text: string, heard?: string, byVoice = false) {
     const message = text.trim();
     if (!message || busy) return;
     setError(null); setNotice(null); setErrored(false); setBusy(true); setQ(""); setSimulated(false); setLive([]); speech.stop();
@@ -159,8 +163,8 @@ function Assistant() {
       steps.forEach((s) => { s.done = true; });
       const r = reply;
       setTurns((p) => [...p, { role: "assistant", text: r.answer, reply: { ...r, sources: r.sources ?? [], provider: providerLine ?? r.provider }, steps: steps.length ? steps : r.steps?.map((s) => ({ ...s, done: true })) }]);
-      // Read aloud only what is worth hearing: a refusal or an emergency notice is spoken only when it is short.
-      if (aloud && (r.state === "answered" || r.state === "confirm" || r.answer.length <= 200)) void speech.speak(r.answer, answerLang);
+      // Voice in means voice out; typed questions follow the Read answers aloud switch. Every answer can also be played with Listen.
+      if (aloud || byVoice) void speech.speak(r.answer, answerLang, `turn-${turns.length + 1}`);
     } catch (x) { if (!ctl.signal.aborted) { setError(err(x)); setErrored(true); } }
     finally { setBusy(false); setLive([]); }
   }
@@ -212,7 +216,7 @@ function Assistant() {
       {consult && <ContextChip label={t("assistant.ctx.consult")} onClear={() => dropContext("consult")} href={`/consults/${consult}`} />}
     </div>
   );
-  const calm = notice && <p role="status" className="m-0 rounded-lg border-hair border-rule bg-surface px-16 py-8 text-center font-sans text-caption text-dim-2">{notice}</p>;
+  const calm = (notice || speech.failure) && <div className="flex flex-col items-stretch gap-8">{notice && <p role="status" className="m-0 rounded-lg border-hair border-rule bg-surface px-16 py-8 text-center font-sans text-caption text-dim-2">{notice}</p>}<SpeechNotice failure={speech.failure} retry={speech.retry} dismiss={speech.dismiss} /></div>;
 
   const inChat = turns.length > 0 || busy;
   const visibleHistory = recent.filter((c) => !pendingIds.includes(c.id));
@@ -233,7 +237,7 @@ function Assistant() {
       <PageShell width="reading" dock={false}>
       {topBar}
       <div className="mx-auto flex min-h-[calc(100vh-320px)] w-full max-w-prose flex-col items-center justify-center text-center">
-        <Nirmaya state={mood} size={168} />
+        <Nirmaya state={mood} size={168} level={speech.speaking ? speech.level : undefined} />
         <h1 className="m-0 mt-16 font-serif text-h1 text-ink">{named ? t("assistant.greet", { name: named }) : t("assistant.greet_plain")}</h1>
         {bar("mt-32 w-full max-w-prose text-left")}
         <div className="mt-16 flex w-full max-w-prose flex-col items-center gap-16">
@@ -256,7 +260,7 @@ function Assistant() {
     {topBar}
     <div className="mx-auto w-full max-w-prose pb-128">
       <div className="mb-24 flex items-center gap-12">
-        <Nirmaya state={mood} size={56} className="flex-none" />
+        <Nirmaya state={mood} size={56} className="flex-none" level={speech.speaking ? speech.level : undefined} />
         <h1 className="m-0 font-serif text-h2 text-ink">{t("nav.assistant")}</h1>
       </div>
       <div aria-live="polite">
@@ -274,7 +278,7 @@ function Assistant() {
                     {x.reply && <SourcesRow sources={x.reply.sources} patientId={patient} />}
                     {x.reply?.notes?.filter((n) => !x.text.includes(n.replace(/^Not checked: /, "").replace(/\.$/, ""))).map((n, k) => <Helper key={k} className="mt-8">{n}</Helper>)}
                     {x.reply?.provider && <p className="m-0 mt-8 font-sans text-micro text-dim-2">{t("assistant.provider", { name: x.reply.provider })}</p>}
-                    {x.role === "assistant" && x.reply && <button type="button" onClick={() => copy(x.text)} className="mt-12 rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-4">{t("common.copy")}</button>}
+                    {x.role === "assistant" && x.reply && <div className="mt-12 flex flex-wrap items-center gap-12"><ListenButton speech={speech} id={`turn-${i}`} text={x.text} /><button type="button" onClick={() => copy(x.text)} className="rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-4">{t("common.copy")}</button></div>}
                     {x.reply?.confirm && (
                       <div className="mt-16 rounded-lg border-panel border-ink bg-bg p-16 text-ink">
                         <p className="m-0 font-semibold">{x.reply.confirm.summary}</p>

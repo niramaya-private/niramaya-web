@@ -7,6 +7,8 @@ import { dictationProblemKey, useDictation } from "@/lib/use-dictation";
 import { languageOfText, REPLY_LANGUAGES } from "@/lib/script-lang";
 import { useAgentRun } from "@/lib/use-agent-run";
 import { useSpeech } from "@/lib/use-speech";
+import { Switch } from "@/components/app/Switch";
+import { ListenButton, SpeechNotice } from "./Listen";
 import { AssistantBar } from "@/app/(app)/assistant/_components/AssistantBar";
 import { StepList, TranslatedNote } from "@/components/agent/parts";
 import { AnswerText, SourcesRow } from "@/components/agent/citations";
@@ -56,10 +58,14 @@ export function AgentDock() {
   const [q, setQ] = useState("");
   const [simulated, setSimulated] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // The same remembered Read answers aloud switch as the assistant page. Voice in always means voice out.
+  const [aloud, setAloudState] = useState(false);
+  useEffect(() => { try { setAloudState(localStorage.getItem("niramaya.aloud") === "1"); } catch { /* stays off */ } }, []);
+  const setAloud = (v: boolean) => { setAloudState(v); try { localStorage.setItem("niramaya.aloud", v ? "1" : "0"); } catch { /* not remembered */ } };
   const field = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const agent = useAgentRun({ ...(patientId ? { patient_id: patientId } : {}), ...(consultId ? { consult_id: consultId } : {}) });
-  const speech = useSpeech((code) => setNotice(t(dictationProblemKey(code))));
+  const speech = useSpeech();
 
   const answerLang = (message: string, heard?: string) => replyLang !== "auto" ? replyLang : heard && REPLY_LANGUAGES.includes(heard as (typeof REPLY_LANGUAGES)[number]) ? heard : languageOfText(message);
   async function ask(text: string, heard?: string, speak = false) {
@@ -67,7 +73,7 @@ export function AgentDock() {
     setQ(""); setNotice(null); setSimulated(false); speech.stop();
     const lang = answerLang(text, heard);
     const r = await agent.send(text, lang);
-    if (r && (speak || voiceMode) && (r.state === "answered" || r.state === "confirm" || r.answer.length <= 200)) void speech.speak(r.answer, lang);
+    if (r && (speak || voiceMode || aloud)) void speech.speak(r.answer, lang, `dock-${agent.turns.length + 1}`);
   }
   const voice = useDictation({
     lang: replyLang,
@@ -114,7 +120,7 @@ export function AgentDock() {
           {voiceMode ? (
             <div ref={(el) => { voice.meter.current = el; }} className="flex min-h-0 flex-1 flex-col items-center justify-center gap-16 px-24 text-center">
               <button type="button" onClick={() => speech.stop()} disabled={!speech.speaking} aria-label={t("assistant.aloud_stop")} className="grid size-[240px] place-items-center bg-transparent disabled:cursor-default">
-                <span className="block [transform:scale(calc(1+var(--lvl,0)*0.1))]" style={{ transition: "transform 90ms linear" }}><Nirmaya state={mood} size={220} /></span>
+                <span className="block [transform:scale(calc(1+var(--lvl,0)*0.1))]" style={{ transition: "transform 90ms linear" }}><Nirmaya state={mood} size={220} level={speech.speaking ? speech.level : undefined} /></span>
               </button>
               <p role="status" className="m-0 font-sans text-caption font-medium text-dim-2">{word}</p>
               <div className="flex items-center gap-12">
@@ -124,6 +130,7 @@ export function AgentDock() {
                 {recording && <button type="button" onClick={voice.stop} aria-label={t("assistant.mic_stop")} className="grid h-44 w-44 place-items-center rounded-pill bg-ink text-bg hover:bg-pine"><Icon name="stop" size={16} /></button>}
               </div>
               {notice && <p role="status" className="m-0 font-sans text-caption text-dim-2">{notice}</p>}
+              <SpeechNotice failure={speech.failure} retry={speech.retry} dismiss={speech.dismiss} />
               {agent.error != null && <p role="alert" className="m-0 font-sans text-caption text-alert">{err(agent.error)}</p>}
             </div>
           ) : (
@@ -131,7 +138,7 @@ export function AgentDock() {
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-16 py-16" aria-live="polite">
                 {agent.turns.length === 0 && !agent.busy ? (
                   <div className="flex flex-col items-center gap-12 py-16 text-center">
-                    <Nirmaya state={mood} size={96} />
+                    <Nirmaya state={mood} size={96} level={speech.speaking ? speech.level : undefined} />
                     <ul className="m-0 flex list-none flex-col gap-8 p-0">{CHIPS[kind].map((k) => <li key={k}><button type="button" onClick={() => void ask(t(k))} className="inline-flex h-32 items-center rounded-pill border-hair border-rule bg-surface px-12 font-sans text-caption font-medium text-ink transition-colors duration-hover ease-out hover:border-pine-2 hover:bg-ink-wash">{t(k)}</button></li>)}</ul>
                   </div>
                 ) : (
@@ -142,6 +149,7 @@ export function AgentDock() {
                           <AnswerText text={x.text} sources={x.reply?.sources ?? []} patientId={patientId} className="m-0 whitespace-pre-wrap break-words leading-normal" />
                           {x.reply?.answer_en && <TranslatedNote english={x.reply.answer_en} sources={x.reply.sources} patientId={patientId} />}
                           {x.reply && <SourcesRow sources={x.reply.sources} patientId={patientId} />}
+                          {x.role === "assistant" && x.reply && <div className="mt-8"><ListenButton speech={speech} id={`dock-${i}`} text={x.text} /></div>}
                           {x.steps && x.steps.length > 0 && <details className="group mt-8"><summary className="inline-flex cursor-pointer list-none items-center gap-8 rounded-pill bg-surface px-12 py-2 text-caption font-medium text-dim-2 [&::-webkit-details-marker]:hidden"><Icon name="check" size={11} />{t("assistant.steps_n", { n: x.steps.length })}</summary><div className="mt-8"><StepList steps={x.steps} live={false} /></div></details>}
                         </div>
                       </div>))}
@@ -158,6 +166,8 @@ export function AgentDock() {
                   {agent.turns.length > 0 && <button type="button" onClick={agent.reset} className="rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-4">{t("assistant.new")}</button>}
                 </div>
                 {notice && <p role="status" className="m-0 mb-8 font-sans text-caption text-dim-2">{notice}</p>}
+                <div className="mb-8"><SpeechNotice failure={speech.failure} retry={speech.retry} dismiss={speech.dismiss} /></div>
+                <div className="mb-8"><Switch checked={aloud} onChange={(v) => { setAloud(v); if (!v) speech.stop(); }} label={t("assistant.aloud")} hint={t("assistant.aloud_note")} /></div>
                 <AssistantBar value={q} onChange={(v) => { setQ(v); setSimulated(false); }} onSend={() => void ask(q)} busy={agent.busy} voice={voice.status} onMic={mic} onStop={voice.stop} onCancel={voice.cancel} meter={voice.meter}
                   replyLang={replyLang} onReplyLang={setReplyLang} simulated={simulated} inputRef={field} hideLang className="rounded-panel shadow-none focus-within:shadow-none" />
               </div>

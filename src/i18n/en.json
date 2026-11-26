@@ -975,5 +975,10 @@
   "pa.chip.c1": "Summarise this consult so far",
   "pa.chip.c2": "Any safety flags to check?",
   "pa.chip.c3": "What have I not asked yet?",
-  "messages.status.draft": "Draft"
+  "messages.status.draft": "Draft",
+  "speech.listen": "Listen",
+  "speech.stop": "Stop",
+  "speech.retry": "Try again",
+  "speech.blocked": "The browser blocked the sound. Press Try again, or Listen, to play it.",
+  "speech.failed": "The answer could not be read aloud just now."
 }
