@@ -68,18 +68,30 @@
   padding: 0;
 }
 .nl-steps-bar li {
+  position: relative;
   flex: 1;
-  padding-top: 10px;
-  border-top: 4px solid var(--tint-2);
-  border-radius: 2px;
+  padding-top: 14px;
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
   transition: border-color 0.25s, color 0.25s;
 }
+.nl-steps-bar li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--tint-2);
+  transition: background 0.25s;
+}
 .nl-steps-bar li.is-on {
-  border-top-color: var(--g700);
   color: var(--g700);
+}
+.nl-steps-bar li.is-on::before {
+  background: var(--g700);
 }
 .nl-label {
   font-size: 14px;

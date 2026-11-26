@@ -864,7 +864,7 @@ html[lang="hi"] .nl .nl-serif {
   background: linear-gradient(160deg, var(--g800), var(--g950));
 }
 .nl-vis-pad > .nl-ui {
-  width: min(460px, 100%);
+  width: min(500px, 100%);
 }
 .nl-flow-inline {
   padding: 4px 0 28px;
