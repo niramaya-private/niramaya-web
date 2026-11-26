@@ -1,19 +1,21 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { LANGUAGES, useT, type Lang } from "@/i18n";
-import { Button } from "@/components/shadcn/button";
-import { Input } from "@/components/shadcn/input";
-import { Label } from "@/components/shadcn/label";
-import { Select } from "@/components/app/form";
-import { BucketCards } from "@/components/login/bucket-cards";
+import { useT } from "@/i18n";
+import { ArrowIcon } from "@/components/art/icons";
+import { serif } from "@/components/landing/fonts";
+import { LangSwitch } from "@/components/landing/lang-switch";
+import { BrandPanel } from "@/components/login/brand-panel";
 import { LoginNotice, type LoginError } from "@/components/login/login-notice";
-import { LinkButton } from "@/components/app/link-button";
 import { OtpInput } from "@/components/login/otp-input";
+import "@/components/landing/site.css";
+import "@/components/landing/landing.css";
+import "@/components/login/login.css";
 
 type Stage = "identifier" | "code";
 
@@ -29,7 +31,7 @@ const FIXABLE = new Set(["INVALID_IDENTIFIER", "OTP_INVALID", "OTP_EXPIRED", "OT
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 function LoginForm() {
-  const { t, err, lang, setLang } = useT();
+  const { t, err } = useT();
   const { signIn, signOut, user, ready } = useAuth();
   const router = useRouter();
   const notStaff = useSearchParams().get("notstaff");
@@ -40,7 +42,6 @@ function LoginForm() {
   const [dev, setDev] = useState(false);
   const [error, setError] = useState<LoginError | null>(null);
   const [wait, setWait] = useState(0);
-  const [done, setDone] = useState(false);
 
   // The double-submit guard lives in a ref as well as in state: two clicks inside one React batch both read the old
   // `busy === false`, and a duplicate request would invalidate the code already on its way.
@@ -117,7 +118,6 @@ function LoginForm() {
       run(async () => {
         try {
           const u = await signIn(identifier.trim(), value);
-          if (u.role === "doctor" || u.role === "admin") setDone(true);
           if (u.role === "doctor") router.replace("/desk");
           else if (u.role === "admin") router.replace("/admin");
           else {
@@ -142,30 +142,28 @@ function LoginForm() {
     setDev(false);
   }
 
-  // How far along the sign-in is, for the cards: a plausible identifier, a code sent, then each half of the digits.
-  const progress = stage === "identifier" ? (identifier.trim().length >= 3 ? 1 : 0) : code.length >= 6 ? 4 : code.length >= 3 ? 3 : 2;
-
   return (
-    <main className="min-h-screen bg-bg text-ink">
-      <div className="mx-auto grid min-h-screen max-w-[1180px] content-center items-center gap-32 px-22 py-32 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-64 lg:px-44 lg:py-44">
-        {/* ── form ─────────────────────────────────────────────────────── */}
-        <section className="order-1 w-full lg:order-none">
-          <div className="mb-32 flex items-center justify-end gap-14">
-            <div className="w-[132px]">
-              <label className="sr-only" htmlFor="lang">{t("nav.language")}</label>
-              <Select id="lang" value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="py-8 pl-14 pr-32 text-caption">
-                {Object.entries(LANGUAGES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </Select>
-            </div>
-          </div>
+    <div className={`nl nl-login ${serif.variable}`}>
+      <BrandPanel />
+      <main className="nl-login-main">
+        <div className="nl-login-bar">
+          <Link href="/" className="nl-back">
+            <ArrowIcon size={18} className="nl-back-ic" /> {t("site.login.back")}
+          </Link>
+          <LangSwitch />
+        </div>
 
-          <span className="font-num text-label uppercase text-dim">{stage === "identifier" ? t("login.title") : t("login.code_kicker")}</span>
-          <h1 className="mt-12 font-disp text-h1 tracking-disp text-ink">{stage === "identifier" ? t("login.heading") : t("login.code_heading")}</h1>
-          <p className="mt-12 max-w-[42ch] font-sans text-body text-dim-2">
-            {stage === "identifier" ? t("login.subtitle") : <>{t("login.sent_to")} <span className="font-medium text-ink">{identifier.trim()}</span></>}
+        <section className="nl-login-card" aria-label={t("site.login.card")}>
+          <ol className="nl-steps-bar" aria-hidden>
+            <li className="is-on">{t("site.login.step1")}</li>
+            <li className={stage === "code" ? "is-on" : ""}>{t("site.login.step2")}</li>
+          </ol>
+          <h1 className="nl-serif">{stage === "identifier" ? t("site.login.title") : t("site.login.code_title")}</h1>
+          <p className="nl-login-sub">
+            {stage === "identifier" ? t("site.login.sub") : <>{t("login.sent_to")} <b>{identifier.trim()}</b></>}
           </p>
 
-          <div className="mt-32 flex flex-col gap-18">
+          <div className="nl-login-body">
             {shown && <LoginNotice ref={noticeRef} error={shown} />}
 
             {stage === "identifier" ? (
@@ -179,23 +177,29 @@ function LoginForm() {
                   }
                   void requestCode();
                 }}
-                className="flex flex-col gap-14"
               >
-                <div className="flex flex-col gap-8">
-                  <Label htmlFor="login-identifier" variant="field">{t("login.identifier")}</Label>
-                  <Input
-                    id="login-identifier"
-                    name="identifier"
-                    autoComplete="username"
-                    placeholder={t("login.identifier_ph")}
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    invalid={error?.code === "INVALID_IDENTIFIER"}
-                    disabled={busy}
-                    autoFocus
-                  />
-                </div>
-                <Button type="submit" size="block" busy={busy}>{busy ? t("login.sending") : t("login.send")}</Button>
+                <label className="nl-label" htmlFor="login-identifier">{t("site.login.email")}</label>
+                <input
+                  id="login-identifier"
+                  className="nl-input"
+                  name="identifier"
+                  autoComplete="username"
+                  inputMode="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  placeholder={t("site.login.email_ph")}
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  aria-invalid={error?.code === "INVALID_IDENTIFIER" || undefined}
+                  aria-describedby="login-hint"
+                  disabled={busy}
+                  autoFocus
+                />
+                <p id="login-hint" className="nl-hint">{t("site.login.email_hint")}</p>
+                <button type="submit" className="nl-btn nl-btn-dark nl-btn-block" disabled={busy}>
+                  {busy ? t("login.sending") : t("login.send")}
+                </button>
               </form>
             ) : (
               <form
@@ -208,47 +212,36 @@ function LoginForm() {
                   }
                   void verify(code);
                 }}
-                className="flex flex-col gap-14"
               >
-                <div className="flex flex-col gap-8">
-                  <Label htmlFor="login-code" variant="field">{t("login.code")}</Label>
-                  <OtpInput value={code} onChange={setCode} onComplete={(v) => void verify(v)} disabled={busy} invalid={error?.code === "OTP_INVALID" || error?.code === "SHORT_CODE"} describedBy="code-help" />
-                  {dev && <p className="m-0 font-sans text-caption text-dim-2">{t("login.dev_hint")}</p>}
-                </div>
+                <label className="nl-label" htmlFor="login-code">{t("login.code")}</label>
+                <OtpInput value={code} onChange={setCode} onComplete={(v) => void verify(v)} disabled={busy} invalid={error?.code === "OTP_INVALID" || error?.code === "SHORT_CODE"} describedBy="code-help" />
+                {dev && <p className="nl-hint">{t("login.dev_hint")}</p>}
+                <button type="submit" className="nl-btn nl-btn-dark nl-btn-block" disabled={busy}>
+                  {busy ? t("login.verifying") : t("login.verify")}
+                </button>
 
-                <Button type="submit" size="block" busy={busy}>{busy ? t("login.verifying") : t("login.verify")}</Button>
-
-                {/* Before the cooldown elapses the resend is NOT a button. It is a mono clock with no border, no fill and
-                    no stamp: you cannot double-submit an affordance that was never drawn. Resending replaces the code
-                    already on its way. */}
-                <div id="code-help" className="flex flex-col gap-8">
+                {/* Before the cooldown ends the resend is a plain clock, not a button: nothing to double submit. */}
+                <div id="code-help" className="nl-resend">
                   {wait > 0 ? (
-                    <p className="m-0 font-num text-meta uppercase text-dim">{t("login.resend_in", { s: clock(wait) })}</p>
+                    <p className="nl-clock">{t("login.resend_in", { s: clock(wait) })}</p>
                   ) : (
-                    <Button type="button" size="block" variant="ghost" busy={busy} onClick={() => void requestCode(true)}>
+                    <button type="button" className="nl-btn nl-btn-ghost nl-btn-block" disabled={busy} onClick={() => void requestCode(true)}>
                       {busy ? t("login.sending") : t("login.resend")}
-                    </Button>
+                    </button>
                   )}
-                  <p className="m-0 font-sans text-caption text-dim-2">{t("login.resend_note")}</p>
-                  <LinkButton onClick={back} disabled={busy} className="self-start disabled:cursor-default">
+                  <p className="nl-hint">{t("login.resend_note")}</p>
+                  <button type="button" className="nl-link" onClick={back} disabled={busy}>
                     {t("login.change")}
-                  </LinkButton>
+                  </button>
                 </div>
               </form>
             )}
           </div>
         </section>
 
-        {/* ── cards ────────────────────────────────────────────────────── */}
-        <section className="order-0 flex flex-col items-center lg:order-none lg:items-end">
-          <BucketCards progress={progress} done={done} className="h-auto w-full max-w-[240px] lg:max-w-[560px]" />
-          <p className="mt-24 hidden max-w-[36ch] text-right font-sans text-body text-dim-2 lg:block">{t("login.hero_sub")}</p>
-          <p className="mt-14 hidden text-right font-num text-micro uppercase tracking-micro text-dim lg:block">
-            {t("app.disclaimer_short")} {t("land.close.foot")}
-          </p>
-        </section>
-      </div>
-    </main>
+        <p className="nl-login-foot">{t("app.disclaimer")}</p>
+      </main>
+    </div>
   );
 }
 

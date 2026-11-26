@@ -2,11 +2,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import en from "./en.json";
 import hi from "./hi.json";
+import siteEn from "./site-en.json";
+import siteHi from "./site-hi.json";
 import { ApiError } from "@/lib/api";
 
 export const LANGUAGES = { en: "English", hi: "हिन्दी" } as const;
 export type Lang = keyof typeof LANGUAGES;
-const catalogues: Record<Lang, Record<string, unknown>> = { en, hi };
+const catalogues: Record<Lang, Record<string, unknown>> = { en: { ...en, ...siteEn }, hi: { ...hi, ...siteHi } };
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (key: string, vars?: Record<string, string | number>) => string; err: (e: unknown) => string };
 const I18n = createContext<Ctx | null>(null);
