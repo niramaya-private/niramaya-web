@@ -15,6 +15,7 @@ import { Icon, type IconName } from "@/components/app/icons";
 import { Helper } from "@/components/app/primitives";
 import { AssistantBar } from "./_components/AssistantBar";
 import { useDictation } from "./_components/useDictation";
+import { languageOfText, REPLY_LANGUAGES } from "@/lib/script-lang";
 import { useSpeech } from "./_components/useSpeech";
 import { Switch } from "@/components/app/Switch";
 import { HistoryPanel, type Conv } from "./_components/History";
@@ -115,7 +116,7 @@ function Assistant() {
   const [q, setQ] = useState("");
   const [web, setWeb] = useState(false);
   const [aloud, setAloud] = useState(false);
-  const [hint, setHint] = useState("auto");
+  const [replyLang, setReplyLang] = useState("auto");
   const [simulated, setSimulated] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [recent, setRecent] = useState<Conv[]>([]);
@@ -130,20 +131,19 @@ function Assistant() {
   const end = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const abort = useRef<AbortController | null>(null);
-  const sendSoon = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { schedule, pendingIds } = useDelayedCommit();
   const speech = useSpeech((code) => setNotice(t(problemKey(code))));
   const voice = useDictation({
-    lang: hint,
-    // What was heard sits in the bar for a moment so the doctor can see it, then is sent. A simulated transcript is never sent on its own.
+    lang: replyLang,
+    // Stop sends what was heard at once, in the language it was heard in. A simulated transcript is shown, never sent on its own.
     onHeard: (h) => {
       setQ(h.text); setSimulated(h.simulated); setNotice(null);
-      if (!h.simulated && h.text.trim()) sendSoon.current = setTimeout(() => void ask(h.text), 1400);
+      if (!h.simulated && h.text.trim()) void ask(h.text, h.language?.slice(0, 2));
     },
     onProblem: (code) => setNotice(t(problemKey(code))),
   });
   useEffect(() => { end.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); }, [turns, live]);
-  useEffect(() => () => { abort.current?.abort(); if (sendSoon.current) clearTimeout(sendSoon.current); }, []);
+  useEffect(() => () => { abort.current?.abort(); }, []);
   const loadHistory = useCallback(() => { api<Conv[]>("/api/agent/conversations").then((r) => setRecent(r.data.filter((c) => c.preview))).catch(() => setRecent([])); }, []);
   useEffect(loadHistory, [loadHistory]);
   // A new chat appears in the history once its answer is in.
@@ -170,11 +170,10 @@ function Assistant() {
     const n = new URLSearchParams(sp.toString()); n.delete(k);
     router.replace(n.toString() ? `${path}?${n}` : path, { scroll: false });
   };
-  const cancelSend = () => { if (sendSoon.current) { clearTimeout(sendSoon.current); sendSoon.current = null; } };
-  const type = (v: string) => { cancelSend(); setQ(v); setSimulated(false); };
-  const mic = () => { cancelSend(); setNotice(null); if (voice.status === "listening") voice.stop(); else void voice.start(); };
+  const type = (v: string) => { setQ(v); setSimulated(false); };
+  const mic = () => { setNotice(null); if (voice.status === "listening") voice.pause(); else if (voice.status === "paused") voice.resume(); else void voice.start(); };
   const reset = () => {
-    abort.current?.abort(); cancelSend(); speech.stop();
+    abort.current?.abort(); voice.cancel(); speech.stop();
     setTurns([]); setActiveId(null); setQ(""); setError(null); setNotice(null); setLive([]); setBusy(false); setSimulated(false);
     requestAnimationFrame(() => field.current?.focus());
   };
@@ -189,7 +188,7 @@ function Assistant() {
     requestAnimationFrame(() => { const el = field.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
   };
 
-  async function ask(text: string) {
+  async function ask(text: string, heard?: string) {
     const message = text.trim();
     if (!message || busy) return;
     setError(null); setNotice(null); setErrored(false); setBusy(true); setQ(""); setSimulated(false); setLive([]); speech.stop();
@@ -197,7 +196,9 @@ function Assistant() {
     setTurns((p) => [...p, { role: "user", text: message }]);
     const ctl = new AbortController();
     abort.current = ctl;
-    const body = { message, language: lang, history, web, ...(patient ? { patient_id: patient } : {}), ...(consult ? { consult_id: consult } : {}) };
+    // The answer follows the chosen language; on Auto it follows the language the question was heard or written in.
+    const answerLang = replyLang !== "auto" ? replyLang : heard && REPLY_LANGUAGES.includes(heard as (typeof REPLY_LANGUAGES)[number]) ? heard : languageOfText(message);
+    const body = { message, language: answerLang, history, web, ...(patient ? { patient_id: patient } : {}), ...(consult ? { consult_id: consult } : {}) };
     const steps: Step[] = [];
     let reply: Reply | null = null;
     let providerLine: string | undefined;
@@ -222,14 +223,14 @@ function Assistant() {
         if (!missing || reply) throw x;
       }
       if (!reply) {
-        const { data } = await api<Reply>("/api/agent/chat", { body: { message, language: lang, history } });
+        const { data } = await api<Reply>("/api/agent/chat", { body: { message, language: answerLang, history } });
         reply = data;
       }
       steps.forEach((s) => { s.done = true; });
       const r = reply;
       setTurns((p) => [...p, { role: "assistant", text: r.answer, reply: { ...r, sources: r.sources ?? [], provider: providerLine ?? r.provider }, steps: steps.length ? steps : r.steps?.map((s) => ({ ...s, done: true })) }]);
       // Read aloud only what is worth hearing: a refusal or an emergency notice is spoken only when it is short.
-      if (aloud && (r.state === "answered" || r.state === "confirm" || r.answer.length <= 200)) void speech.speak(r.answer, lang);
+      if (aloud && (r.state === "answered" || r.state === "confirm" || r.answer.length <= 200)) void speech.speak(r.answer, answerLang);
     } catch (x) { if (!ctl.signal.aborted) { setError(err(x)); setErrored(true); } }
     finally { setBusy(false); setLive([]); }
   }
@@ -256,7 +257,7 @@ function Assistant() {
 
   const last = turns.at(-1)?.reply?.state;
   const running = live.at(-1);
-  const mood: NirmayaState = voice.status === "listening" ? "listening"
+  const mood: NirmayaState = voice.status === "listening" || voice.status === "paused" ? "listening"
     : voice.status === "transcribing" ? "thinking"
     : busy ? (running && running.name !== "thinking" && running.name !== "plan" ? "working" : "thinking")
     : errored ? "error" : last === "emergency" || last === "refused" ? "concerned" : speech.speaking ? "speaking" : "idle";
@@ -265,8 +266,8 @@ function Assistant() {
   const words = (user?.name ?? "").trim().split(/\s+/).filter(Boolean);
   const named = words.slice(0, /^dr\.?$/i.test(words[0] ?? "") ? 2 : 1).join(" ");
   const bar = (className?: string) => (
-    <AssistantBar value={q} onChange={type} onSend={() => void ask(q)} busy={busy} voice={voice.status} onMic={mic} meter={voice.meter}
-      hint={hint} onHint={setHint} simulated={simulated} inputRef={field} className={className} />
+    <AssistantBar value={q} onChange={type} onSend={() => void ask(q)} busy={busy} voice={voice.status} onMic={mic} onStop={voice.stop} onCancel={voice.cancel} meter={voice.meter}
+      replyLang={replyLang} onReplyLang={setReplyLang} simulated={simulated} inputRef={field} className={className} />
   );
   const options = (
     <div className="flex flex-wrap items-center justify-center gap-x-22 gap-y-8 font-sans text-caption text-dim-2">

@@ -794,5 +794,11 @@
   "peek.series.sleep_hours": "नींद",
   "assistant.step.found": "{n} मिले",
   "assistant.step.none": "कुछ नहीं मिला",
-  "agent.step.procedure_dry_check": "प्रक्रिया जाँच चल रही है"
+  "agent.step.procedure_dry_check": "प्रक्रिया जाँच चल रही है",
+  "assistant.paused": "रुका हुआ",
+  "assistant.mic_pause": "रोकें",
+  "assistant.mic_resume": "बोलना जारी रखें",
+  "assistant.mic_cancel": "बिना भेजे रद्द करें",
+  "assistant.reply_lang": "उत्तर की भाषा",
+  "assistant.lang_auto": "अपने आप"
 }

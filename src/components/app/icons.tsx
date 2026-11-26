@@ -189,6 +189,11 @@ const PATHS = {
   ),
   chevronLeft: <path d="M14.5 6 8.5 12l6 6" />,
   arrowUp: <path d="M12 19V5M6 11l6-6 6 6" />,
+  pause: (
+    <>
+      <path d="M8.5 6.5v11M15.5 6.5v11" />
+    </>
+  ),
   stop: <rect x="7" y="7" width="10" height="10" rx="2.2" />,
   speaker: (
     <>

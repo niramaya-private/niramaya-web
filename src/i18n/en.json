@@ -794,5 +794,11 @@
   "peek.series.sleep_hours": "Sleep",
   "assistant.step.found": "{n} found",
   "assistant.step.none": "Nothing found",
-  "agent.step.procedure_dry_check": "Running the procedure check"
+  "agent.step.procedure_dry_check": "Running the procedure check",
+  "assistant.paused": "Paused",
+  "assistant.mic_pause": "Pause",
+  "assistant.mic_resume": "Resume speaking",
+  "assistant.mic_cancel": "Cancel without sending",
+  "assistant.reply_lang": "Language of the answer",
+  "assistant.lang_auto": "Auto"
 }

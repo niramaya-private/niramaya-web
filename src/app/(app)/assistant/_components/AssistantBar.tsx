@@ -2,22 +2,24 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
+import { REPLY_LANGUAGES } from "@/lib/script-lang";
 import { Select } from "@/components/app/form";
 import { Icon } from "@/components/app/icons";
 import type { DictationStatus } from "./useDictation";
 
-export const HINTS = ["auto", "en-IN", "hi-IN", "ml-IN", "ta-IN", "te-IN", "kn-IN", "bn-IN", "mr-IN"] as const;
-const HINT_KEY: Record<string, string> = { "en-IN": "en", "hi-IN": "hi", "ml-IN": "ml", "ta-IN": "ta", "te-IN": "te", "kn-IN": "kn", "bn-IN": "bn", "mr-IN": "mr" };
-
-/** The one question bar: type or speak. Enter sends, Shift+Enter makes a new line. The mic swells with the voice while listening. */
-export function AssistantBar({ value, onChange, onSend, busy, voice, onMic, meter, hint, onHint, simulated, inputRef, className }: {
+/**
+ * The one question bar: type or speak. Enter sends, Shift+Enter makes a new line. While recording the mic becomes Pause
+ * (and Resume), the send button becomes Stop (end, transcribe and send at once) and a small x cancels without sending.
+ * The level bar follows the real microphone through `--lvl` on `meter`, an ancestor of the bar.
+ */
+export function AssistantBar({ value, onChange, onSend, busy, voice, onMic, onStop, onCancel, meter, replyLang, onReplyLang, simulated, inputRef, className }: {
   value: string; onChange: (v: string) => void; onSend: () => void; busy: boolean;
-  voice: DictationStatus; onMic: () => void; meter: React.MutableRefObject<HTMLElement | null>;
-  hint: string; onHint: (h: string) => void; simulated: boolean; inputRef: React.RefObject<HTMLTextAreaElement>; className?: string;
+  voice: DictationStatus; onMic: () => void; onStop: () => void; onCancel: () => void; meter: React.MutableRefObject<HTMLElement | null>;
+  replyLang: string; onReplyLang: (h: string) => void; simulated: boolean; inputRef: React.RefObject<HTMLTextAreaElement>; className?: string;
 }) {
   const { t } = useT();
   const field = inputRef;
-  const listening = voice === "listening";
+  const recording = voice === "listening" || voice === "paused";
   const working = voice === "transcribing" || voice === "starting";
 
   // Grow with the text, up to five lines.
@@ -26,19 +28,17 @@ export function AssistantBar({ value, onChange, onSend, busy, voice, onMic, mete
   useEffect(() => { grow.current(); }, [value]);
 
   return (
-    <div className={cn("rounded-[30px] border-hair border-line bg-surface shadow-[0_22px_48px_-26px_rgb(4_33_29/0.45)] transition-[border-color,box-shadow] duration-hover ease-out focus-within:border-pine-2 focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--mint)_38%,transparent),0_22px_48px_-26px_rgb(4_33_29/0.45)]", className)}>
+    <div ref={(el) => { meter.current = el; }} className={cn("rounded-[30px] border-hair border-line bg-surface shadow-[0_22px_48px_-26px_rgb(4_33_29/0.45)] transition-[border-color,box-shadow] duration-hover ease-out focus-within:border-pine-2 focus-within:shadow-[0_0_0_2px_var(--mint-soft),0_22px_48px_-26px_rgb(4_33_29/0.45)]", className)}>
       <div className="flex items-end gap-8 py-10 pl-24 pr-10">
-        {listening || working ? (
+        {recording || working ? (
           <div role="status" className="flex min-h-[44px] min-w-0 flex-1 items-center gap-14">
-            <span aria-hidden className="block h-[10px] w-[10px] flex-none rounded-pill bg-pine-2" />
-            <span className="font-sans text-body font-semibold text-ink">{listening ? t("mic.listening") : t("assistant.transcribing")}</span>
-            {listening && (
-              <>
-                <span aria-hidden className="h-[6px] w-[min(220px,30%)] overflow-hidden rounded-pill bg-ink-wash">
-                  <span className="block h-full w-full origin-left rounded-pill bg-pine-2 [transform:scaleX(var(--lvl,0))]" style={{ transition: "transform 80ms linear" }} />
-                </span>
-                <span className="hidden truncate font-sans text-caption text-dim-2 lg:block">{t("assistant.listening_help")}</span>
-              </>)}
+            <span aria-hidden className={cn("block h-[10px] w-[10px] flex-none rounded-pill", voice === "listening" ? "bg-alert" : "bg-dim")} />
+            <span className="flex-none font-sans text-body font-semibold text-ink">{voice === "listening" ? t("mic.listening") : voice === "paused" ? t("assistant.paused") : t("assistant.transcribing")}</span>
+            {recording && (
+              <span aria-hidden className="h-[8px] min-w-[80px] flex-1 overflow-hidden rounded-pill bg-ink-wash">
+                <span className="block h-full w-full origin-left rounded-pill bg-pine-2 [transform:scaleX(var(--lvl,0))]" />
+              </span>)}
+            {recording && <button type="button" onClick={onCancel} aria-label={t("assistant.mic_cancel")} title={t("assistant.mic_cancel")} className="grid h-[28px] w-[28px] flex-none place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"><Icon name="close" size={13} /></button>}
           </div>
         ) : (
           <textarea data-bare ref={field} rows={1} value={value} maxLength={500} id="assistant-input" data-primary-search
@@ -48,26 +48,27 @@ export function AssistantBar({ value, onChange, onSend, busy, voice, onMic, mete
             className="min-h-[44px] min-w-0 flex-1 resize-none bg-transparent py-10 font-sans text-[17px] leading-[1.4] text-ink placeholder:text-dim focus-visible:outline-none" />
         )}
 
-        {simulated && !listening && !working && <span className="mb-10 inline-flex flex-none items-center rounded-pill border-hair border-dashed border-dim px-10 py-2 font-sans text-caption text-dim-2">{t("mic.simulated")}</span>}
+        {simulated && !recording && !working && <span className="mb-10 inline-flex flex-none items-center rounded-pill border-hair border-dashed border-dim px-10 py-2 font-sans text-caption text-dim-2">{t("mic.simulated")}</span>}
 
-        {!listening && !working && (
+        {!recording && !working && (
           <div className="mb-4 hidden flex-none sm:block">
-            <Select aria-label={t("mic.language")} value={hint} onChange={(e) => onHint(e.target.value)} className="w-[9rem] !border-transparent !bg-transparent py-6 pl-10 pr-30 text-caption text-dim-2 hover:!bg-ink-wash">
-              {HINTS.map((h) => <option key={h} value={h}>{h === "auto" ? t("mic.lang.auto") : t(`lang.${HINT_KEY[h]}`)}</option>)}
+            <Select aria-label={t("assistant.reply_lang")} title={t("assistant.reply_lang")} value={replyLang} onChange={(e) => onReplyLang(e.target.value)} className="w-[8.5rem] !border-transparent !bg-transparent py-6 pl-10 pr-30 text-caption font-medium text-ink hover:!bg-ink-wash">
+              <option value="auto">{t("assistant.lang_auto")}</option>
+              {REPLY_LANGUAGES.map((h) => <option key={h} value={h}>{t(`lang.${h}`)}</option>)}
             </Select>
           </div>)}
 
-        <button type="button" ref={(el) => { meter.current = el; }} onClick={onMic} disabled={working || busy}
-          aria-label={listening ? t("assistant.mic_stop") : t("assistant.mic")} aria-pressed={listening}
-          className={cn("relative grid h-[46px] w-[46px] flex-none place-items-center rounded-pill transition-colors duration-hover ease-out disabled:cursor-default disabled:opacity-[.45]",
-            listening ? "bg-mint text-on-bucket" : "bg-ink-wash text-ink hover:bg-hero-field")}>
-          {listening && <span aria-hidden className="absolute inset-0 rounded-pill bg-mint [transform:scale(calc(1+var(--lvl,0)*0.55))] opacity-50" style={{ transition: "transform 90ms linear" }} />}
-          <Icon name={listening ? "stop" : "mic"} size={19} className="relative" />
+        <button type="button" onClick={onMic} disabled={working || busy}
+          aria-label={voice === "listening" ? t("assistant.mic_pause") : voice === "paused" ? t("assistant.mic_resume") : t("assistant.mic")}
+          className={cn("relative grid h-[46px] w-[46px] flex-none place-items-center rounded-pill transition-colors duration-hover ease-out disabled:cursor-default disabled:opacity-[.45]", recording ? "bg-mint text-on-bucket" : "bg-ink-wash text-ink hover:bg-hero-field")}>
+          <Icon name={voice === "listening" ? "pause" : "mic"} size={19} />
         </button>
-        <button type="button" onClick={onSend} disabled={busy || voice !== "idle" || !value.trim()} aria-label={t("assistant.send")}
-          className="grid h-[46px] w-[46px] flex-none place-items-center rounded-pill bg-ink text-bg transition-colors duration-hover ease-out hover:bg-pine disabled:cursor-default disabled:opacity-[.35]">
-          <Icon name="arrowUp" size={19} />
-        </button>
+        {recording ? (
+          <button type="button" onClick={onStop} aria-label={t("assistant.mic_stop")}
+            className="grid h-[46px] w-[46px] flex-none place-items-center rounded-pill bg-ink text-bg transition-colors duration-hover ease-out hover:bg-pine"><Icon name="stop" size={17} /></button>
+        ) : (
+          <button type="button" onClick={onSend} disabled={busy || voice !== "idle" || !value.trim()} aria-label={t("assistant.send")}
+            className="grid h-[46px] w-[46px] flex-none place-items-center rounded-pill bg-ink text-bg transition-colors duration-hover ease-out hover:bg-pine disabled:cursor-default disabled:opacity-[.35]"><Icon name="arrowUp" size={19} /></button>)}
       </div>
     </div>
   );
