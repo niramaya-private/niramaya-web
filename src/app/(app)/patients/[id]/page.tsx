@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useStartConsult } from "@/lib/use-start-consult";
 import { api, ApiError, openFile } from "@/lib/api";
 import type { Allergy, BodyArea, CareItem, Condition, Doc, Lab, Medication, PatientProfile, Rx, VisitSummary, VitalSummary } from "@/lib/types";
 import { useT } from "@/i18n";
@@ -34,6 +35,7 @@ export default function PatientPage() {
   const { id } = useParams<{ id: string }>();
   const { t, err } = useT();
   const router = useRouter();
+  const { start: startConsult, busy: starting, dialog: startDialog } = useStartConsult();
   const [chart, setChart] = useState<Chart | null>(null);
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -187,12 +189,9 @@ export default function PatientPage() {
           <p className="m-0 mt-8 font-num text-micro uppercase tracking-micro text-dim">{[a !== null ? t("chart.age", { age: a }) : null, p.sex, p.blood_group].filter(Boolean).join(" · ")}</p>
         </div>
         <div className="flex flex-wrap gap-10"><Button variant="ghost" onClick={() => setSending(true)}>{t("update.action")}</Button>
-        <Button onClick={async () => {
-          setActionError(null);
-          try { const { data } = await api<{ id: string }>("/api/consults", { body: { patient_id: id } }); router.push(`/consults/${data.id}`); }
-          catch (x) { setActionError(err(x)); }
-        }}>{t("chart.start_consult")}</Button></div>
+        <Button disabled={starting} onClick={() => void startConsult(id)}>{t("chart.start_consult")}</Button></div>
       </div>
+      {startDialog}
       <SendUpdateModal open={sending} patientId={id} patientName={p.name} onClose={() => setSending(false)} onSent={() => { setMsgKey((k) => k + 1); setTab("monitoring"); }} />
       {actionError && <div className="mb-22"><ErrorNote message={actionError} /></div>}
       <div role="tablist" aria-label={p.name ?? ""} className="mb-22 flex gap-6 overflow-x-auto rounded-pill border-panel border-ink p-2 sm:inline-flex">

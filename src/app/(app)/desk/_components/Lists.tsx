@@ -1,10 +1,14 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
+import { api } from "@/lib/api";
+import { openFor } from "@/lib/use-start-consult";
 import { useT } from "@/i18n";
+import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/utils";
 import type { Appt } from "@/lib/types";
 import { Button } from "@/components/ui";
-import { Avatar, Helper, Panel, PanelHeader, Row, RowName, Skeleton } from "@/components/app/primitives";
+import { Avatar, Helper, Modal, Panel, PanelHeader, Row, RowName, Skeleton } from "@/components/app/primitives";
 
 export interface Waiter { patient_id: string; name: string; since: number; reason?: string | null; age?: number | null; live: boolean }
 export interface ActiveConsult { id: string; patient_id: string; patient_name: string | null; started_at: string }
@@ -55,25 +59,50 @@ export function WaitingList({ waiters, ready, now, busy, onStart }: { waiters: W
 
 const SHOWN = 6;
 
-export function InProgressList({ rows }: { rows: ActiveConsult[] | null }) {
-  const { t, lang } = useT();
+/** Past two hours a consult is probably left open: the time turns amber. */
+const LONG_OPEN_MINUTES = 120;
+
+export function InProgressList({ rows, onEnded }: { rows: ActiveConsult[] | null; onEnded: () => void }) {
+  const { t, err, lang } = useT();
+  const { showToast } = useToast();
+  const [ending, setEnding] = useState<ActiveConsult | null>(null);
+  const [busy, setBusy] = useState(false);
   const newest = rows ? [...rows].sort((a, b) => b.started_at.localeCompare(a.started_at)) : null;
+
+  async function end() {
+    if (!ending) return;
+    setBusy(true);
+    try { await api(`/api/consults/${ending.id}/end`, { method: "POST" }); setEnding(null); onEnded(); }
+    catch (x) { showToast(err(x), "error"); } finally { setBusy(false); }
+  }
+
   return (
     <Panel aria-label={t("desk.inprogress")}>
       <PanelHeader title={t("desk.inprogress")} meta={newest ? newest.length : undefined} />
       {!newest ? <Loading /> : newest.length === 0 ? <Helper>{t("desk.inprogress_empty")}</Helper> : (
         <>
           <div>
-            {newest.slice(0, SHOWN).map((c) => (
-              <Row key={c.id} className={rowHover}>
-                <Avatar name={c.patient_name ?? "?"} />
-                <RowName name={c.patient_name ?? "?"} href={`/consults/${c.id}`} sub={`${t("desk.started_at", { time: hhmm(c.started_at, lang) })} · ${t("desk.minutes_waiting", { n: Math.max(0, Math.round((Date.now() - new Date(c.started_at).getTime()) / 60000)) })}`} />
-                <Link href={`/consults/${c.id}`} className="inline-flex items-center rounded-pill border-panel border-ink px-14 py-8 font-sans text-caption font-semibold text-ink no-underline transition-colors duration-hover ease-out hover:bg-ink-wash">{t("desk.resume")}</Link>
-              </Row>))}
+            {newest.slice(0, SHOWN).map((c) => {
+              const minutes = Math.round((Date.now() - new Date(c.started_at).getTime()) / 60000);
+              return (
+                <Row key={c.id} className={rowHover}>
+                  <Avatar name={c.patient_name ?? "?"} />
+                  <RowName name={c.patient_name ?? "?"} href={`/consults/${c.id}`} sub={t("desk.started_at", { time: hhmm(c.started_at, lang) })} />
+                  <span className="flex items-center gap-8">
+                    <span className={cn("whitespace-nowrap rounded-pill border-hair px-10 py-2 font-sans text-caption font-medium", minutes > LONG_OPEN_MINUTES ? "sev-check" : "border-rule bg-ink-wash text-dim-2")}>{openFor(c.started_at)}</span>
+                    <button type="button" onClick={() => setEnding(c)} className="rounded-pill bg-transparent px-12 py-8 font-sans text-caption font-semibold text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink">{t("desk.end")}</button>
+                    <Link href={`/consults/${c.id}`} className="inline-flex items-center rounded-pill border-panel border-ink px-14 py-8 font-sans text-caption font-semibold text-ink no-underline transition-colors duration-hover ease-out hover:bg-ink-wash">{t("desk.resume")}</Link>
+                  </span>
+                </Row>);
+            })}
           </div>
           {newest.length > SHOWN && (
             <Link href="/consults?status=active" className="mt-10 self-start rounded-xs font-sans text-caption font-semibold text-ink underline underline-offset-[3px]">{t("desk.show_all", { n: newest.length })}</Link>)}
         </>)}
+      <Modal open={!!ending} onClose={() => setEnding(null)} title={t("desk.end_title")} className="max-w-[440px]"
+        footer={<><Button variant="ghost" onClick={() => setEnding(null)}>{t("common.cancel")}</Button><Button disabled={busy} onClick={() => void end()}>{t("desk.end_go")}</Button></>}>
+        {ending && <p className="m-0 font-sans text-body text-ink">{t("desk.end_body", { name: ending.patient_name ?? "?", time: openFor(ending.started_at) })}</p>}
+      </Modal>
     </Panel>
   );
 }

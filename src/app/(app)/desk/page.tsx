@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { LiveFeed } from "@/lib/ws";
+import { useStartConsult } from "@/lib/use-start-consult";
 import type { Appt, LiveEvent } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
@@ -23,8 +24,8 @@ export default function Desk() {
   const [active, setActive] = useState<ActiveConsult[] | null>(null);
   const [live, setLive] = useState<LiveEvent[]>([]);
   const [arrival, setArrival] = useState<Arrival | null>(null);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { start: startConsult, busy, error: startError, dialog } = useStartConsult();
   const [now, setNow] = useState(() => Date.now());
   const [dev, setDev] = useState<{ paired: number; connected: boolean } | null>(null);
 
@@ -52,14 +53,6 @@ export default function Desk() {
     const tick = setInterval(() => { setNow(Date.now()); loadDevice(); loadActive(); }, 30000);
     return () => { feed.stop(); clearInterval(tick); };
   }, [loadQueue, loadActive, loadDevice]);
-
-  async function startConsult(patientId: string) {
-    setBusy(true); setError(null);
-    try {
-      const { data } = await api<{ id: string }>("/api/consults", { body: { patient_id: patientId } });
-      router.push(`/consults/${data.id}`);
-    } catch (x) { setError(err(x)); } finally { setBusy(false); }
-  }
 
   // A camera scan answers with the patient; the live event follows with the language and the device. Both land in the same card.
   const scanned = useCallback((a: Arrival) => { setArrival((cur) => (cur?.patient_id === a.patient_id ? { ...cur, ...a } : a)); loadQueue(); }, [loadQueue]);
@@ -103,7 +96,7 @@ export default function Desk() {
         </p>
       </header>
 
-      {error && <div className="mb-22"><ErrorNote message={error} onRetry={loadQueue} /></div>}
+      {(error || startError) && <div className="mb-22"><ErrorNote message={(error ?? startError)!} onRetry={error ? loadQueue : undefined} /></div>}
 
       <div className="grid gap-22 lg:grid-cols-12">
         <div className="lg:col-span-8">
@@ -120,13 +113,14 @@ export default function Desk() {
       <div className="mt-22 grid items-start gap-22 lg:grid-cols-12">
         <div className="flex flex-col gap-22 lg:col-span-8">
           <WaitingList waiters={waiters} ready={queue !== null} now={now} busy={busy} onStart={startConsult} />
-          <InProgressList rows={active} />
+          <InProgressList rows={active} onEnded={loadActive} />
         </div>
         <div className="lg:col-span-4">
           <TodayList queue={queue} />
         </div>
       </div>
 
+      {dialog}
       <AskBar />
     </div>
   );
