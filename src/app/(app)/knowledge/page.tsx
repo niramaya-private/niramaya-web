@@ -77,7 +77,7 @@ function Rules() {
       {!rows && !error && <Panel aria-busy="true"><Skeleton className="h-[72px] w-full" /></Panel>}
       {rows && visible.length === 0 && (
         <Panel><div className="flex flex-col items-center"><Nirmaya state="idle" size={96} />
-          <EmptyState message={t("kb.empty")} icon="plus" action={<Button onClick={() => setDraft(BLANK)}>{t("kb.add")}</Button>} /></div></Panel>)}
+          <EmptyState title={t("kb.empty")} icon="plus" action={<Button onClick={() => setDraft(BLANK)}>{t("kb.add")}</Button>} /></div></Panel>)}
       {visible.length > 0 && (
         <ul className="m-0 flex list-none flex-col gap-14 p-0">
           {visible.map((r) => (
@@ -137,7 +137,7 @@ function Cases() {
       <Notice tone="quiet" role="status" title={t("kb.cases_note_title")} body={t("kb.cases_note")} className="mb-22" />
       {error && <div className="mb-22"><ErrorNote message={error} onRetry={load} /></div>}
       {!rows && !error && <Panel aria-busy="true"><Skeleton className="h-[72px] w-full" /></Panel>}
-      {rows && visible.length === 0 && <Panel><EmptyState message={t("kb.cases_empty")} body={t("kb.cases_empty_body")} icon="consult" /></Panel>}
+      {rows && visible.length === 0 && <Panel><EmptyState title={t("kb.cases_empty")} body={t("kb.cases_empty_body")} icon="consult" /></Panel>}
       {visible.length > 0 && (
         <ul className="m-0 flex list-none flex-col gap-14 p-0">
           {visible.map((c) => (
