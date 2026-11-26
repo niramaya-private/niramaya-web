@@ -6,6 +6,9 @@ import { Icon } from "@/components/app/icons";
 
 const THINNERS = ["warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran", "heparin", "clopidogrel", "aspirin"];
 
+/** Whether a medicine name is a blood thinner, for the risk strip and the check in card. */
+export const isBloodThinner = (name: string) => THINNERS.some((x) => name.toLowerCase().includes(x));
+
 const chip = "inline-flex items-center gap-4 rounded-pill border-panel px-12 py-4 font-sans text-caption font-semibold text-ink";
 
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
@@ -20,7 +23,7 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
 /** Always on top of the chart: the things a doctor must not miss. Empty lists say so, they never read as fine. */
 export function RiskStrip({ allergies, meds, conditions, areas, allergiesKnown }: { allergies: Allergy[]; meds: Medication[]; conditions: Condition[]; areas: BodyArea[]; allergiesKnown: boolean }) {
   const { t } = useT();
-  const thinners = meds.filter((m) => THINNERS.some((x) => `${m.name}`.toLowerCase().includes(x)));
+  const thinners = meds.filter((m) => isBloodThinner(m.name));
   const unwell = areas.filter((a) => a.status === "unwell");
   const implants = areas.filter((a) => a.status === "implant" || a.status === "operated");
   const active = conditions.filter((c) => c.status === "active");

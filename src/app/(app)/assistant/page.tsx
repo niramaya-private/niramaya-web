@@ -91,6 +91,23 @@ function Assistant() {
   useEffect(() => { end.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); }, [turns, live]);
   useEffect(() => () => abort.current?.abort(), []);
 
+  // The desk's Ask bar opens this page with ?q=...&auto=1: send that question once, then drop it from the address so a reload does not send it again.
+  const autoSent = useRef(false);
+  useEffect(() => {
+    const text = sp.get("q");
+    if (!text || sp.get("auto") !== "1") return;
+    const id = setTimeout(() => {
+      if (autoSent.current) return;
+      autoSent.current = true;
+      const rest = new URLSearchParams(sp.toString()); rest.delete("q"); rest.delete("auto");
+      router.replace(rest.toString() ? `${path}?${rest}` : path, { scroll: false });
+      void ask(text);
+    }, 0);
+    return () => clearTimeout(id);
+    // Runs for the address the page was opened with; `ask` is read at fire time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const dropContext = (k: "patient" | "consult") => {
     const n = new URLSearchParams(sp.toString()); n.delete(k);
     router.replace(n.toString() ? `${path}?${n}` : path, { scroll: false });
