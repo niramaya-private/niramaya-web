@@ -57,7 +57,7 @@ export interface Coverage { drug: string; level: "full" | "partial" | "none"; vi
 export interface Safety { alerts: Alert[]; engine: string; disclaimer?: string; coverage?: Coverage[]; sources?: { name: string; licence: string; status: string; url: string }[] }
 export interface RxItem extends DraftMed { id: string; generic: string | null }
 export interface Rx {
-  id: string; number: string | null; patient_id: string; status: "draft" | "signed" | "voided"; language: string;
+  id: string; number: string | null; patient_id: string; consult_id?: string | null; status: "draft" | "signed" | "voided"; language: string;
   diagnosis: string[]; advice: string[]; tests?: string[]; follow_up_days: number | null; items: RxItem[]; safety?: Safety; created_at: string; signed_at: string | null;
 }
 export interface Appt { id: string; starts_at: string; status: string; reason: string | null; patient_id: string; patient_name: string | null; age: number | null }

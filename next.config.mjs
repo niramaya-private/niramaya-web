@@ -9,6 +9,7 @@ const API_URL = process.env.API_URL ?? "http://localhost:8000";
 export default {
   env: { NEXT_PUBLIC_APP_VERSION: pkg.version }, // the one place the version is written is package.json
   output: "standalone",
+  devIndicators: false, // the round dev badge sits on top of the sidebar footer
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${API_URL}/api/:path*` }];
   },

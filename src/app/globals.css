@@ -89,6 +89,12 @@
     box-shadow: 0 0 0 2px var(--mint-soft);
   }
 
+  /* The browser's blue clear cross in search fields is not part of the design: fields have their own controls. */
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
   /* Titles in the serif keep upright lining figures too. */
   .font-serif {
     font-variant-numeric: lining-nums tabular-nums;
