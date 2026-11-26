@@ -15,15 +15,43 @@ export interface Device { id: string; name: string; status: string; doctor_name:
 
 export interface LiveEvent { seq: number; type: string; data: Record<string, unknown>; ts: string }
 
-export interface Segment { seq: number; speaker: string; text: string; lang: string | null; source: string }
+export interface Segment { seq: number; speaker: string; text: string; lang: string | null; source: string; speaker_by?: "typed" | "guess" | "manual" }
 export interface DraftMed {
   name: string; generic?: string | null; dose_text: string | null; times: string[]; duration_days: number | null;
   food: "after_food" | "before_food" | "with_food" | "empty_stomach" | null; action: "start" | "stop";
-  matched?: boolean; needs_review?: string[]; instructions?: string | null;
+  matched?: boolean; needs_review?: string[]; instructions?: string | null; route?: string | null; source_seqs?: number[];
 }
-export interface DraftData { complaints: string[]; diagnosis: string[]; medicines: DraftMed[]; advice: string[]; tests?: string[]; follow_up_days: number | null; engine?: string }
+export interface DraftProc { name: string; procedure_id: string | null; matched: boolean }
+export interface DraftData {
+  complaints: string[]; diagnosis: string[]; medicines: DraftMed[]; advice: string[]; tests?: string[]; follow_up_days: number | null; engine?: string;
+  history?: string[]; examination?: string[]; procedures?: DraftProc[];
+  /** section, then item key, then the transcript line numbers it came from. Server owned, never sent back. */
+  sources?: Record<string, Record<string, number[]>>; owned?: string[]; dismissed?: string[];
+}
 export interface Draft { status: "draft" | "confirmed"; version: number; edited: boolean; data: DraftData }
-export interface Consult { id: string; patient_id: string; patient_name?: string | null; status: "active" | "ended"; source: string; language: string | null; segments: Segment[]; draft: Draft | null }
+export interface Consult {
+  id: string; patient_id: string; patient_name?: string | null; status: "active" | "ended"; source: string; language: string | null; segments: Segment[]; draft: Draft | null;
+  avatar_seed?: string | null; age?: number | null; sex?: string | null; started_at?: string; ended_at?: string | null;
+}
+export type FlagSeverity = "stop" | "check" | "info" | "not_checked";
+export interface RiskFlag {
+  key: string; severity: FlagSeverity; title: string; why: string; subject: string | null; kind: "history" | "medicine" | "procedure"; rule_id: string | null;
+  requires_reason: boolean; override: { reason: string; approval: string | null; resolved: boolean } | null; procedure?: string; blocks_signing?: boolean;
+}
+export interface HistoryGlanceData {
+  age: number | null; sex: string | null; language: string | null; allergies_known: boolean;
+  allergies: { id: string; substance: string; reaction: string | null; severity: string | null }[];
+  conditions: { id: string; name: string; status: string }[];
+  medicines: { id: string; name: string; dose_text: string; times: string[] }[];
+  labs: { analyte: string; value: number; unit: string | null; flag: string; state: string; date: string }[];
+  last_visit: { date: string; diagnosis: string[]; confirmed: boolean } | null;
+}
+export interface RiskReport { history: HistoryGlanceData; flags: RiskFlag[]; counts: Record<FlagSeverity, number>; open: string[]; waiting_review: string[]; blocking: string[] }
+export interface FinalizeResult {
+  sent: boolean; created: boolean; pdf_path: string | null; prescription: Rx | null;
+  message: { id: string; title: string; body: string; status: string; sent_at: string | null; pdf_path: string | null } | null;
+}
+export interface UnresolvedFlag { key: string; title: string; severity: FlagSeverity; waiting_review: boolean }
 export interface Alert { key: string; code: string; severity: "info" | "warning" | "critical"; drug: string; other: string | null; message: string; requires_ack: boolean; blocks_signing: boolean }
 export interface Coverage { drug: string; level: "full" | "partial" | "none"; via: string | null; ingredients: string[] }
 export interface Safety { alerts: Alert[]; engine: string; disclaimer?: string; coverage?: Coverage[]; sources?: { name: string; licence: string; status: string; url: string }[] }

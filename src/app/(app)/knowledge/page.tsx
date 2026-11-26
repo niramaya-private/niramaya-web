@@ -16,6 +16,7 @@ import { Helper, Skeleton } from "@/components/app/primitives";
 import { CaseCard } from "./_components/CaseCard";
 import { BLANK, RuleEditor, type Draft } from "./_components/RuleEditor";
 import { RuleCard } from "./_components/RuleCard";
+import { DescribeRule } from "./_components/DescribeRule";
 
 const GRID = "m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-18 p-0";
 const chip = (on: boolean) => cn("rounded-pill border-hair px-14 py-6 font-sans text-caption font-medium transition-colors duration-hover ease-out", on ? "border-transparent bg-ink text-bg" : "border-rule bg-surface text-ink hover:border-pine-2 hover:bg-ink-wash");
@@ -43,6 +44,8 @@ function Knowledge() {
   const sp = useSearchParams();
   const tab = sp.get("tab") === "cases" ? "cases" : "rules";
   const tag = sp.get("tag");
+  const kind = (["rule", "protocol", "note"] as const).find((k) => k === sp.get("kind")) ?? null;
+  const onOff = sp.get("on") === "1" ? true : sp.get("on") === "0" ? false : null;
   const q = sp.get("q") ?? "";
   const { schedule, pendingIds } = useDelayedCommit();
   const [rules, setRules] = useState<KbEntry[] | null>(null);
@@ -56,7 +59,7 @@ function Knowledge() {
   const setParam = (k: string, v: string | null) => {
     const n = new URLSearchParams(sp.toString());
     if (v) n.set(k, v); else n.delete(k);
-    if (k === "tab") { n.delete("tag"); n.delete("q"); }
+    if (k === "tab") { n.delete("tag"); n.delete("q"); n.delete("kind"); n.delete("on"); }
     router.replace(n.toString() ? `${path}?${n}` : path, { scroll: false });
   };
 
@@ -92,7 +95,7 @@ function Knowledge() {
   const liveRules = useMemo(() => (rules ?? []).filter((r) => !pendingIds.includes(`kb-${r.id}`)), [rules, pendingIds]);
   const liveCases = useMemo(() => (cases ?? []).filter((c) => !pendingIds.includes(`case-${c.id}`)), [cases, pendingIds]);
   const needle = q.trim().toLowerCase();
-  const shownRules = liveRules.filter((r) => (!tag || r.tags.includes(tag)) && (!needle || `${r.title} ${r.body} ${r.tags.join(" ")}`.toLowerCase().includes(needle)));
+  const shownRules = liveRules.filter((r) => (!tag || r.tags.includes(tag)) && (!kind || r.kind === kind) && (onOff === null || r.enabled === onOff) && (!needle || `${r.title} ${r.body} ${r.tags.join(" ")}`.toLowerCase().includes(needle)));
   const shownCases = liveCases.filter((c) => !needle || `${c.text ?? ""} ${typeof c.summary === "string" ? c.summary : JSON.stringify(c.summary ?? "")}`.toLowerCase().includes(needle));
   const topTags = useMemo(() => {
     const n = new Map<string, number>();
@@ -113,6 +116,8 @@ function Knowledge() {
         <Button ref={addRef} size="default" onClick={() => openEditor(BLANK)}><Icon name="plus" size={15} />{t("kb.add")}</Button>
       </header>
 
+      {tab === "rules" && <DescribeRule onSaved={loadRules} />}
+
       <div className="mb-26 flex flex-wrap items-center gap-x-32 gap-y-8 border-y border-rule py-14">
         {stat(liveRules.filter((r) => r.enabled).length, t("kb.stat.active"))}
         {stat(liveCases.length, t("kb.stat.cases"))}
@@ -132,6 +137,11 @@ function Knowledge() {
             className="w-full rounded-pill border-hair border-line bg-surface py-8 pl-[40px] pr-[44px] font-sans text-body-s text-ink placeholder:text-dim focus-visible:border-pine-2" />
           <DictateButton className="absolute right-6 top-1/2 -translate-y-1/2" onText={(x) => setParam("q", appendText(q, x))} />
         </label>
+        {tab === "rules" && (
+          <ul className="m-0 flex list-none flex-wrap gap-6 p-0" aria-label={t("kb.field.kind")}>
+            {([null, "rule", "protocol", "note"] as const).map((k) => <li key={k ?? "all"}><button type="button" aria-pressed={kind === k} onClick={() => setParam("kind", k)} className={chip(kind === k)}>{k ? t(`kb.kind.${k}`) : t("kb.tags_all")}</button></li>)}
+            {([["1", "kb.enabled"], ["0", "kb.off"]] as const).map(([v, k]) => <li key={v}><button type="button" aria-pressed={sp.get("on") === v} onClick={() => setParam("on", sp.get("on") === v ? null : v)} className={chip(sp.get("on") === v)}>{t(k)}</button></li>)}
+          </ul>)}
         {tab === "rules" && topTags.length > 0 && (
           <ul className="m-0 flex list-none flex-wrap gap-6 p-0" aria-label={t("kb.field.tags")}>
             <li><button type="button" aria-pressed={!tag} onClick={() => setParam("tag", null)} className={chip(!tag)}>{t("kb.tags_all")}</button></li>

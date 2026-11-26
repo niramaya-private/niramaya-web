@@ -857,5 +857,12 @@
   "consults.time": "{time}, {d}",
   "consults.meds_n": "{n} दवाइयाँ",
   "consults.more": "{n} और दिखाएँ",
-  "consults.meds_1": "1 दवा"
+  "consults.meds_1": "1 दवा",
+  "kb.describe.title": "नियम बताएँ",
+  "kb.describe.placeholder": "इसे ऐसे बोलें या लिखें जैसे किसी सहकर्मी को बताते हैं: यदि किसी मधुमेह मरीज़ का क्रिएटिनिन 1.5 से ऊपर है, तो मेटफ़ॉर्मिन की खुराक देखें।",
+  "kb.describe.go": "मसौदा बनाएँ",
+  "kb.describe.working": "पढ़ा जा रहा है",
+  "kb.describe.by_model": "सहायक ने मसौदा बनाया। हर शब्द जाँचें।",
+  "kb.describe.by_rules": "ऑफ़लाइन पाठक ने मसौदा बनाया। हर शब्द जाँचें।",
+  "kb.describe.applies": "कब लागू"
 }

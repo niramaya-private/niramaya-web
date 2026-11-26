@@ -857,5 +857,12 @@
   "consults.time": "{time}, {d}",
   "consults.meds_n": "{n} medicines",
   "consults.more": "Show {n} more",
-  "consults.meds_1": "1 medicine"
+  "consults.meds_1": "1 medicine",
+  "kb.describe.title": "Describe a rule",
+  "kb.describe.placeholder": "Say or write it the way you would tell a colleague: if a diabetic patient has creatinine above 1.5, review the metformin dose.",
+  "kb.describe.go": "Make a draft",
+  "kb.describe.working": "Reading it",
+  "kb.describe.by_model": "Drafted by the assistant. Check every word.",
+  "kb.describe.by_rules": "Drafted by the offline reader. Check every word.",
+  "kb.describe.applies": "Applies when"
 }
