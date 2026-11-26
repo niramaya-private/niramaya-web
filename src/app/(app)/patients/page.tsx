@@ -169,7 +169,6 @@ function Roster() {
               </li>);
           })}
         </ul>)}
-      <div className="mt-22 flex items-center gap-12"><Nirmaya state={rows && rows.length ? "idle" : "sleeping"} size={64} /><Helper>{t("roster.footnote")}</Helper></div>
       {target && <SendUpdateModal open patientId={target.patient_id} patientName={target.name} onClose={() => setTarget(null)} />}
     </div>
   );

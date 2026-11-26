@@ -170,10 +170,7 @@ export function ProtectedLayout({ children }: { children: React.ReactNode }) {
           {/* ── the only thing that scrolls, from `lg` up ── */}
           <main id="main" className="flex min-w-0 flex-1 flex-col px-18 pb-44 pt-22 lg:overflow-y-auto lg:px-44 lg:pt-32">
             <div className="flex-1">{children}</div>
-            <p className="m-0 mt-44 font-num text-micro uppercase tracking-micro text-dim">
-              {t("app.disclaimer_short")} {t("app.disclaimer_tail")}
-              <span className="sr-only"> v{process.env.NEXT_PUBLIC_APP_VERSION}</span>
-            </p>
+            <span className="sr-only">v{process.env.NEXT_PUBLIC_APP_VERSION}</span>
           </main>
         </div>
       </ShortcutProvider>

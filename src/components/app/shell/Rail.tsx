@@ -8,6 +8,7 @@ import { type AppRoute, ShortcutHint } from "@/components/app/shortcuts";
 import { NotificationsBell } from "@/components/app/NotificationsBell";
 import { Icon } from "@/components/app/icons";
 import { Mark } from "@/components/art/mark";
+import { AboutButton } from "./About";
 import { RailLink } from "./RailLink";
 
 /**
@@ -186,6 +187,7 @@ export function Rail({
             >
               {t("nav.signout")}
             </button>
+            <AboutButton />
             <ShortcutHint variant="pill" className="max-[760px]:hidden" />
           </div>
         </div>

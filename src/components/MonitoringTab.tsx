@@ -46,7 +46,6 @@ export function MonitoringTab({ patientId }: { patientId: string }) {
   if (sorted.length === 0) return <EmptyState message={t("monitor.empty")} />;
   return (
     <div className="flex flex-col gap-22">
-      <Helper>{t("monitor.note")}</Helper>
       <div className="grid gap-22 md:grid-cols-2">
         {sorted.map((s) => {
           const label = VITAL_KEYS.includes(canon(s.type)) ? t(`roster.vital.${canon(s.type)}`) : s.type.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());

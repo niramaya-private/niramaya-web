@@ -1,48 +1,69 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { fmtDate } from "@/lib/format";
+import { timeAgo } from "@/lib/format";
 import { useDelayedCommit } from "@/lib/use-delayed-commit";
-import type { KbCase, KbEntry, KbKind } from "@/lib/types";
+import type { KbCase, KbEntry } from "@/lib/types";
 import { useT } from "@/i18n";
-import { Badge, Button, ErrorNote, PageHeader } from "@/components/ui";
+import { cn } from "@/lib/utils";
+import { Button, ErrorNote } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { Nirmaya } from "@/components/mascot/Nirmaya";
-import { Input } from "@/components/shadcn/input";
-import { Textarea } from "@/components/shadcn/textarea";
-import { Field, Select } from "@/components/app/form";
 import { Icon } from "@/components/app/icons";
-import { EmptyState, Helper, Modal, Notice, Panel, Skeleton } from "@/components/app/primitives";
-import { cn } from "@/lib/utils";
+import { Helper, Skeleton } from "@/components/app/primitives";
+import { CaseCard } from "./_components/CaseCard";
+import { BLANK, RuleEditor, type Draft } from "./_components/RuleEditor";
+import { RuleCard } from "./_components/RuleCard";
 
-type Draft = { id?: string; title: string; body: string; kind: KbKind; tags: string; enabled: boolean };
-const BLANK: Draft = { title: "", body: "", kind: "rule", tags: "", enabled: true };
-const TEMPLATES: { key: string; title: string; body: string }[] = [
-  { key: "fever", title: "kb.tpl.fever.title", body: "kb.tpl.fever.body" },
-  { key: "diabetic", title: "kb.tpl.diabetic.title", body: "kb.tpl.diabetic.body" },
-];
-const list = (v: string | string[] | null | undefined) => (Array.isArray(v) ? v.join("; ") : v ?? "");
+const GRID = "m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-18 p-0";
+const chip = (on: boolean) => cn("rounded-pill border-hair px-14 py-6 font-sans text-caption font-medium transition-colors duration-hover ease-out", on ? "border-transparent bg-ink text-bg" : "border-rule bg-surface text-ink hover:border-pine-2 hover:bg-ink-wash");
 
-function Rules() {
-  const { t, err } = useT();
+function CardSkeletons() {
+  return <ul className={GRID} aria-busy="true">{[0, 1, 2].map((i) => <li key={i}><Skeleton className="h-[236px] w-full rounded-panel" /></li>)}</ul>;
+}
+
+function Empty({ title, body, action }: { title: string; body?: string; action?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center rounded-card border-hair border-dashed border-line px-22 py-44 text-center">
+      <Nirmaya state="idle" size={96} />
+      <p className="m-0 mt-14 font-serif text-h3 font-medium text-ink">{title}</p>
+      {body && <Helper className="mt-6 max-w-[52ch]">{body}</Helper>}
+      {action && <div className="mt-18">{action}</div>}
+    </div>
+  );
+}
+
+function Knowledge() {
+  const { t, err, lang } = useT();
   const { showToast } = useToast();
+  const router = useRouter();
+  const path = usePathname();
+  const sp = useSearchParams();
+  const tab = sp.get("tab") === "cases" ? "cases" : "rules";
+  const tag = sp.get("tag");
+  const q = sp.get("q") ?? "";
   const { schedule, pendingIds } = useDelayedCommit();
-  const [rows, setRows] = useState<KbEntry[] | null>(null);
+  const [rules, setRules] = useState<KbEntry[] | null>(null);
+  const [cases, setCases] = useState<KbCase[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const addRef = useRef<HTMLButtonElement>(null);
 
-  const load = useCallback(() => {
-    setError(null);
-    api<KbEntry[]>("/api/kb").then((r) => setRows(r.data)).catch((x) => setError(err(x)));
-  }, [err]);
-  useEffect(() => { load(); }, [load]);
+  const setParam = (k: string, v: string | null) => {
+    const n = new URLSearchParams(sp.toString());
+    if (v) n.set(k, v); else n.delete(k);
+    if (k === "tab") { n.delete("tag"); n.delete("q"); }
+    router.replace(n.toString() ? `${path}?${n}` : path, { scroll: false });
+  };
 
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
+  const loadRules = useCallback(() => { api<KbEntry[]>("/api/kb").then((r) => { setRules(r.data); setError(null); }).catch((x) => setError(err(x))); }, [err]);
+  const loadCases = useCallback(() => { api<KbCase[]>("/api/kb/cases").then((r) => { setCases(r.data); setError(null); }).catch((x) => setError(err(x))); }, [err]);
+  useEffect(() => { loadRules(); loadCases(); }, [loadRules, loadCases]);
+
+  async function save() {
     if (!draft) return;
     setBusy(true); setSaveError(null);
     const payload = { title: draft.title.trim(), body: draft.body.trim(), kind: draft.kind, tags: draft.tags.split(",").map((x) => x.trim()).filter(Boolean), enabled: draft.enabled };
@@ -50,136 +71,99 @@ function Rules() {
       if (draft.id) await api(`/api/kb/${draft.id}`, { method: "PATCH", body: payload });
       else await api("/api/kb", { body: payload });
       showToast(t("kb.saved"), "success");
-      setDraft(null); load();
+      setDraft(null); loadRules();
     } catch (x) { setSaveError(err(x)); } finally { setBusy(false); }
   }
-
   async function toggle(r: KbEntry) {
-    setRows((p) => p?.map((x) => (x.id === r.id ? { ...x, enabled: !x.enabled } : x)) ?? p);
-    try { await api(`/api/kb/${r.id}`, { method: "PATCH", body: { enabled: !r.enabled } }); } catch (x) { setError(err(x)); load(); }
+    setRules((p) => p?.map((x) => (x.id === r.id ? { ...x, enabled: !x.enabled } : x)) ?? p);
+    try { await api(`/api/kb/${r.id}`, { method: "PATCH", body: { enabled: !r.enabled } }); } catch (x) { setError(err(x)); loadRules(); }
   }
-  const remove = (r: KbEntry) => schedule(`kb-${r.id}`, {
+  const removeRule = (r: KbEntry) => schedule(`kb-${r.id}`, {
     message: t("kb.deleted", { title: r.title }),
-    run: async () => { try { await api(`/api/kb/${r.id}`, { method: "DELETE" }); } catch (x) { setError(err(x)); } load(); },
+    run: async () => { try { await api(`/api/kb/${r.id}`, { method: "DELETE" }); } catch (x) { setError(err(x)); } loadRules(); },
   });
-  const visible = (rows ?? []).filter((r) => !pendingIds.includes(`kb-${r.id}`));
-
-  return (
-    <div>
-      <div className="mb-22 flex flex-wrap items-center gap-12">
-        <Button ref={addRef} onClick={() => { setSaveError(null); setDraft(BLANK); }}><Icon name="plus" size={14} />{t("kb.add")}</Button>
-        <span className="font-sans text-caption text-dim-2">{t("kb.templates")}</span>
-        {TEMPLATES.map((x) => (
-          <button key={x.key} type="button" onClick={() => { setSaveError(null); setDraft({ ...BLANK, title: t(x.title), body: t(x.body) }); }}
-            className="rounded-pill border-panel border-ink bg-transparent px-14 py-8 font-sans text-caption font-semibold text-ink transition-colors duration-hover ease-out hover:bg-ink-wash max-sm:min-h-44">{t(x.title)}</button>))}
-      </div>
-      {error && <div className="mb-22"><ErrorNote message={error} onRetry={load} /></div>}
-      {!rows && !error && <Panel aria-busy="true"><Skeleton className="h-[72px] w-full" /></Panel>}
-      {rows && visible.length === 0 && (
-        <Panel><div className="flex flex-col items-center"><Nirmaya state="idle" size={96} />
-          <EmptyState title={t("kb.empty")} icon="plus" action={<Button onClick={() => setDraft(BLANK)}>{t("kb.add")}</Button>} /></div></Panel>)}
-      {visible.length > 0 && (
-        <ul className="m-0 flex list-none flex-col gap-14 p-0">
-          {visible.map((r) => (
-            <li key={r.id}>
-              <Panel className={cn(!r.enabled && "opacity-70")}>
-                <div className="flex flex-wrap items-start justify-between gap-12">
-                  <div className="min-w-0 flex-1">
-                    <h3 className="m-0 break-words font-disp text-h4 text-ink">{r.title}</h3>
-                    <div className="mt-6 flex flex-wrap items-center gap-6"><Badge tone="confirmed">{t(`kb.kind.${r.kind}`)}</Badge>{!r.enabled && <Badge tone="unknown">{t("kb.off")}</Badge>}{r.tags.map((x) => <Badge key={x}>{x}</Badge>)}</div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-8">
-                    <label className="flex items-center gap-8 font-sans text-caption text-ink max-sm:min-h-44"><input type="checkbox" checked={r.enabled} onChange={() => toggle(r)} className="h-18 w-18 accent-[var(--pine-2)]" />{t("kb.enabled")}</label>
-                    <Button variant="ghost" onClick={() => { setSaveError(null); setDraft({ id: r.id, title: r.title, body: r.body, kind: r.kind, tags: r.tags.join(", "), enabled: r.enabled }); }}>{t("kb.edit")}</Button>
-                    <Button variant="ghost" onClick={() => remove(r)}>{t("kb.delete")}</Button>
-                  </div>
-                </div>
-                <p className="m-0 mt-10 line-clamp-4 whitespace-pre-wrap break-words font-sans text-body-s text-dim-2">{r.body}</p>
-              </Panel>
-            </li>))}
-        </ul>)}
-      <Modal open={!!draft} onClose={() => setDraft(null)} triggerRef={addRef} title={draft?.id ? t("kb.edit_title") : t("kb.add")} className="max-w-[560px]"
-        footer={<><Button type="button" variant="ghost" onClick={() => setDraft(null)}>{t("common.cancel")}</Button><Button type="submit" form="kb-form" disabled={busy || !draft?.title.trim() || !draft?.body.trim()}>{t("kb.save")}</Button></>}>
-        {draft && (
-          <form id="kb-form" onSubmit={save} className="flex flex-col gap-14">
-            <Field id="kb-title" label={t("kb.field.title")}><Input id="kb-title" maxLength={160} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></Field>
-            <Field id="kb-body" label={t("kb.field.body")} helper={t("kb.helper")}><Textarea id="kb-body" rows={6} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} /></Field>
-            <div className="grid gap-14 sm:grid-cols-2">
-              <Field id="kb-kind" label={t("kb.field.kind")}><Select id="kb-kind" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as KbKind })}>
-                <option value="rule">{t("kb.kind.rule")}</option><option value="protocol">{t("kb.kind.protocol")}</option><option value="note">{t("kb.kind.note")}</option></Select></Field>
-              <Field id="kb-tags" label={t("kb.field.tags")} helper={t("kb.tags_help")}><Input id="kb-tags" value={draft.tags} onChange={(e) => setDraft({ ...draft, tags: e.target.value })} /></Field>
-            </div>
-            <label className="flex items-center gap-10 font-sans text-body-s"><input type="checkbox" checked={draft.enabled} onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })} className="h-18 w-18 accent-[var(--pine-2)]" />{t("kb.enabled")}</label>
-            {saveError && <Notice title={saveError} />}
-          </form>)}
-      </Modal>
-    </div>
-  );
-}
-
-function Cases() {
-  const { t, err, lang } = useT();
-  const { schedule, pendingIds } = useDelayedCommit();
-  const [rows, setRows] = useState<KbCase[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const load = useCallback(() => {
-    setError(null);
-    api<KbCase[]>("/api/kb/cases").then((r) => setRows(r.data)).catch((x) => setError(err(x)));
-  }, [err]);
-  useEffect(() => { load(); }, [load]);
-  const remove = (c: KbCase) => schedule(`case-${c.id}`, {
+  const removeCase = (c: KbCase) => schedule(`case-${c.id}`, {
     message: t("kb.case_deleted"),
-    run: async () => { try { await api(`/api/kb/cases/${c.id}`, { method: "DELETE" }); } catch (x) { setError(err(x)); } load(); },
+    run: async () => { try { await api(`/api/kb/cases/${c.id}`, { method: "DELETE" }); } catch (x) { setError(err(x)); } loadCases(); },
   });
-  const visible = (rows ?? []).filter((c) => !pendingIds.includes(`case-${c.id}`));
-  return (
-    <div>
-      <Notice tone="quiet" role="status" title={t("kb.cases_note_title")} body={t("kb.cases_note")} className="mb-22" />
-      {error && <div className="mb-22"><ErrorNote message={error} onRetry={load} /></div>}
-      {!rows && !error && <Panel aria-busy="true"><Skeleton className="h-[72px] w-full" /></Panel>}
-      {rows && visible.length === 0 && <Panel><EmptyState title={t("kb.cases_empty")} body={t("kb.cases_empty_body")} icon="consult" /></Panel>}
-      {visible.length > 0 && (
-        <ul className="m-0 flex list-none flex-col gap-14 p-0">
-          {visible.map((c) => (
-            <li key={c.id}>
-              <Panel>
-                <div className="flex flex-wrap items-center justify-between gap-10">
-                  <span className="flex flex-wrap items-center gap-8"><Badge tone="draft"><Icon name="clock" size={11} />{t("kb.learned")}</Badge><span className="font-sans text-caption text-dim-2">{fmtDate(c.created_at, lang, { day: "numeric", month: "short", year: "numeric" })}</span></span>
-                  <Button variant="ghost" onClick={() => remove(c)}>{t("kb.delete")}</Button>
-                </div>
-                {(() => {
-                  const sm = typeof c.summary === "object" && c.summary ? c.summary : null;
-                  const rows = sm ? ([["kb.case.problem", sm.problem], ["kb.case.diagnosis", sm.diagnosis], ["kb.case.medicines", sm.medicines], ["kb.case.advice", sm.advice], ["kb.case.follow_up", sm.follow_up]] as const).filter(([, v]) => list(v)) : [];
-                  return rows.length > 0 ? (
-                    <dl className="m-0 mt-10 grid gap-x-18 gap-y-6 font-sans text-body-s sm:grid-cols-[auto_1fr]">
-                      {rows.map(([k, v]) => (<div key={k} className="contents"><dt className="text-dim-2">{t(k)}</dt><dd className="m-0 break-words text-ink">{list(v)}</dd></div>))}
-                    </dl>
-                  ) : <p className="m-0 mt-10 break-words font-sans text-body-s text-ink">{typeof c.summary === "string" ? c.summary : c.text}</p>;
-                })()}
-              </Panel>
-            </li>))}
-        </ul>)}
-    </div>
-  );
-}
+  const openEditor = (d: Draft) => { setSaveError(null); setDraft(d); };
 
-function Knowledge() {
-  const { t } = useT();
-  const router = useRouter();
-  const path = usePathname();
-  const sp = useSearchParams();
-  const tab = sp.get("tab") === "cases" ? "cases" : "rules";
-  const go = (x: "rules" | "cases") => router.replace(x === "rules" ? path : `${path}?tab=cases`, { scroll: false });
+  const liveRules = useMemo(() => (rules ?? []).filter((r) => !pendingIds.includes(`kb-${r.id}`)), [rules, pendingIds]);
+  const liveCases = useMemo(() => (cases ?? []).filter((c) => !pendingIds.includes(`case-${c.id}`)), [cases, pendingIds]);
+  const needle = q.trim().toLowerCase();
+  const shownRules = liveRules.filter((r) => (!tag || r.tags.includes(tag)) && (!needle || `${r.title} ${r.body} ${r.tags.join(" ")}`.toLowerCase().includes(needle)));
+  const shownCases = liveCases.filter((c) => !needle || `${c.text ?? ""} ${typeof c.summary === "string" ? c.summary : JSON.stringify(c.summary ?? "")}`.toLowerCase().includes(needle));
+  const topTags = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const r of liveRules) for (const x of r.tags) n.set(x, (n.get(x) ?? 0) + 1);
+    return [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([x]) => x);
+  }, [liveRules]);
+  const lastEdit = liveRules.reduce<string | null>((m, r) => (r.updated_at && (!m || r.updated_at > m) ? r.updated_at : m), null);
+
+  const stat = (n: React.ReactNode, label: string) => <span className="flex items-baseline gap-8"><span className="font-sans text-h4 font-semibold text-ink">{n}</span><span className="font-sans text-caption text-dim-2">{label}</span></span>;
+
   return (
-    <div>
-      <PageHeader title={t("nav.knowledge")} purpose={t("kb.purpose")} />
-      <div role="tablist" aria-label={t("nav.knowledge")} className="mb-22 flex gap-6 overflow-x-auto rounded-pill border-panel border-ink p-2 sm:inline-flex">
-        {(["rules", "cases"] as const).map((x) => (
-          <button key={x} role="tab" aria-selected={tab === x} onClick={() => go(x)}
-            className={cn("whitespace-nowrap rounded-pill px-18 py-8 font-sans text-body-s transition-colors duration-hover ease-out max-sm:min-h-44", tab === x ? "bg-ink font-semibold text-bg" : "text-dim-2 hover:text-ink")}>{t(`kb.tab.${x}`)}</button>))}
+    <div className="mx-auto w-full max-w-[1360px]">
+      <header className="mb-22 flex flex-wrap items-end justify-between gap-x-22 gap-y-14">
+        <div className="min-w-0">
+          <h1 className="m-0 font-serif text-h1 text-ink">{t("nav.knowledge")}</h1>
+          <p className="m-0 mt-6 max-w-[60ch] font-sans text-body text-dim-2">{t("kb.purpose")}</p>
+        </div>
+        <Button ref={addRef} size="default" onClick={() => openEditor(BLANK)}><Icon name="plus" size={15} />{t("kb.add")}</Button>
+      </header>
+
+      <div className="mb-26 flex flex-wrap items-center gap-x-32 gap-y-8 border-y border-rule py-14">
+        {stat(liveRules.filter((r) => r.enabled).length, t("kb.stat.active"))}
+        {stat(liveCases.length, t("kb.stat.cases"))}
+        {stat(lastEdit ? timeAgo(lastEdit, lang) : "–", t("kb.stat.edited"))}
       </div>
-      <div role="tabpanel">{tab === "rules" ? <Rules /> : <Cases />}</div>
-      <Helper className="mt-26 max-w-[70ch]">{t("kb.safety_note")}</Helper>
+
+      <div className="mb-22 flex flex-wrap items-center gap-14">
+        <div role="tablist" aria-label={t("nav.knowledge")} className="inline-flex gap-4 rounded-pill border-hair border-line bg-surface p-4">
+          {(["rules", "cases"] as const).map((x) => (
+            <button key={x} role="tab" aria-selected={tab === x} onClick={() => setParam("tab", x === "rules" ? null : x)}
+              className={cn("whitespace-nowrap rounded-pill px-18 py-8 font-sans text-body-s transition-colors duration-hover ease-out", tab === x ? "bg-ink font-semibold text-bg" : "text-dim-2 hover:text-ink")}>{t(`kb.tab.${x}`)}</button>))}
+        </div>
+        <label className="relative block w-[min(320px,100%)]">
+          <span className="sr-only">{t("kb.search")}</span>
+          <Icon name="search" size={15} className="pointer-events-none absolute left-14 top-1/2 -translate-y-1/2 text-dim-2" />
+          <input type="search" data-primary-search value={q} onChange={(e) => setParam("q", e.target.value || null)} placeholder={t("kb.search")}
+            className="w-full rounded-pill border-hair border-line bg-surface py-8 pl-[40px] pr-14 font-sans text-body-s text-ink placeholder:text-dim focus-visible:border-pine-2" />
+        </label>
+        {tab === "rules" && topTags.length > 0 && (
+          <ul className="m-0 flex list-none flex-wrap gap-6 p-0" aria-label={t("kb.field.tags")}>
+            <li><button type="button" aria-pressed={!tag} onClick={() => setParam("tag", null)} className={chip(!tag)}>{t("kb.tags_all")}</button></li>
+            {topTags.map((x) => <li key={x}><button type="button" aria-pressed={tag === x} onClick={() => setParam("tag", tag === x ? null : x)} className={chip(tag === x)}>{x}</button></li>)}
+          </ul>)}
+      </div>
+
+      {error && <div className="mb-22"><ErrorNote message={error} onRetry={() => { loadRules(); loadCases(); }} /></div>}
+
+      {tab === "rules" ? (
+        rules === null && !error ? <CardSkeletons /> : liveRules.length === 0 ? (
+          <Empty title={t("kb.empty_title")} body={t("kb.empty")} action={<Button onClick={() => openEditor(BLANK)}><Icon name="plus" size={15} />{t("kb.add")}</Button>} />
+        ) : shownRules.length === 0 ? (
+          <Empty title={t("kb.no_match")} />
+        ) : (
+          <ul className={GRID}>
+            <li>
+              <button type="button" onClick={() => openEditor(BLANK)} className="flex h-full min-h-[236px] w-full flex-col items-center justify-center gap-10 rounded-panel border-hair border-dashed border-pine-2 bg-[color-mix(in_srgb,var(--hero-field)_50%,transparent)] p-22 text-center transition-colors duration-hover ease-out hover:bg-hero-field">
+                <span className="grid h-[44px] w-[44px] place-items-center rounded-pill bg-surface text-pine"><Icon name="plus" size={18} /></span>
+                <span className="font-serif text-[22px] font-medium text-ink">{t("kb.add")}</span>
+                <span className="max-w-[26ch] font-sans text-caption text-dim-2">{t("kb.add_card_body")}</span>
+              </button>
+            </li>
+            {shownRules.map((r) => (
+              <li key={r.id}><RuleCard r={r} onToggle={() => void toggle(r)} onDelete={() => removeRule(r)}
+                onEdit={() => openEditor({ id: r.id, title: r.title, body: r.body, kind: r.kind, tags: r.tags.join(", "), enabled: r.enabled })} /></li>))}
+          </ul>)
+      ) : (
+        <>
+          {cases === null && !error ? <CardSkeletons /> : liveCases.length === 0 ? <Empty title={t("kb.cases_empty")} body={t("kb.cases_empty_body")} /> : shownCases.length === 0 ? <Empty title={t("kb.no_match")} /> : (
+            <ul className={GRID}>{shownCases.map((c) => <li key={c.id}><CaseCard c={c} onDelete={() => removeCase(c)} /></li>)}</ul>)}
+        </>)}
+
+      <RuleEditor draft={draft} onChange={setDraft} onClose={() => setDraft(null)} onSave={() => void save()} busy={busy} error={saveError} triggerRef={addRef} />
     </div>
   );
 }

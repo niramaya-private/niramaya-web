@@ -31,7 +31,6 @@ export function BriefCard({ patientId }: { patientId: string }) {
   const pct = (n: number | null) => (n == null ? "-" : `${Math.round(n * 100)}%`);
   return (
     <Card title={t("brief.title")} meta={<StateBadge state="draft" />}>
-      <Helper className="mb-14">{t("brief.note", { days: b.window_days })}</Helper>
       {b.attention.length > 0 ? (
         <ul className="m-0 mb-18 flex list-none flex-col gap-6 p-0" aria-label={t("brief.attention")}>{b.attention.map((a) => <li key={a}><Notice tone="check">{a}</Notice></li>)}</ul>
       ) : <div className="mb-18 rounded-notice border-panel border-dashed border-dim p-14 text-body-s text-dim-2">{t("brief.nothing")}</div>}

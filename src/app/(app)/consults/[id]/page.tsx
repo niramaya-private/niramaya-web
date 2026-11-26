@@ -85,7 +85,6 @@ export default function ConsultScreen() {
       {c.status === "ended" && c.draft && !confirmed && (
         <Panel className="reveal-in border-ink bg-ink-wash">
           <h2 className="m-0 font-disp text-h3 leading-[1.1] tracking-disp">{t("consult.wrapup_title")}</h2>
-          <Helper className="mt-6">{t("consult.wrapup_note")}</Helper>
           <div className="mt-14"><Button disabled={busy || dirty} onClick={() => act(async () => {
             await api(`/api/consults/${id}/draft/confirm`, { method: "POST" });
             await api(`/api/consults/${id}/prescription`, { method: "POST" });

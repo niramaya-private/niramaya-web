@@ -60,7 +60,7 @@ export interface MonitoringPoint { t?: string; day?: string; measured_at?: strin
 export interface MonitoringSeries { type: string; unit: string; source: string | string[] | null; last_synced_at: string | null; points: MonitoringPoint[] }
 export interface PatientMessage { id: string; title: string; body: string; kind: "note" | "reminder" | "followup"; status: "sent" | "read"; created_at: string; read_at?: string | null }
 export type KbKind = "rule" | "protocol" | "note";
-export interface KbEntry { id: string; title: string; body: string; kind: KbKind; tags: string[]; enabled: boolean; created_at?: string }
+export interface KbEntry { id: string; title: string; body: string; kind: KbKind; tags: string[]; enabled: boolean; created_at?: string; updated_at?: string }
 export interface KbCaseSummary { problem?: string | string[] | null; diagnosis?: string | string[] | null; medicines?: string | string[] | null; advice?: string | string[] | null; follow_up?: string | null; confirmed?: boolean }
 export interface KbCase { id: string; summary: KbCaseSummary | string | null; text?: string | null; label?: string | null; consult_id?: string | null; created_at: string }
 export interface Wrapup { case_memory_saved: boolean; case_memory_id?: string | null; summary: KbCaseSummary | string | null; draft_message: { id: string; title: string; body: string; status: "draft" | "sent" | "read" } | string | null; status?: string }

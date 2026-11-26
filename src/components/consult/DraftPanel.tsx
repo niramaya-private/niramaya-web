@@ -31,7 +31,6 @@ export function DraftPanel({ draft, busy, onDirty, onSave, onExtract, onConfirm 
       </div>
       {!draft || !d ? <Helper>{t("consult.draft_empty")}</Helper> : (
         <div className="flex flex-col gap-14">
-          {!confirmed && <Notice>{t("consult.draft_note")}</Notice>}
           <Field id="draft-complaints" label={t("consult.complaints")}>
             <Textarea id="draft-complaints" rows={2} disabled={confirmed} value={d.complaints.join("\n")} onChange={(e) => change({ complaints: lines(e.target.value) })} />
           </Field>

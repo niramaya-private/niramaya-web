@@ -49,7 +49,6 @@ export function AskPanel({ patientId }: { patientId: string }) {
 
   return (
     <Card title={t("ask.title")}>
-      <Helper className="mb-14">{t("ask.help")}</Helper>
       <form onSubmit={ask} className="flex gap-10">
         <Input className="min-w-0 flex-1 py-10 text-body-s" value={q} maxLength={500} onChange={(e) => setQ(e.target.value)}
           placeholder={t("ask.placeholder")} aria-label={t("ask.placeholder")} />

@@ -252,7 +252,7 @@ function Assistant() {
   const options = (
     <div className="flex flex-wrap items-center justify-center gap-x-22 gap-y-8 font-sans text-caption text-dim-2">
       <Switch checked={web} onChange={setWeb} label={t("assistant.web")} />
-      <Switch checked={aloud} onChange={(v) => { setAloud(v); if (!v) speech.stop(); }} label={t("assistant.aloud")} note={t("assistant.aloud_note")} />
+      <Switch checked={aloud} onChange={(v) => { setAloud(v); if (!v) speech.stop(); }} label={t("assistant.aloud")} hint={t("assistant.aloud_note")} />
       {speech.speaking && <button type="button" onClick={speech.stop} className="inline-flex items-center gap-6 rounded-pill border-hair border-line bg-surface px-12 py-4 font-semibold text-ink hover:bg-ink-wash"><Icon name="stop" size={12} />{t("assistant.aloud_stop")}</button>}
     </div>
   );
@@ -285,7 +285,6 @@ function Assistant() {
       <div className="mx-auto flex min-h-[calc(100vh-270px)] w-full max-w-[820px] flex-col items-center justify-center pb-44 text-center">
         <Nirmaya state={mood} size={168} />
         <h1 className="m-0 mt-14 font-serif text-[clamp(32px,3vw,46px)] font-medium text-ink">{named ? t("assistant.greet", { name: named }) : t("assistant.greet_plain")}</h1>
-        <p className="m-0 mt-8 max-w-[52ch] font-sans text-body text-dim-2">{t("assistant.role")}</p>
         {bar("mt-32 w-full max-w-[760px] text-left")}
         <div className="mt-14 flex w-full max-w-[760px] flex-col items-center gap-14">
           {calm}
@@ -296,7 +295,6 @@ function Assistant() {
           </ul>
           {options}
         </div>
-        <p role="note" className="m-0 mt-32 max-w-[60ch] font-sans text-caption text-dim-2">{t("assistant.rules")}</p>
       </div>
       {historyPanel}
       </>
@@ -325,7 +323,6 @@ function Assistant() {
                     {x.reply && x.reply.sources.length > 0 && <div className="mt-10 flex flex-wrap gap-6">{x.reply.sources.filter((s, n, all) => all.findIndex((o) => (o.kind ?? o.type) === (s.kind ?? s.type) && o.label === s.label && (o.url ?? "") === (s.url ?? "")) === n).map((s, n) => <SourceBadge key={`${n}-${s.type}${s.id ?? ""}`} s={s} />)}</div>}
                     {x.reply?.notes?.filter((n) => !x.text.includes(n.replace(/^Not checked: /, "").replace(/\.$/, ""))).map((n, k) => <Helper key={k} className="mt-6">{n}</Helper>)}
                     {x.reply?.provider && <p className="m-0 mt-6 font-sans text-micro text-dim-2">{t("assistant.provider", { name: x.reply.provider })}</p>}
-                    {x.reply?.sources.some((s) => (s.kind ?? s.type) === "web") && <Helper className="mt-6">{t("assistant.web_note")}</Helper>}
                     {x.role === "assistant" && x.reply && <button type="button" onClick={() => copy(x.text)} className="mt-10 rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-[3px]">{t("common.copy")}</button>}
                     {x.reply?.confirm && (
                       <div className="mt-14 rounded-notice border-panel border-ink bg-bg p-14 text-ink">

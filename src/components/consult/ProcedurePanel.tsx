@@ -64,7 +64,6 @@ export function ProcedurePanel({ consultId, patientId, enabled, onChange }: { co
 
   return (
     <Card title={t("proc.title")} className={cn(check && !check.can_proceed && "border-alert")}>
-      <Helper className="mb-14 max-w-[70ch]">{t("proc.purpose")}</Helper>
       {error && <div className="mb-14"><ErrorNote message={error} /></div>}
       <div className="grid gap-14 md:grid-cols-[2fr_1fr_1fr_auto] md:items-end">
         <div className="relative">
@@ -90,7 +89,6 @@ export function ProcedurePanel({ consultId, patientId, enabled, onChange }: { co
         </fieldset>
         <Button disabled={busy || q.trim().length < 2} onClick={savePlanAndCheck}>{check ? t("proc.run_again") : t("proc.run")}</Button>
       </div>
-      <Helper className="mt-10">{t("proc.patient_side_note")}</Helper>
 
       {check && (
         <div className="mt-22 flex flex-col gap-12" aria-live="polite">

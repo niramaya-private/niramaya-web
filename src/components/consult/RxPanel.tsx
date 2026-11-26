@@ -89,7 +89,7 @@ export function RxPanel({ consultId, enabled, procedureBlocked = false }: { cons
       {draft && (
         <div className="mt-22 border-t border-rule pt-18">
           <h3 className="m-0 font-disp text-h3 leading-[1.1] tracking-disp">{t("rx.safety")}</h3>
-          <Helper className="mb-12 mt-4">{t("rx.safety_note")}{rx.safety ? ` (${rx.safety.engine})` : ""}</Helper>
+          <p className="m-0 mb-12 mt-6"><Badge tone="draft">{t("rx.rules_draft")}{rx.safety ? ` · ${rx.safety.engine}` : ""}</Badge></p>
           {dirty && <div className="mb-12"><Notice>{t("rx.save_to_recheck")}</Notice></div>}
           {!dirty && (rx.safety?.coverage?.length ?? 0) > 0 && (
             <ul className="m-0 mb-14 list-none p-0" aria-label={t("rx.coverage.title")}>
