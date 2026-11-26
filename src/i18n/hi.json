@@ -1027,5 +1027,6 @@
   "rx.dose_ph": "जैसे 500 mg",
   "rx.review.dose_missing": "मात्रा नहीं भरी है",
   "rx.review.frequency_missing": "एक चुनें",
-  "lc.incomplete": "{drug}: {fields} नहीं भरा है।"
+  "lc.incomplete": "{drug}: {fields} नहीं भरा है।",
+  "error.ADMIN_REQUIRES_AUTHENTICATOR": "एडमिन खाते एडमिन कंसोल पर ऑथेंटिकेटर कोड से साइन इन करते हैं।"
 }

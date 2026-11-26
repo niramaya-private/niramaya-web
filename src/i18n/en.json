@@ -1027,5 +1027,6 @@
   "rx.dose_ph": "e.g. 500 mg",
   "rx.review.dose_missing": "Dose is missing",
   "rx.review.frequency_missing": "choose one",
-  "lc.incomplete": "{drug}: {fields} is missing."
+  "lc.incomplete": "{drug}: {fields} is missing.",
+  "error.ADMIN_REQUIRES_AUTHENTICATOR": "Admin accounts sign in on the admin console with an authenticator code."
 }
