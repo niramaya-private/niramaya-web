@@ -6,9 +6,10 @@ import { cn } from "@/lib/utils";
 import { dictationProblemKey, useDictation } from "@/lib/use-dictation";
 import { languageOfText, REPLY_LANGUAGES } from "@/lib/script-lang";
 import { useAgentRun } from "@/lib/use-agent-run";
-import { useSpeech } from "@/lib/use-speech";
+import { useSpeech, warmSpeech } from "@/lib/use-speech";
+import { useBargeIn } from "@/lib/voice/use-barge-in";
 import { Switch } from "@/components/app/Switch";
-import { ListenButton, SpeechNotice } from "./Listen";
+import { ListenButton, SpeechNotice, VoiceNotice } from "./Listen";
 import { AssistantBar } from "@/app/(app)/assistant/_components/AssistantBar";
 import { StepList, TranslatedNote } from "@/components/agent/parts";
 import { AnswerText, SourcesRow } from "@/components/agent/citations";
@@ -72,15 +73,19 @@ export function AgentDock() {
     if (!text.trim() || agent.busy) return;
     setQ(""); setNotice(null); setSimulated(false); speech.stop();
     const lang = answerLang(text, heard);
-    const r = await agent.send(text, lang);
-    if (r && (speak || voiceMode || aloud)) void speech.speak(r.answer, lang, `dock-${agent.turns.length + 1}`);
+    const r = await agent.send(text, lang, { voice: speak });
+    // A spoken question gets the short spoken version; a typed one with Read aloud on gets the whole answer.
+    if (r && (speak || voiceMode || aloud)) void speech.speak(r.answer, lang, `dock-${agent.turns.length + 1}`, speak ? r.spoken?.sentences : undefined);
   }
   const voice = useDictation({
     lang: replyLang,
     onHeard: (h) => { setQ(h.text); setSimulated(h.simulated); if (!h.simulated && h.text.trim()) void ask(h.text, h.language?.slice(0, 2), true); },
     onProblem: (code) => setNotice(t(dictationProblemKey(code))),
+    autoEnd: voiceMode,  // hands-free: the turn ends by itself after a short quiet
+    earcon: voiceMode,
   });
-  const mic = () => { setNotice(null); if (voice.status === "listening") voice.pause(); else if (voice.status === "paused") voice.resume(); else { speech.stop(); void voice.start(); } };
+  useEffect(() => { warmSpeech(); }, []);
+  const mic = () => { setNotice(null); voice.clearFailed(); speech.stop(); if (voice.status === "listening") voice.pause(); else if (voice.status === "paused") voice.resume(); else void voice.start(); };
 
   // A different patient is a different conversation.
   useEffect(() => { agent.reset(); speech.stop(); voice.cancel(); setQ(""); }, [scopeKey]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -88,6 +93,8 @@ export function AgentDock() {
   useEffect(() => { if (!open) { voice.cancel(); speech.stop(); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const recording = voice.status === "listening" || voice.status === "paused";
+  // Hands-free: talking over the agent stops it at once and the doctor's turn begins.
+  useBargeIn(open && voiceMode && speech.speaking && voice.status === "idle", () => { speech.stop(); void voice.start(); });
   const mood: NirmayaState = recording ? "listening" : voice.status === "transcribing" || agent.busy ? "thinking" : speech.speaking ? "speaking" : agent.error ? "error" : "idle";
   if (NO_DOCK.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null;
   const openLabel = t(kind === "consult" ? "pa.open_consult" : kind === "patient" ? "pa.open" : "pa.open_general");
@@ -129,7 +136,8 @@ export function AgentDock() {
                   className={cn("grid h-64 w-64 place-items-center rounded-pill transition-colors duration-hover ease-out disabled:opacity-50", recording ? "bg-mint text-on-bucket" : "bg-ink text-bg hover:bg-pine")}><Icon name={voice.status === "listening" ? "pause" : "mic"} size={24} /></button>
                 {recording && <button type="button" onClick={voice.stop} aria-label={t("assistant.mic_stop")} className="grid h-44 w-44 place-items-center rounded-pill bg-ink text-bg hover:bg-pine"><Icon name="stop" size={16} /></button>}
               </div>
-              {notice && <p role="status" className="m-0 font-sans text-caption text-dim-2">{notice}</p>}
+              {voice.partial && (recording || voice.status === "transcribing") && <p aria-live="off" className="m-0 line-clamp-3 max-w-full font-sans text-body-s text-dim-2">{voice.partial}</p>}
+              <VoiceNotice notice={notice} onRetry={voice.failed ? () => { setNotice(null); voice.retry(); } : null} />
               <SpeechNotice failure={speech.failure} retry={speech.retry} dismiss={speech.dismiss} />
               {agent.error != null && <p role="alert" className="m-0 font-sans text-caption text-alert">{err(agent.error)}</p>}
             </div>
@@ -165,11 +173,11 @@ export function AgentDock() {
                       <option value="auto">{t("assistant.lang_auto")}</option>{REPLY_LANGUAGES.map((l) => <option key={l} value={l}>{t(`lang.${l}`)}</option>)}</Select></span></label>
                   {agent.turns.length > 0 && <button type="button" onClick={agent.reset} className="rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-4">{t("assistant.new")}</button>}
                 </div>
-                {notice && <p role="status" className="m-0 mb-8 font-sans text-caption text-dim-2">{notice}</p>}
+                <VoiceNotice notice={notice} onRetry={voice.failed ? () => { setNotice(null); voice.retry(); } : null} className="mb-8 justify-start" />
                 <div className="mb-8"><SpeechNotice failure={speech.failure} retry={speech.retry} dismiss={speech.dismiss} /></div>
                 <div className="mb-8"><Switch checked={aloud} onChange={(v) => { setAloud(v); if (!v) speech.stop(); }} label={t("assistant.aloud")} hint={t("assistant.aloud_note")} /></div>
                 <AssistantBar value={q} onChange={(v) => { setQ(v); setSimulated(false); }} onSend={() => void ask(q)} busy={agent.busy} voice={voice.status} onMic={mic} onStop={voice.stop} onCancel={voice.cancel} meter={voice.meter}
-                  replyLang={replyLang} onReplyLang={setReplyLang} simulated={simulated} inputRef={field} hideLang className="rounded-panel shadow-none focus-within:shadow-none" />
+                  replyLang={replyLang} onReplyLang={setReplyLang} simulated={simulated} inputRef={field} partial={voice.partial} hideLang className="rounded-panel shadow-none focus-within:shadow-none" />
               </div>
             </>)}
         </section>)}

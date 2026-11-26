@@ -16,13 +16,14 @@ import { Helper, PageShell } from "@/components/app/primitives";
 import { AssistantBar } from "./_components/AssistantBar";
 import { dictationProblemKey, useDictation } from "@/lib/use-dictation";
 import { languageOfText, REPLY_LANGUAGES } from "@/lib/script-lang";
-import { useSpeech } from "@/lib/use-speech";
+import { useSpeech, warmSpeech } from "@/lib/use-speech";
+import { mark } from "@/lib/voice/marks";
 import { Switch } from "@/components/app/Switch";
 import { HistoryPanel, type Conv } from "./_components/History";
 
 import { StepList, TranslatedNote, type Confirm, type Reply, type Source, type Step } from "@/components/agent/parts";
 import { AnswerText, SourcesRow } from "@/components/agent/citations";
-import { ListenButton, SpeechNotice } from "@/components/agent/Listen";
+import { ListenButton, SpeechNotice, VoiceNotice } from "@/components/agent/Listen";
 
 interface Turn { role: "user" | "assistant"; text: string; reply?: Reply; steps?: Step[] }
 
@@ -105,7 +106,8 @@ function Assistant() {
     router.replace(n.toString() ? `${path}?${n}` : path, { scroll: false });
   };
   const type = (v: string) => { setQ(v); setSimulated(false); };
-  const mic = () => { setNotice(null); if (voice.status === "listening") voice.pause(); else if (voice.status === "paused") voice.resume(); else void voice.start(); };
+  useEffect(() => { warmSpeech(); }, []);
+  const mic = () => { setNotice(null); voice.clearFailed(); speech.stop(); if (voice.status === "listening") voice.pause(); else if (voice.status === "paused") voice.resume(); else void voice.start(); };
   const reset = () => {
     abort.current?.abort(); voice.cancel(); speech.stop();
     setTurns([]); setActiveId(null); setQ(""); setError(null); setNotice(null); setLive([]); setBusy(false); setSimulated(false);
@@ -136,16 +138,21 @@ function Assistant() {
     const steps: Step[] = [];
     let reply: Reply | null = null;
     let providerLine: string | undefined;
+    let spoken: Reply["spoken"];
     try {
       try {
-        for await (const ev of postSse("/api/agent/run", body, ctl.signal)) {
+        if (byVoice) mark("run_sent");
+        for await (const ev of postSse(byVoice ? "/api/agent/run/voice" : "/api/agent/run", body, ctl.signal)) {
+          if (ev.type === "spoken") { spoken = { sentences: (ev.sentences as string[]) ?? [], truncated: !!ev.truncated }; if (byVoice) mark("spoken"); continue; }
           if (ev.type === "step") {
+            if (byVoice) mark("first_step");
             if (ev.name === "provider") { providerLine = ev.detail ? String(ev.detail) : undefined; continue; } // which path ran: shown as one quiet line
             steps.forEach((s) => { s.done = true; });
             steps.push({ name: String(ev.name), detail: ev.detail ? String(ev.detail) : undefined, done: false, ok: ev.ok !== false });
             setLive(steps.map((s) => ({ ...s })));
           } else if (ev.type === "answer") {
             reply = ev as unknown as Reply;
+            if (byVoice) mark("answer");
           } else if (ev.type === "error") {
             throw new ApiError(String(ev.code ?? "UNKNOWN"), String(ev.message ?? ""), 500);
           }
@@ -164,7 +171,8 @@ function Assistant() {
       const r = reply;
       setTurns((p) => [...p, { role: "assistant", text: r.answer, reply: { ...r, sources: r.sources ?? [], provider: providerLine ?? r.provider }, steps: steps.length ? steps : r.steps?.map((s) => ({ ...s, done: true })) }]);
       // Voice in means voice out; typed questions follow the Read answers aloud switch. Every answer can also be played with Listen.
-      if (aloud || byVoice) void speech.speak(r.answer, answerLang, `turn-${turns.length + 1}`);
+      // A spoken question gets the short spoken version (the full answer and sources stay on screen); Read answers aloud reads it all.
+      if (aloud || byVoice) void speech.speak(r.answer, answerLang, `turn-${turns.length + 1}`, byVoice ? spoken?.sentences : undefined);
     } catch (x) { if (!ctl.signal.aborted) { setError(err(x)); setErrored(true); } }
     finally { setBusy(false); setLive([]); }
   }
@@ -200,7 +208,7 @@ function Assistant() {
   const words = (user?.name ?? "").trim().split(/\s+/).filter(Boolean);
   const named = words.slice(0, /^dr\.?$/i.test(words[0] ?? "") ? 2 : 1).join(" ");
   const bar = (className?: string) => (
-    <AssistantBar value={q} onChange={type} onSend={() => void ask(q)} busy={busy} voice={voice.status} onMic={mic} onStop={voice.stop} onCancel={voice.cancel} meter={voice.meter}
+    <AssistantBar value={q} onChange={type} onSend={() => void ask(q)} busy={busy} voice={voice.status} onMic={mic} onStop={voice.stop} onCancel={voice.cancel} meter={voice.meter} partial={voice.partial}
       replyLang={replyLang} onReplyLang={setReplyLang} simulated={simulated} inputRef={field} className={className} />
   );
   const options = (
@@ -216,7 +224,7 @@ function Assistant() {
       {consult && <ContextChip label={t("assistant.ctx.consult")} onClear={() => dropContext("consult")} href={`/consults/${consult}`} />}
     </div>
   );
-  const calm = (notice || speech.failure) && <div className="flex flex-col items-stretch gap-8">{notice && <p role="status" className="m-0 rounded-lg border-hair border-rule bg-surface px-16 py-8 text-center font-sans text-caption text-dim-2">{notice}</p>}<SpeechNotice failure={speech.failure} retry={speech.retry} dismiss={speech.dismiss} /></div>;
+  const calm = (notice || speech.failure) && <div className="flex flex-col items-stretch gap-8">{notice && <VoiceNotice notice={notice} onRetry={voice.failed ? () => { setNotice(null); voice.retry(); } : null} className="rounded-lg border-hair border-rule bg-surface px-16 py-8" />}<SpeechNotice failure={speech.failure} retry={speech.retry} dismiss={speech.dismiss} /></div>;
 
   const inChat = turns.length > 0 || busy;
   const visibleHistory = recent.filter((c) => !pendingIds.includes(c.id));

@@ -8,7 +8,7 @@ import { AnswerText } from "./citations";
 export interface Source { n?: number; kind?: string; type: string; id?: string; label: string; url?: string | null; snippet?: string }
 export interface Confirm { id: string; summary: string; will_change?: string; expires_at?: string }
 export interface Step { name: string; detail?: string; done: boolean; ok?: boolean }
-export interface Reply { answer: string; sources: Source[]; state: "answered" | "refused" | "emergency" | "confirm"; confirm?: Confirm | null; steps?: Step[]; notes?: string[]; provider?: string; answer_language?: string; answer_en?: string | null }
+export interface Reply { answer: string; sources: Source[]; state: "answered" | "refused" | "emergency" | "confirm"; confirm?: Confirm | null; steps?: Step[]; notes?: string[]; provider?: string; answer_language?: string; answer_en?: string | null; spoken?: { sentences: string[]; truncated: boolean } }
 
 /** A machine translation is a draft: say so, and let the doctor read the grounded English it came from. */
 export function TranslatedNote({ english, sources = [], patientId = null }: { english: string; sources?: Source[]; patientId?: string | null }) {

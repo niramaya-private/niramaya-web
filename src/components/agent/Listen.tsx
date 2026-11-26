@@ -34,3 +34,15 @@ export function SpeechNotice({ failure, retry, dismiss }: { failure: SpeechFailu
     </p>
   );
 }
+
+/** A visible notice when the microphone or speech recognition did not work: the reason in plain words, a Retry when the recording is still there, and the keyboard as the way out. */
+export function VoiceNotice({ notice, onRetry, className }: { notice: string | null; onRetry?: (() => void) | null; className?: string }) {
+  const { t } = useT();
+  if (!notice) return null;
+  return (
+    <p role="status" className={cn("m-0 flex flex-wrap items-center justify-center gap-[10px] font-sans text-caption text-dim-2", className)}>
+      <span>{notice}</span>
+      {onRetry && <button type="button" onClick={onRetry} className="rounded-pill bg-ink px-[12px] py-[4px] font-semibold text-bg hover:bg-pine">{t("speech.retry")}</button>}
+    </p>
+  );
+}

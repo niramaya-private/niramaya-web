@@ -10,12 +10,13 @@ import type { DictationStatus } from "@/lib/use-dictation";
 /**
  * The one question bar: type or speak. Enter sends, Shift+Enter makes a new line. While recording the mic becomes Pause
  * (and Resume), the send button becomes Stop (end, transcribe and send at once) and a small x cancels without sending.
- * The level bar follows the real microphone through `--lvl` on `meter`, an ancestor of the bar.
+ * The level bar follows the real microphone through `--lvl` on `meter`, an ancestor of the bar. `partial` is the live transcript so far,
+ * shown under the bar while recording; it is a draft until the turn ends.
  */
-export function AssistantBar({ value, onChange, onSend, busy, voice, onMic, onStop, onCancel, meter, replyLang, onReplyLang, simulated, inputRef, className, hideLang = false }: {
+export function AssistantBar({ value, onChange, onSend, busy, voice, onMic, onStop, onCancel, meter, replyLang, onReplyLang, simulated, inputRef, className, hideLang = false, partial = "" }: {
   value: string; onChange: (v: string) => void; onSend: () => void; busy: boolean;
   voice: DictationStatus; onMic: () => void; onStop: () => void; onCancel: () => void; meter: React.MutableRefObject<HTMLElement | null>;
-  replyLang: string; onReplyLang: (h: string) => void; simulated: boolean; inputRef: React.RefObject<HTMLTextAreaElement>; className?: string; hideLang?: boolean;
+  replyLang: string; onReplyLang: (h: string) => void; simulated: boolean; inputRef: React.RefObject<HTMLTextAreaElement>; className?: string; hideLang?: boolean; partial?: string;
 }) {
   const { t } = useT();
   const field = inputRef;
@@ -70,6 +71,7 @@ export function AssistantBar({ value, onChange, onSend, busy, voice, onMic, onSt
           <button type="button" onClick={onSend} disabled={busy || voice !== "idle" || !value.trim()} aria-label={t("assistant.send")}
             className="grid h-48 w-48 flex-none place-items-center rounded-pill bg-ink text-bg transition-colors duration-hover ease-out hover:bg-pine disabled:cursor-default disabled:opacity-[.35]"><Icon name="arrowUp" size={19} /></button>)}
       </div>
+      {(recording || working) && partial && <p aria-live="off" className="m-0 line-clamp-2 px-24 pb-12 font-sans text-body-s text-dim-2">{partial}</p>}
     </div>
   );
 }
