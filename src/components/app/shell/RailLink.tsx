@@ -53,7 +53,7 @@ export function RailLink({
         <>
           <span
             aria-hidden="true"
-            className="rounded-pill bg-bucket-guiltfree px-8 py-2 font-num text-micro font-medium leading-[1.3] text-on-bucket"
+            className="rounded-pill bg-bucket-guiltfree px-8 py-2 font-num text-micro font-medium leading-snug text-on-bucket"
           >
             {waiting > 99 ? "99+" : waiting}
           </span>

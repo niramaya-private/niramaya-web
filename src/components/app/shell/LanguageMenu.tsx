@@ -27,17 +27,17 @@ export function LanguageMenu() {
   return (
     <>
       <button ref={btn} type="button" onClick={() => (open ? setOpen(false) : show())} aria-haspopup="menu" aria-expanded={open} aria-label={t("nav.language")} title={t("nav.language")}
-        className="tap inline-flex h-[34px] flex-none items-center gap-4 rounded-pill border-hair border-rule bg-transparent px-10 font-sans text-caption font-semibold uppercase text-ink transition-colors duration-hover ease-out hover:bg-rail-wash">
+        className="tap inline-flex h-32 flex-none items-center gap-4 rounded-pill border-hair border-rule bg-transparent px-12 font-sans text-caption font-semibold uppercase text-ink transition-colors duration-hover ease-out hover:bg-rail-wash">
         <Icon name="globe" size={14} />{lang}
       </button>
       {open && at && (
         <OverlayPortal>
           <div className={cn("fixed inset-0", OVERLAY_Z.palettePanel)} onClick={() => setOpen(false)} />
-          <ul role="menu" style={{ left: at.left, bottom: at.bottom }} className={cn("fixed m-0 min-w-[160px] list-none rounded-[16px] border-hair border-rule bg-surface p-6 shadow-[0_18px_40px_-20px_rgb(4_33_29/0.4)]", OVERLAY_Z.palettePanel, "menu-in")}>
+          <ul role="menu" style={{ left: at.left, bottom: at.bottom }} className={cn("fixed m-0 min-w-[160px] list-none rounded-lg border-hair border-rule bg-surface p-8 shadow-overlay", OVERLAY_Z.palettePanel, "menu-in")}>
             {(Object.entries(LANGUAGES) as [Lang, string][]).map(([k, v]) => (
               <li key={k} role="none">
                 <button type="button" role="menuitemradio" aria-checked={lang === k} onClick={() => { setLang(k); setOpen(false); }}
-                  className={cn("flex w-full items-center justify-between gap-12 rounded-[12px] bg-transparent px-12 py-8 text-left font-sans text-body-s text-ink transition-colors duration-hover ease-out hover:bg-ink-wash", lang === k && "font-semibold")}>
+                  className={cn("flex w-full items-center justify-between gap-12 rounded-md bg-transparent px-12 py-8 text-left font-sans text-body-s text-ink transition-colors duration-hover ease-out hover:bg-ink-wash", lang === k && "font-semibold")}>
                   {v}{lang === k && <Icon name="check" size={14} className="text-pine-2" />}
                 </button>
               </li>))}

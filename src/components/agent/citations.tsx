@@ -70,19 +70,19 @@ function SourceButton({ s, n, patientId, row = false }: { s: Source; n: number; 
       <button ref={btn} type="button" onClick={open} onMouseEnter={show} onMouseLeave={() => setAt(null)} onFocus={show} onBlur={() => setAt(null)}
         aria-label={t("cite.source", { n, title: label })} aria-disabled={!target.href || undefined} aria-expanded={!!at}
         className={cn("font-sans font-semibold transition-colors duration-hover ease-out",
-          row ? "inline-flex max-w-full items-center gap-6 rounded-pill border-hair border-rule bg-surface px-10 py-2 text-caption text-ink hover:border-pine-2 hover:bg-ink-wash"
-            : "mx-[2px] inline-grid h-[18px] min-w-[18px] translate-y-[-1px] place-items-center rounded-pill bg-mint-soft px-[5px] align-baseline text-[11px] leading-none text-pine hover:bg-mint",
+          row ? "inline-flex max-w-full items-center gap-8 rounded-pill border-hair border-rule bg-surface px-12 py-2 text-caption text-ink hover:border-pine-2 hover:bg-ink-wash"
+            : "mx-2 inline-grid h-20 min-w-20 translate-y-[-1px] place-items-center rounded-pill bg-mint-soft px-4 align-baseline text-xs leading-none text-pine hover:bg-mint",
           !target.href && "cursor-default opacity-80")}>
-        {row ? <><span className="grid h-[16px] min-w-[16px] place-items-center rounded-pill bg-mint-soft px-[4px] text-[11px] text-pine">{n}</span><span className="min-w-0 truncate">{label}</span></> : n}
+        {row ? <><span className="grid h-16 min-w-16 place-items-center rounded-pill bg-mint-soft px-4 text-xs text-pine">{n}</span><span className="min-w-0 truncate">{label}</span></> : n}
       </button>
       {at && (
         <OverlayPortal>
-          <div role="tooltip" style={{ left: at.x, top: flip ? undefined : at.y, bottom: flip ? window.innerHeight - at.y : undefined }} className="pointer-events-none fixed z-[70] w-[320px] max-w-[calc(100vw-24px)] rounded-[16px] border-hair border-rule bg-surface p-14 shadow-[0_18px_40px_-18px_rgb(4_33_29/0.45)]">
-            <span className="inline-flex rounded-pill border-hair border-pine-2 bg-hero-field px-8 py-[1px] font-sans text-[12px] font-semibold text-pine">{t(`cite.kind.${kind}`)}</span>
-            <p className="m-0 mt-6 font-sans text-body-s font-semibold text-ink">{label}</p>
-            {snippet && <p className="m-0 mt-4 line-clamp-3 font-sans text-caption leading-[1.5] text-dim-2">{snippet}</p>}
-            {host && <p className="m-0 mt-6 font-sans text-[12px] text-dim-2">{host}</p>}
-            <p className="m-0 mt-8 font-sans text-[12px] font-medium text-ink">{target.href ? t(target.external ? "cite.open_web" : "cite.open") : t(target.why ?? "cite.no_link")}</p>
+          <div role="tooltip" style={{ left: at.x, top: flip ? undefined : at.y, bottom: flip ? window.innerHeight - at.y : undefined }} className="pointer-events-none fixed z-[70] w-[320px] max-w-[calc(100vw-24px)] rounded-lg border-hair border-rule bg-surface p-16 shadow-overlay">
+            <span className="inline-flex rounded-pill border-hair border-pine-2 bg-hero-field px-8 py-px font-sans text-xs font-semibold text-pine">{t(`cite.kind.${kind}`)}</span>
+            <p className="m-0 mt-8 font-sans text-body-s font-semibold text-ink">{label}</p>
+            {snippet && <p className="m-0 mt-4 line-clamp-3 font-sans text-caption leading-normal text-dim-2">{snippet}</p>}
+            {host && <p className="m-0 mt-8 font-sans text-xs text-dim-2">{host}</p>}
+            <p className="m-0 mt-8 font-sans text-xs font-medium text-ink">{target.href ? t(target.external ? "cite.open_web" : "cite.open") : t(target.why ?? "cite.no_link")}</p>
           </div>
         </OverlayPortal>)}
     </>
@@ -110,7 +110,7 @@ export function SourcesRow({ sources, patientId = null }: { sources: Source[]; p
   const seen = sources.filter((s) => s.n != null);
   if (seen.length === 0) return null;
   return (
-    <ul className="m-0 mt-10 flex list-none flex-wrap gap-6 p-0" aria-label={t("cite.sources")}>
+    <ul className="m-0 mt-12 flex list-none flex-wrap gap-8 p-0" aria-label={t("cite.sources")}>
       {seen.map((s) => <li key={`${s.n}-${s.id}`} className="min-w-0 max-w-full"><SourceButton s={s} n={s.n!} patientId={patientId} row /></li>)}
     </ul>
   );
