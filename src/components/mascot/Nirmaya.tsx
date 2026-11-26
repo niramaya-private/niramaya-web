@@ -147,10 +147,9 @@ function step(e: Engine, now: number, still: boolean) {
 }
 
 // colours
-/** The mascot is flat and 2D: solid shapes and strokes, no gradients, no glow, no shadow. Every colour lives here: a mint body, deep pine features, coral cheeks and a saffron orbit. */
+/** The mascot is flat and 2D: solid shapes and strokes, no gradients, no glow, no shadow. Every colour lives here: a mint body, deep pine eyes and a saffron orbit. */
 const BODY = "#6BE3B2";
 const FEATURE = "#07342E";
-const CHEEK = "rgba(255,138,101,0.4)";
 const RING = "#E0A030";
 
 function bodyPts(cx: number, cy: number, R: number, sq: number, t: number) {
@@ -281,11 +280,7 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
     }
   }
   ctx.globalAlpha = 1;
-  // cheeks, and soft brows when focused
-  if (e.expr !== "sad" && e.expr !== "sleepy") {
-    ctx.fillStyle = CHEEK;
-    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(cx + ex + s * spacing * 1.25, eyeY + eh * 0.75, ew * 0.9, ew * 0.4, 0, 0, Math.PI * 2); ctx.fill(); }
-  }
+  // soft brows when focused
   if (P.focus > 0.05 && !["happy", "sleepy"].includes(e.expr)) {
     ctx.strokeStyle = FEATURE; ctx.globalAlpha = 0.9 * Math.min(1, P.focus); ctx.lineWidth = R * 0.045; ctx.lineCap = "round";
     for (const s of [-1, 1]) {

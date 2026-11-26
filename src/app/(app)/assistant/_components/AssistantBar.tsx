@@ -41,7 +41,7 @@ export function AssistantBar({ value, onChange, onSend, busy, voice, onMic, mete
               </>)}
           </div>
         ) : (
-          <textarea ref={field} rows={1} value={value} maxLength={500} id="assistant-input" data-primary-search
+          <textarea data-bare ref={field} rows={1} value={value} maxLength={500} id="assistant-input" data-primary-search
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); onSend(); } }}
             aria-label={t("assistant.input")} placeholder={t("desk.ask.placeholder")}

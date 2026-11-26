@@ -216,7 +216,6 @@ module.exports = {
         "*:focus-visible": {
           outline: "2.5px solid var(--focus)",
           outlineOffset: "3px",
-          borderRadius: "4px",
         },
         "::selection": { background: "var(--mint-soft)", color: "var(--ink)" },
       });

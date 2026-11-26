@@ -16,7 +16,7 @@ import { Helper } from "@/components/app/primitives";
 import { AssistantBar } from "./_components/AssistantBar";
 import { useDictation } from "./_components/useDictation";
 import { useSpeech } from "./_components/useSpeech";
-import { Switch } from "./_components/Switch";
+import { Switch } from "@/components/app/Switch";
 import { HistoryPanel, type Conv } from "./_components/History";
 
 interface Source { n?: number; kind?: string; type: string; id?: string; label: string; url?: string | null }
@@ -101,6 +101,7 @@ function Assistant() {
   const [notice, setNotice] = useState<string | null>(null);
   const [recent, setRecent] = useState<Conv[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const historyBtn = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState<Step[]>([]);
@@ -155,14 +156,14 @@ function Assistant() {
   const mic = () => { cancelSend(); setNotice(null); if (voice.status === "listening") voice.stop(); else void voice.start(); };
   const reset = () => {
     abort.current?.abort(); cancelSend(); speech.stop();
-    setTurns([]); setQ(""); setError(null); setNotice(null); setLive([]); setBusy(false); setSimulated(false);
+    setTurns([]); setActiveId(null); setQ(""); setError(null); setNotice(null); setLive([]); setBusy(false); setSimulated(false);
     requestAnimationFrame(() => field.current?.focus());
   };
   const removeChat = (c: Conv) => schedule(c.id, {
     message: t("assistant.history.deleted"),
     run: async () => { try { await api(`/api/agent/conversations/${c.id}`, { method: "DELETE" }); } catch (x) { setNotice(err(x)); } loadHistory(); },
   });
-  const reopen = (c: Conv) => setTurns(c.messages.filter((m) => m.role === "user" || m.role === "assistant").map((m) => ({ role: m.role as "user" | "assistant", text: m.content })));
+  const reopen = (c: Conv) => { setActiveId(c.id); setTurns(c.messages.filter((m) => m.role === "user" || m.role === "assistant").map((m) => ({ role: m.role as "user" | "assistant", text: m.content }))); };
   const chip = (c: (typeof CHIPS)[number]) => {
     if (c.run) { void ask(t(c.text)); return; }
     setQ(t(c.text));
@@ -275,7 +276,7 @@ function Assistant() {
       {inChat && <Button variant="ghost" onClick={reset}><Icon name="plus" size={14} />{t("assistant.new")}</Button>}
     </div>
   );
-  const historyPanel = <HistoryPanel open={historyOpen} onClose={() => setHistoryOpen(false)} items={visibleHistory} onOpen={reopen} onDelete={removeChat} triggerRef={historyBtn} />;
+  const historyPanel = <HistoryPanel open={historyOpen} onClose={() => setHistoryOpen(false)} items={visibleHistory} activeId={activeId} onOpen={reopen} onDelete={removeChat} onNew={reset} triggerRef={historyBtn} />;
 
   if (!inChat) {
     return (

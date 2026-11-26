@@ -337,7 +337,6 @@
 :focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
-  border-radius: var(--r-xs);
 }
 ::selection {
   background: var(--bucket-guiltfree);

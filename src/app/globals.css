@@ -78,6 +78,17 @@
     outline-offset: var(--focus-offset);
   }
 
+  /* ONE focus treatment for every text field: the field's own border turns pine and a flat 2px mint ring sits just
+     outside it. No stacked browser outline, no glow, and the radius is the field's own. A field that lives inside a
+     container which draws the focus itself (the ask bars) opts out with data-bare. */
+  input:is([type="text"], [type="search"], [type="email"], [type="tel"], [type="number"], [type="password"], [type="url"], :not([type])):not([data-bare]):focus-visible,
+  textarea:not([data-bare]):focus-visible,
+  select:focus-visible {
+    outline: none;
+    border-color: var(--pine-2);
+    box-shadow: 0 0 0 2px var(--mint-soft);
+  }
+
   /* Titles in the serif keep upright lining figures too. */
   .font-serif {
     font-variant-numeric: lining-nums tabular-nums;
@@ -150,8 +161,8 @@
   }
   @keyframes panel-from-left {
     from {
-      opacity: 0.4;
-      transform: translateX(-24px);
+      opacity: 0;
+      transform: translateX(-18px);
     }
     to {
       opacity: 1;
@@ -160,19 +171,37 @@
   }
   @keyframes panel-from-right {
     from {
-      opacity: 0.4;
-      transform: translateX(24px);
+      opacity: 0;
+      transform: translateX(18px);
     }
     to {
       opacity: 1;
       transform: none;
     }
   }
+  @keyframes panel-to-left {
+    to {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+  }
+  @keyframes panel-to-right {
+    to {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+  }
   .panel-in-left {
-    animation: panel-from-left 260ms var(--ease-drawer) both;
+    animation: panel-from-left 220ms var(--ease-out) both;
   }
   .panel-in-right {
-    animation: panel-from-right 260ms var(--ease-drawer) both;
+    animation: panel-from-right 220ms var(--ease-out) both;
+  }
+  .panel-out-left {
+    animation: panel-to-left 150ms ease-in both;
+  }
+  .panel-out-right {
+    animation: panel-to-right 150ms ease-in both;
   }
   .modal-in {
     animation: pop-in 180ms var(--ease-out) both;
@@ -197,10 +226,21 @@
   @media (prefers-reduced-motion: reduce) {
     .modal-in,
     .scrim-in,
-    .panel-in-left,
-    .panel-in-right,
     .menu-in {
       animation: none;
+    }
+    .panel-in-left,
+    .panel-in-right {
+      animation: row-in 160ms ease-out both;
+    }
+    .panel-out-left,
+    .panel-out-right {
+      animation: panel-fade-out 120ms ease-in both;
+    }
+    @keyframes panel-fade-out {
+      to {
+        opacity: 0;
+      }
     }
   }
 
