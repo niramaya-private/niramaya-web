@@ -24,6 +24,7 @@ export function WrapupPanel({ consultId, patientId }: { consultId: string; patie
   const [skipped, setSkipped] = useState(false);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [draftId, setDraftId] = useState<string | null>(null);
 
   useEffect(() => {
     let dead = false;
@@ -34,7 +35,13 @@ export function WrapupPanel({ consultId, patientId }: { consultId: string; patie
         const { data } = await api<Wrapup>(`/api/consults/${consultId}/wrapup`);
         if (dead) return;
         const done = Boolean(data) && data.status !== "pending" && data.status !== "running";
-        if (done) { setW(data); setMsg((m) => m || data.draft_message || ""); setState("ready"); return; }
+        if (done) {
+          const dm = data.draft_message;
+          setW(data);
+          if (dm && typeof dm === "object") { setMsg((m) => m || dm.body || ""); setDraftId(dm.status === "draft" ? dm.id : null); if (dm.status !== "draft") setSent(true); }
+          else setMsg((m) => m || dm || "");
+          setState("ready"); return;
+        }
         if (++n < POLLS) { setState("pending"); timer = setTimeout(poll, GAP_MS); } else setState("missing");
       } catch (x) {
         if (dead) return;
@@ -53,7 +60,12 @@ export function WrapupPanel({ consultId, patientId }: { consultId: string; patie
   async function send() {
     setBusy(true); setError(null);
     try {
-      await api(`/api/patients/${patientId}/messages`, { body: { title: t("wrapup.msg_title"), body: msg.trim(), kind: "followup" } });
+      if (draftId) { // the agent already stored a draft: save the doctor's edit, then send that very message
+        await api(`/api/patients/${patientId}/messages/${draftId}`, { method: "PATCH", body: { body: msg.trim() } });
+        await api(`/api/patients/${patientId}/messages/${draftId}/send`, { method: "POST" });
+      } else {
+        await api(`/api/patients/${patientId}/messages`, { body: { title: t("wrapup.msg_title"), body: msg.trim(), kind: "followup" } });
+      }
       showToast(t("wrapup.sent"), "success"); setSent(true);
     } catch (x) { setError(err(x)); } finally { setBusy(false); }
   }
