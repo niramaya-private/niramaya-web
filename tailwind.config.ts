@@ -1,8 +1,8 @@
 import type { Config } from "tailwindcss";
+import preset from "./tailwind.preset.js";
 
 // Every design token resolves through the preset to the CSS custom properties in src/app/tokens.css.
 // This app carries no hardcoded hex values.
-const preset = require("./tailwind.preset.js");
 
 export default {
   presets: [preset],
