@@ -11,7 +11,7 @@ import { Badge, Button, ErrorNote } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/components/ui/Toast";
 import { Nirmaya, type NirmayaState } from "@/components/mascot/Nirmaya";
-import { Icon } from "@/components/app/icons";
+import { Icon, type IconName } from "@/components/app/icons";
 import { Helper } from "@/components/app/primitives";
 import { AssistantBar } from "./_components/AssistantBar";
 import { useDictation } from "./_components/useDictation";
@@ -49,22 +49,41 @@ function SourceBadge({ s }: { s: Source }) {
   return kind === "web" && s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer" className="no-underline">{body}</a> : body;
 }
 
+const STEP_ICON: Record<string, IconName> = {
+  kb_search: "search", case_search: "search", web_search: "search",
+  patient_record: "consult", record: "consult", device_data: "consult",
+  procedure_check: "shield", procedure_dry_check: "shield", interaction_check: "shield",
+  draft_message: "insights", answer: "insights", plan: "clock",
+};
+
+/** The result of a step in a few words: "3 sources found" from the tool's own "-> 3 results", or nothing when it adds nothing. */
+function stepResult(detail: string | undefined, t: (k: string, v?: Record<string, string | number>) => string): string | null {
+  const m = detail?.match(/->\s*(\d+)\s*result/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return n === 0 ? t("assistant.step.none") : t("assistant.step.found", { n });
+}
+
+/** What the agent is doing, as it happens: one tidy row per step, a spinner while it runs and a check when it is done. */
 function StepList({ steps, live }: { steps: Step[]; live: boolean }) {
   const { t } = useT();
   return (
-    <ol className="m-0 flex list-none flex-col gap-6 p-0" aria-label={t("assistant.steps")}>
+    <ol className="m-0 flex list-none flex-col gap-10 p-0" aria-label={t("assistant.steps")}>
       {steps.map((s, i) => {
         const running = live && !s.done;
-        const label = t(`agent.step.${s.name}`);
+        const key = `agent.step.${s.name}`;
+        const label = t(key) === key ? s.name.replace(/_/g, " ") : t(key);
+        const result = running ? null : stepResult(s.detail, t);
         return (
-          <li key={i} className="reveal-in flex items-start gap-10 font-sans text-caption">
-            <span aria-hidden className="mt-2 grid h-[16px] w-[16px] flex-none place-items-center">
+          <li key={i} className="reveal-in flex items-center gap-12 font-sans text-body-s">
+            <span aria-hidden className="grid h-[28px] w-[28px] flex-none place-items-center rounded-pill bg-ink-wash text-pine"><Icon name={STEP_ICON[s.name] ?? "info"} size={14} /></span>
+            <span className="min-w-0 flex-1 truncate font-medium text-ink">{label}</span>
+            {result && <span className="flex-none text-caption text-dim-2">{result}</span>}
+            <span aria-hidden className="grid h-[18px] w-[18px] flex-none place-items-center">
               {running
-                ? <span className="block h-14 w-14 animate-spin rounded-pill border-[2px] border-ink border-t-transparent motion-reduce:animate-none" />
-                : s.ok === false ? <Icon name="unknown" size={14} /> : <Icon name="check" size={14} />}
+                ? <span className="block h-[14px] w-[14px] animate-spin rounded-pill border-[2px] border-pine-2 border-t-transparent motion-reduce:animate-none" />
+                : s.ok === false ? <Icon name="unknown" size={14} className="text-dim-2" /> : <Icon name="check" size={15} className="text-pine-2" />}
             </span>
-            <span className="min-w-0"><span className="font-semibold text-ink">{label === `agent.step.${s.name}` ? s.name.replace(/_/g, " ") : label}</span>
-              {s.detail && <span className="block break-words text-dim-2">{s.detail}</span>}</span>
           </li>);
       })}
     </ol>
@@ -319,7 +338,7 @@ function Assistant() {
                     {x.reply?.state === "refused" && <p className="m-0 mb-6"><Badge tone="draft">{t("assistant.refused")}</Badge></p>}
                     <p className="m-0 whitespace-pre-wrap break-words leading-[1.5]">{x.text}</p>
                     {x.steps && x.steps.length > 0 && (
-                      <details className="mt-10"><summary className="cursor-pointer font-sans text-caption text-dim-2">{t("assistant.steps_n", { n: x.steps.length })}</summary><div className="mt-8"><StepList steps={x.steps} live={false} /></div></details>)}
+                      <details className="group mt-10"><summary className="inline-flex cursor-pointer list-none items-center gap-6 rounded-pill bg-ink-wash px-12 py-4 font-sans text-caption font-medium text-dim-2 hover:text-ink [&::-webkit-details-marker]:hidden"><Icon name="check" size={12} />{t("assistant.steps_n", { n: x.steps.length })}<Icon name="chevronDown" size={12} className="transition-transform duration-hover group-open:rotate-180" /></summary><div className="mt-10"><StepList steps={x.steps} live={false} /></div></details>)}
                     {x.reply && x.reply.sources.length > 0 && <div className="mt-10 flex flex-wrap gap-6">{x.reply.sources.filter((s, n, all) => all.findIndex((o) => (o.kind ?? o.type) === (s.kind ?? s.type) && o.label === s.label && (o.url ?? "") === (s.url ?? "")) === n).map((s, n) => <SourceBadge key={`${n}-${s.type}${s.id ?? ""}`} s={s} />)}</div>}
                     {x.reply?.notes?.filter((n) => !x.text.includes(n.replace(/^Not checked: /, "").replace(/\.$/, ""))).map((n, k) => <Helper key={k} className="mt-6">{n}</Helper>)}
                     {x.reply?.provider && <p className="m-0 mt-6 font-sans text-micro text-dim-2">{t("assistant.provider", { name: x.reply.provider })}</p>}
@@ -339,7 +358,7 @@ function Assistant() {
             </div>
             {busy && (
               <div role="status" className="mt-14 rounded-panel border-hair border-rule p-14">
-                {live.length === 0 ? <p className="m-0 font-num text-micro uppercase tracking-micro text-dim">{t("assistant.thinking")}</p> : <StepList steps={live} live />}
+                <StepList steps={live.length === 0 ? [{ name: "plan", done: false }] : live} live />
               </div>)}
             <div ref={end} />
       </div>
