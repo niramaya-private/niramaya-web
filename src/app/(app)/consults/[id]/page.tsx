@@ -31,6 +31,7 @@ export default function ConsultScreen() {
   const [focusSeq, setFocusSeq] = useState<number | null>(null);
   const [hint, setHint] = useState("auto");
   const [review, setReview] = useState(false);
+  const [attempted, setAttempted] = useState(false);
   const riskTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
@@ -104,7 +105,13 @@ export default function ConsultScreen() {
       await load();
     } catch (x) {
       if (x instanceof ApiError && x.code === "FLAGS_UNRESOLVED") { loadRisk(); setReview(true); setError(((x.details as UnresolvedFlag[] | undefined) ?? []).some((d) => d.waiting_review) ? t("lc.review_waiting") : null); }
-      else if (x instanceof ApiError && x.code === "PRESCRIPTION_INCOMPLETE") setError(`${err(x)} ${((x.details as { drug: string }[] | undefined) ?? []).map((d) => d.drug).join(", ")}`);
+      else if (x instanceof ApiError && x.code === "PRESCRIPTION_INCOMPLETE") {
+        // name the exact medicine and field; the line opens with the missing field marked
+        const gaps = (x.details as { drug: string; missing: string[] }[] | undefined) ?? [];
+        setAttempted(true);
+        setError(gaps.length ? gaps.map((g) => t("lc.incomplete", { drug: g.drug.charAt(0).toUpperCase() + g.drug.slice(1), fields: g.missing.map((m) => t(`rx.review.${m}`)).join(", ") })).join(" ") : err(x));
+        void load();
+      }
       else setError(err(x));
     } finally { setSending(false); }
   };
@@ -122,7 +129,7 @@ export default function ConsultScreen() {
       {error && <ErrorNote message={error} />}
       {done ? <SentSummary c={c} data={draft.data} /> : (
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.05fr)_minmax(0,1.2fr)_minmax(0,0.95fr)] gap-24">
-          <RxColumn data={draft.data} edit={draft.edit} locked={confirmed} confirmed={confirmed} flags={risk?.flags ?? []} busy={busy} sending={sending} saving={draft.saving}
+          <RxColumn data={draft.data} edit={draft.edit} locked={confirmed} confirmed={confirmed} flags={risk?.flags ?? []} busy={busy} sending={sending} saving={draft.saving} attempted={attempted}
             onReason={reason} onFocus={setFocusSeq} onSend={onSend} />
           <div className="min-h-0 overflow-y-auto rounded-panel border-hair border-rule bg-surface">
             <NotesColumn data={draft.data} edit={draft.edit} locked={confirmed} confirmed={confirmed} flags={risk?.flags ?? []} history={risk?.history ?? null} busy={busy} saving={draft.saving} updating={updating}

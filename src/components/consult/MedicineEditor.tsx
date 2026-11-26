@@ -29,6 +29,7 @@ function Chip({ on, disabled, onClick, children }: { on: boolean; disabled?: boo
   );
 }
 
+const need = (m: DraftMed) => new Set(m.needs_review ?? []);
 const same = (a: string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /** One panel per medicine: what, how much, how often, for how long, with or without food. Every part is one tap to change. */
@@ -45,8 +46,8 @@ export function MedicineEditor({ meds, onChange, disabled, hideAdd }: { meds: Dr
               <Field id={`med-name-${i}`} label={t("rx.name")} className="min-w-[10rem] flex-1">
                 <Input id={`med-name-${i}`} className={cell} value={m.name} disabled={disabled} onChange={(e) => set(i, { name: e.target.value })} />
               </Field>
-              <Field id={`med-dose-${i}`} label={t("rx.dose")} className="w-[8rem]">
-                <Input id={`med-dose-${i}`} className={cell} value={m.dose_text ?? ""} disabled={disabled} placeholder="500 mg" onChange={(e) => set(i, { dose_text: e.target.value })} />
+              <Field id={`med-dose-${i}`} label={t("rx.dose")} className="w-[8rem]" error={need(m).has("dose") ? t("rx.review.dose_missing") : undefined}>
+                <Input id={`med-dose-${i}`} className={cell} value={m.dose_text ?? ""} disabled={disabled} placeholder={t("rx.dose_ph")} onChange={(e) => set(i, { dose_text: e.target.value })} />
               </Field>
               <div className="flex gap-8 pb-2" role="group" aria-label={t("rx.action")}>
                 <Chip on={!stop} disabled={disabled} onClick={() => set(i, { action: "start" })}>{t("rx.action.start")}</Chip>
@@ -63,13 +64,14 @@ export function MedicineEditor({ meds, onChange, disabled, hideAdd }: { meds: Dr
                   <div className="flex flex-wrap gap-8">{FREQ.map((f) => <Chip key={f.key} on={same(m.times, f.times)} disabled={disabled} onClick={() => set(i, { times: [...f.times] })}>{t(`rx.freq.${f.key}`)}</Chip>)}</div></div>
                 <Field id={`med-times-${i}`} label={t("rx.custom_times")} className="max-w-[20rem]">
                   <Input id={`med-times-${i}`} className={cell} value={m.times.join(", ")} disabled={disabled} placeholder="08:00, 20:00"
-                    onChange={(e) => set(i, { times: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} />
+                    onChange={(e) => { const times = e.target.value.split(",").map((x) => x.trim()).filter(Boolean); set(i, { times, prn: times.length ? false : m.prn }); }} />
                 </Field>
                 <div><SectionLabel className="mb-8">{t("rx.how_long")}</SectionLabel>
                   <div className="flex flex-wrap items-center gap-8">
-                    {QUICK_DAYS.map((n) => <Chip key={n} on={m.duration_days === n} disabled={disabled} onClick={() => set(i, { duration_days: n })}>{t("rx.days_short", { n })}</Chip>)}
+                    {QUICK_DAYS.map((n) => <Chip key={n} on={!m.ongoing && m.duration_days === n} disabled={disabled} onClick={() => set(i, { duration_days: n, ongoing: false })}>{t("rx.days_short", { n })}</Chip>)}
+                    <Chip on={!!m.ongoing} disabled={disabled} onClick={() => set(i, { duration_days: null, ongoing: true })}>{t("rx.ongoing")}</Chip>
                     <Input aria-label={t("rx.days")} className={cn(cell, "ml-8 w-[5.5rem]")} type="number" min={1} max={365} value={m.duration_days ?? ""} disabled={disabled}
-                      onChange={(e) => set(i, { duration_days: e.target.value ? Number(e.target.value) : null })} />
+                      onChange={(e) => set(i, { duration_days: e.target.value ? Number(e.target.value) : null, ongoing: e.target.value ? false : m.ongoing })} />
                   </div></div>
                 <div><SectionLabel className="mb-8">{t("rx.food")}</SectionLabel>
                   <div className="flex flex-wrap gap-8">{FOODS.map((f) => <Chip key={f} on={m.food === f} disabled={disabled} onClick={() => set(i, { food: m.food === f ? null : f })}>{t(`rx.food.${f}`)}</Chip>)}</div></div>

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { Draft, DraftData } from "@/lib/types";
+import { touchedBetween } from "./format";
 
 export const EMPTY: DraftData = { complaints: [], history: [], examination: [], diagnosis: [], medicines: [], advice: [], tests: [], procedures: [], follow_up_days: null };
 const SAVE_MS = 700;
@@ -29,19 +30,21 @@ export function useDraft(consultId: string, server: Draft | null, locked: boolea
   const dirty = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef(data);
-  latest.current = data;
+  const touched = useRef<Set<string>>(new Set());  // what the doctor changed since the last save, so a refresh that lands meanwhile is not overwritten
 
-  useEffect(() => { if (!dirty.current && server) setData(server.data); }, [server]);
+  useEffect(() => { if (!dirty.current && server) { latest.current = server.data; setData(server.data); } }, [server]);
 
   const save = useCallback(async () => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     if (!dirty.current || locked) return;
     sent.current = rev.current;
     setSaving(true);
+    const sentTouched = [...touched.current];
     try {
-      const r = await api<Draft>(`/api/consults/${consultId}/draft`, { method: "PATCH", body: body(latest.current) });
+      const r = await api<Draft>(`/api/consults/${consultId}/draft`, { method: "PATCH", body: { ...body(latest.current), touched: sentTouched } });
       setSaveError(null);
-      if (rev.current === sent.current) { dirty.current = false; setData(r.data.data); }
+      sentTouched.forEach((k) => touched.current.delete(k));
+      if (rev.current === sent.current) { dirty.current = false; latest.current = r.data.data; setData(r.data.data); }
       onSaved();
     } catch (x) { setSaveError((x as Error).message); }
     finally { setSaving(false); }
@@ -49,7 +52,11 @@ export function useDraft(consultId: string, server: Draft | null, locked: boolea
 
   const edit = useCallback((fn: (d: DraftData) => DraftData) => {
     if (locked) return;
-    setData((prev) => fn(prev));
+    const prev = latest.current;
+    const next = fn(prev);
+    touchedBetween(prev, next).forEach((k) => touched.current.add(k));
+    latest.current = next;
+    setData(next);
     rev.current += 1; dirty.current = true;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => { void save(); }, SAVE_MS);

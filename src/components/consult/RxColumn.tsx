@@ -15,8 +15,8 @@ import { medKey } from "./format";
 const FREQ: Record<number, string> = { 1: "once", 2: "twice", 3: "thrice", 4: "four" };
 
 /** The prescription as it will be printed. It fills itself as the conversation is understood; every line is editable. */
-export function RxColumn({ data, edit, locked, confirmed, flags, busy, sending, saving, onReason, onFocus, onSend }: {
-  data: DraftData; edit: (fn: (d: DraftData) => DraftData) => void; locked: boolean; confirmed: boolean; flags: RiskFlag[]; busy: boolean; sending: boolean; saving: boolean;
+export function RxColumn({ data, edit, locked, confirmed, flags, busy, sending, saving, attempted, onReason, onFocus, onSend }: {
+  data: DraftData; edit: (fn: (d: DraftData) => DraftData) => void; locked: boolean; confirmed: boolean; flags: RiskFlag[]; busy: boolean; sending: boolean; saving: boolean; attempted: boolean;
   onReason: (key: string, reason: string) => void; onFocus: (s: number) => void; onSend: () => void;
 }) {
   const { t } = useT();
@@ -40,7 +40,7 @@ export function RxColumn({ data, edit, locked, confirmed, flags, busy, sending, 
           {data.medicines.map((m, i) => {
             const stop = m.action === "stop";
             const mine = medFlags(m);
-            const isOpen = open.has(i) || (!m.name && !locked);
+            const isOpen = open.has(i) || (!m.name && !locked) || (attempted && !locked && (m.needs_review ?? []).some((x) => x !== "unknown drug"));
             const review = (m.needs_review ?? []).filter((x) => x !== "unknown drug");
             return (
               <li key={i} className={cn("rounded-lg border-hair p-12", stop ? "border-dim bg-ink-wash" : "border-rule")}>
@@ -48,7 +48,7 @@ export function RxColumn({ data, edit, locked, confirmed, flags, busy, sending, 
                   <span className="font-sans text-body-s font-semibold">{m.name || t("lc.new_medicine")}</span>
                   {stop && <Badge tone="danger">{t("rx.action.stop")}</Badge>}
                   <span className="font-num text-caption text-dim-2">
-                    {[m.dose_text, FREQ[m.times.length] ? t(`rx.freq.${FREQ[m.times.length]}`) : m.times.length ? m.times.join(" ") : null, m.duration_days ? t("rx.days_short", { n: m.duration_days }) : null, m.food ? t(`rx.food.${m.food}`) : null].filter(Boolean).join(" · ")}
+                    {[m.dose_text, m.prn ? t("rx.freq.prn") : FREQ[m.times.length] ? t(`rx.freq.${FREQ[m.times.length]}`) : m.times.length ? m.times.join(" ") : null, m.ongoing ? t("rx.ongoing") : m.duration_days ? t("rx.days_short", { n: m.duration_days }) : null, m.food ? t(`rx.food.${m.food}`) : null].filter(Boolean).join(" · ")}
                   </span>
                   <span className="ml-auto flex items-center gap-8">
                     {owned.has(`medicines:${medKey(m)}`) && <Badge tone="neutral">{t("lc.yours")}</Badge>}

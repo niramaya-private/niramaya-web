@@ -1021,5 +1021,11 @@
   "error.VOICE_TOO_SHORT": "पर्याप्त आवाज़ नहीं सुनाई दी। पूरा पाठ पढ़ें।",
   "error.VOICE_MODEL_UNAVAILABLE": "इस सर्वर पर आवाज़ पहचान उपलब्ध नहीं है।",
   "lc.pill.unsupported": "कोई माइक्रोफ़ोन नहीं मिला।",
-  "lc.pill.norecord": "इस मरीज़ के लिए रिकॉर्डिंग बंद है।"
+  "lc.pill.norecord": "इस मरीज़ के लिए रिकॉर्डिंग बंद है।",
+  "rx.freq.prn": "ज़रूरत पड़ने पर",
+  "rx.ongoing": "जारी रखें",
+  "rx.dose_ph": "जैसे 500 mg",
+  "rx.review.dose_missing": "मात्रा नहीं भरी है",
+  "rx.review.frequency_missing": "एक चुनें",
+  "lc.incomplete": "{drug}: {fields} नहीं भरा है।"
 }

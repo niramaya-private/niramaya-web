@@ -19,7 +19,7 @@ export interface Segment { seq: number; speaker: string; text: string; lang: str
 export interface DraftMed {
   name: string; generic?: string | null; dose_text: string | null; times: string[]; duration_days: number | null;
   food: "after_food" | "before_food" | "with_food" | "empty_stomach" | null; action: "start" | "stop";
-  matched?: boolean; needs_review?: string[]; instructions?: string | null; route?: string | null; source_seqs?: number[];
+  matched?: boolean; needs_review?: string[]; instructions?: string | null; route?: string | null; source_seqs?: number[]; prn?: boolean; ongoing?: boolean;
 }
 export interface DraftProc { name: string; procedure_id: string | null; matched: boolean }
 export interface DraftData {

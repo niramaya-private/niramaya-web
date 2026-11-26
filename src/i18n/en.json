@@ -1021,5 +1021,11 @@
   "error.VOICE_TOO_SHORT": "Not enough speech was heard. Read the whole text.",
   "error.VOICE_MODEL_UNAVAILABLE": "Voice recognition is not available on this server.",
   "lc.pill.unsupported": "No microphone found.",
-  "lc.pill.norecord": "Recording is off for this patient."
+  "lc.pill.norecord": "Recording is off for this patient.",
+  "rx.freq.prn": "As needed",
+  "rx.ongoing": "Ongoing",
+  "rx.dose_ph": "e.g. 500 mg",
+  "rx.review.dose_missing": "Dose is missing",
+  "rx.review.frequency_missing": "choose one",
+  "lc.incomplete": "{drug}: {fields} is missing."
 }
