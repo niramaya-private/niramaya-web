@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { useT } from "@/i18n";
-import { Ecg } from "@/components/art/ecg";
+import "./mocks.css";
 import { QrGlyph } from "@/components/art/qr";
 import { AlertIcon, CheckIcon, PenIcon } from "@/components/art/icons";
 
@@ -108,86 +108,57 @@ export function QrCard({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** What the phone shows: heart rate with a live trace, steps and sleep, marked as sample data. */
-export function PhoneScreen() {
-  const { t } = useT();
-  return (
-    <div className="nl-phone">
-      <div className="nl-phone-notch" aria-hidden />
-      <div className="nl-phone-body">
-        <div className="nl-ui-title">
-          <span>{t("site.mock.v.title")}</span>
-          <small>{t("site.mock.v.sample")}</small>
-        </div>
-        <div className="nl-vital nl-vital-hr">
-          <div>
-            <small>{t("site.mock.v.hr")}</small>
-            <p>
-              <b data-count="72">72</b> <span>{t("site.mock.v.bpm")}</span>
-            </p>
-          </div>
-          <Ecg className="nl-vital-ecg" stroke="#1e9c84" />
-        </div>
-        <div className="nl-vital-row">
-          <div className="nl-vital">
-            <small>{t("site.mock.v.steps")}</small>
-            <p>
-              <b>6,420</b>
-            </p>
-          </div>
-          <div className="nl-vital">
-            <small>{t("site.mock.v.sleep")}</small>
-            <p>
-              <b>7.2</b> <span>{t("site.mock.v.h")}</span>
-            </p>
-          </div>
-        </div>
-        <p className="nl-phone-synced">{t("site.mock.v.synced")}</p>
-        <div className="nl-doses">
-          <div className="nl-ui-title">
-            <span>{t("site.mock.d.title")}</span>
-          </div>
-          <p>
-            <span>{t("site.mock.d.m1")}</span>
-            <StateChip kind="ok" label={t("site.mock.d.taken")} />
-          </p>
-          <p>
-            <span>{t("site.mock.d.m2")}</span>
-            <StateChip kind="plain" label={t("site.mock.d.due")} />
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** The assistant: a question, visible tool steps, a cited answer, and a refusal when there is no source. */
+/**
+ * The assistant. The final state is the real markup (so reduced motion, search and screen readers get it at once);
+ * when motion is allowed the section builds a one-time sequence on top: the question types in, the steps tick, the
+ * answer streams in, the sources pop in, then a refusal. A hidden `nl-ghost` copy of every text reserves its final
+ * height, so nothing shifts while it plays.
+ */
 export function ChatMock() {
   const { t } = useT();
   return (
-    <div className="nl-ui nl-chat">
+    <div className="nl-ui nl-chat" role="group" aria-label={t("site.mock.c.title")}>
       <div className="nl-ui-title">
         <span>{t("site.mock.c.title")}</span>
         <small>{t("site.mock.example")}</small>
       </div>
-      <div className="nl-bubble nl-bubble-me" data-turn>{t("site.mock.c.q")}</div>
-      <div className="nl-steps" data-turn>
-        <span>{t("site.mock.c.s1")}</span>
-        <span>{t("site.mock.c.s2")}</span>
+      <div className="nl-bubble nl-bubble-me" data-turn="q1">
+        <span className="nl-ghost">{t("site.mock.c.q")}</span>
+        <span className="nl-typed" aria-hidden />
       </div>
-      <div className="nl-bubble nl-bubble-ai" data-turn>
-        <p>{t("site.mock.c.a")}</p>
-        <div className="nl-cites">
-          <span>
-            <b>1</b> {t("site.mock.c.src1")}
-          </span>
-          <span>
-            <b>2</b> {t("site.mock.c.src2")}
-          </span>
+      <ul className="nl-agent-steps" data-turn="steps" aria-label={t("site.mock.c.working")}>
+        {(["s1", "s2", "s3"] as const).map((k) => (
+          <li key={k} data-step>
+            <i aria-hidden>
+              <CheckIcon size={12} />
+            </i>
+            {t(`site.mock.c.${k}`)}
+          </li>
+        ))}
+      </ul>
+      <div className="nl-ai-wrap">
+        <div className="nl-dots" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </div>
+        <div className="nl-bubble nl-bubble-ai" data-turn="a">
+          <p className="nl-ghost">{t("site.mock.c.a")}</p>
+          <p className="nl-typed" aria-hidden />
+          <div className="nl-cites">
+            <span data-cite>
+              <b>1</b> {t("site.mock.c.src1")}
+            </span>
+            <span data-cite>
+              <b>2</b> {t("site.mock.c.src2")}
+            </span>
+          </div>
         </div>
       </div>
-      <div className="nl-bubble nl-bubble-me" data-turn>{t("site.mock.c.q2")}</div>
-      <div className="nl-bubble nl-bubble-refuse" data-turn>
+      <div className="nl-bubble nl-bubble-me" data-turn="q2">
+        {t("site.mock.c.q2")}
+      </div>
+      <div className="nl-bubble nl-bubble-refuse" data-turn="r">
         <p>
           <AlertIcon size={16} /> {t("site.mock.c.refuse")}
         </p>

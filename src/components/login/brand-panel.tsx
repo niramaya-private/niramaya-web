@@ -4,10 +4,8 @@ import * as React from "react";
 
 import { useT } from "@/i18n";
 import { Art } from "@/components/art/art";
-import { Ecg } from "@/components/art/ecg";
 import { Mark } from "@/components/art/mark";
 import { PillPattern } from "@/components/art/pattern";
-import { CheckIcon, HeartIcon } from "@/components/art/icons";
 import { gsap } from "@/components/landing/gsap-setup";
 import { useMotion } from "@/components/landing/use-gsap";
 import { QrCard, SafetyCard } from "@/components/landing/mocks";
@@ -46,7 +44,7 @@ export function BrandPanel() {
   return (
     <aside ref={root} className="nl-lp nl-dark">
       <div className="nl-lp-art" aria-hidden>
-        <Art name="login-clinic" width={900} height={1200} eager />
+        <Art name="login-clinic" width={900} height={1200} eager position="50% 8%" />
       </div>
       <PillPattern className="nl-lp-pattern" />
       <div className="nl-lp-top">
@@ -56,13 +54,6 @@ export function BrandPanel() {
       <div className="nl-lp-copy">
         <h2 className="nl-serif">{t("site.login.panel.title")}</h2>
         <p>{t("site.login.panel.sub")}</p>
-        <ul>
-          {(["v1", "v2", "v3"] as const).map((k) => (
-            <li key={k}>
-              <CheckIcon size={18} /> {t(`site.login.${k}`)}
-            </li>
-          ))}
-        </ul>
       </div>
       <div className="nl-lp-card nl-lp-stop" data-depth="26">
         <div className="nl-float">
@@ -72,18 +63,6 @@ export function BrandPanel() {
       <div className="nl-lp-card nl-lp-qr" data-depth="-34">
         <div className="nl-float nl-float-c">
           <QrCard compact />
-        </div>
-      </div>
-      <div className="nl-lp-card nl-lp-heart" data-depth="20">
-        <div className="nl-ui nl-heart nl-float nl-float-b">
-          <HeartIcon size={20} className="nl-pulse" />
-          <div>
-            <small>{t("site.mock.v.hr")}</small>
-            <p>
-              <b>72</b> {t("site.mock.v.bpm")}
-            </p>
-          </div>
-          <Ecg className="nl-heart-ecg" stroke="#1e9c84" />
         </div>
       </div>
     </aside>

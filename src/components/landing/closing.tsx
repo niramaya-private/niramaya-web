@@ -17,10 +17,10 @@ export function Closing() {
   useMotion(root, () => rise(root.current as HTMLElement));
 
   return (
-    <section ref={root}>
-      <div className="nl-wrap">
-        <div className="nl-cta nl-dark">
-          <PillPattern className="nl-cta-pattern" />
+    <>
+      <section ref={root} className="nl-cta nl-dark">
+        <PillPattern className="nl-cta-pattern" />
+        <div className="nl-container nl-cta-grid">
           <div className="nl-cta-copy">
             <h2 className="nl-serif nl-h2" data-rise>
               {t("site.cta.title")}
@@ -30,14 +30,14 @@ export function Closing() {
               {t("site.hero.cta")} <ArrowIcon size={18} />
             </Link>
           </div>
-          <div className="nl-cta-art">
-            <Art name="cta-team" width={1600} height={900} alt={t("site.art.team")} />
+          <div className="nl-cta-art nl-photo">
+            <Art name="cta-team" width={1600} height={900} position="35% 40%" alt={t("site.art.team")} />
           </div>
         </div>
-      </div>
+      </section>
 
       <footer className="nl-foot nl-dark">
-        <div className="nl-wrap">
+        <div className="nl-container">
           <div className="nl-foot-top">
             <div className="nl-foot-brand">
               <Mark size={36} />
@@ -61,8 +61,9 @@ export function Closing() {
           <div className="nl-foot-word nl-serif" aria-hidden>
             {t("site.brand")}
           </div>
+          <p className="nl-foot-copy">{t("site.foot.copy")}</p>
         </div>
       </footer>
-    </section>
+    </>
   );
 }

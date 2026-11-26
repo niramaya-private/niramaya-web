@@ -40,7 +40,7 @@ export function Safety() {
 
   return (
     <section ref={root} id="safety" className="nl-safety-sec nl-dark">
-      <div className="nl-wrap nl-safety-grid">
+      <div className="nl-container nl-safety-grid">
         <div className="nl-safety-copy">
           <h2 className="nl-serif nl-h2" data-rise>
             {t("site.safety.title")}

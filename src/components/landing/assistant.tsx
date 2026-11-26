@@ -17,22 +17,56 @@ export function Assistant() {
   useMotion(root, () => {
     rise(root.current as HTMLElement);
     const q = gsap.utils.selector(root);
-    const turns = q("[data-turn]");
-    gsap.set(turns, { opacity: 0, y: 12 });
-    ScrollTrigger.create({
-      trigger: q(".nl-chat")[0],
-      start: "top 72%",
-      once: true,
-      onEnter: () => {
-        const tl = gsap.timeline({ defaults: { ease: "nmOut", duration: 0.45 } });
-        // The question lands, the tool steps follow it, the answer comes after a beat, the refusal last.
-        tl.to(turns[0], { opacity: 1, y: 0 }, 0)
-          .to(turns[1], { opacity: 1, y: 0 }, 0.55)
-          .to(turns[2], { opacity: 1, y: 0 }, 1.25)
-          .to(turns[3], { opacity: 1, y: 0 }, 2.5)
-          .to(turns[4], { opacity: 1, y: 0 }, 3.1);
-      },
-    });
+    const chat = q(".nl-chat")[0];
+    const turn = (n: string) => chat.querySelector<HTMLElement>(`[data-turn="${n}"]`) as HTMLElement;
+    const [q1, steps, ans, q2, ref] = ["q1", "steps", "a", "q2", "r"].map(turn);
+    const dots = chat.querySelector(".nl-dots") as HTMLElement;
+    const lis = Array.from(steps.querySelectorAll<HTMLElement>("li"));
+    const ticks = lis.map((li) => li.querySelector("i") as HTMLElement);
+    const cites = Array.from(chat.querySelectorAll<HTMLElement>("[data-cite]"));
+    const ghosts = [q1.querySelector(".nl-ghost"), ans.querySelector(".nl-ghost")] as HTMLElement[];
+
+    // Streams `host`'s own text into its overlay, by character or by word.
+    const stream = (host: HTMLElement, by: "chars" | "words", seconds: number) => {
+      const full = host.querySelector(".nl-ghost")?.textContent ?? "";
+      const typed = host.querySelector(".nl-typed") as HTMLElement;
+      const parts = by === "words" ? full.split(/(\s+)/) : Array.from(full);
+      const o = { n: 0 };
+      return gsap.to(o, { n: parts.length, duration: seconds, ease: "none", onUpdate: () => (typed.textContent = parts.slice(0, Math.round(o.n)).join("")) });
+    };
+    const reset = () => {
+      gsap.set([q1, steps, ans, q2, ref], { opacity: 0, y: 10 });
+      gsap.set(ghosts, { color: "transparent" });
+      gsap.set(lis, { opacity: 0.4 });
+      gsap.set(ticks, { scale: 0.4, opacity: 0 });
+      gsap.set(cites, { opacity: 0, scale: 0.96 });
+      gsap.set(dots, { opacity: 0 });
+      chat.querySelectorAll<HTMLElement>(".nl-typed").forEach((n) => (n.textContent = ""));
+    };
+
+    const tl = gsap.timeline({ paused: true, defaults: { ease: "nmOut" } });
+    tl.to(q1, { opacity: 1, y: 0, duration: 0.35 })
+      .add(stream(q1, "chars", 1.4), "-=0.1")
+      .to(steps, { opacity: 1, y: 0, duration: 0.3 }, "+=0.25")
+      .to(dots, { opacity: 1, duration: 0.2 }, "<");
+    lis.forEach((li, i) => tl.to(li, { opacity: 1, duration: 0.25 }, "+=0.2").to(ticks[i], { scale: 1, opacity: 1, duration: 0.25 }, "<+0.12"));
+    tl.to(dots, { opacity: 0, duration: 0.2 }, "+=0.15")
+      .set(ans, { opacity: 1, y: 0 })
+      .add(stream(ans, "words", 1.7), "<")
+      .to(cites, { opacity: 1, scale: 1, duration: 0.3, stagger: 0.04 }, ">")
+      .to(q2, { opacity: 1, y: 0, duration: 0.35 }, "+=0.6")
+      .to(ref, { opacity: 1, y: 0, duration: 0.5 }, "+=0.2");
+
+    // Plays when the card comes into view; it plays again only if the visitor left and came back after a pause.
+    let endedAt = -Infinity;
+    tl.eventCallback("onComplete", () => (endedAt = performance.now()));
+    const play = () => {
+      if (tl.isActive() || performance.now() - endedAt < 8000) return;
+      reset();
+      tl.restart();
+    };
+    reset();
+    ScrollTrigger.create({ trigger: chat, start: "top 78%", end: "bottom top", onEnter: play, onEnterBack: play });
   });
 
   const points = [
@@ -43,10 +77,10 @@ export function Assistant() {
 
   return (
     <section ref={root} id="assistant" className="nl-assist">
-      <div className="nl-wrap nl-assist-grid">
+      <div className="nl-container nl-assist-grid">
         <div className="nl-assist-vis">
-          <div className="nl-assist-art">
-            <Art name="assistant-library" width={1200} height={900} alt={t("site.art.assistant")} />
+          <div className="nl-assist-art nl-photo">
+            <Art name="assistant-library" width={1200} height={900} position="30% 50%" alt={t("site.art.assistant")} />
           </div>
           <ChatMock />
         </div>

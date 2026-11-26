@@ -8,6 +8,7 @@ import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/i18n";
 import { ArrowIcon } from "@/components/art/icons";
+import { Mark } from "@/components/art/mark";
 import { serif } from "@/components/landing/fonts";
 import { LangSwitch } from "@/components/landing/lang-switch";
 import { BrandPanel } from "@/components/login/brand-panel";
@@ -34,10 +35,12 @@ function LoginForm() {
   const { t, err } = useT();
   const { signIn, signOut, user, ready } = useAuth();
   const router = useRouter();
-  const notStaff = useSearchParams().get("notstaff");
+  const params = useSearchParams();
+  const notStaff = params.get("notstaff");
 
   const [stage, setStage] = useState<Stage>("identifier");
-  const [identifier, setIdentifier] = useState("");
+  // A visitor who typed an email on the landing page arrives with it filled in. Nothing is sent until they press Send code.
+  const [identifier, setIdentifier] = useState(params.get("email") ?? "");
   const [code, setCode] = useState("");
   const [dev, setDev] = useState(false);
   const [error, setError] = useState<LoginError | null>(null);
@@ -153,12 +156,12 @@ function LoginForm() {
           <LangSwitch />
         </div>
 
-        <section className="nl-login-card" aria-label={t("site.login.card")}>
-          <ol className="nl-steps-bar" aria-hidden>
-            <li className="is-on">{t("site.login.step1")}</li>
-            <li className={stage === "code" ? "is-on" : ""}>{t("site.login.step2")}</li>
-          </ol>
-          <h1 className="nl-serif">{stage === "identifier" ? t("site.login.title") : t("site.login.code_title")}</h1>
+        <section className="nl-login-col" aria-label={t("site.login.card")}>
+          <div className="nl-login-brand">
+            <Mark size={28} />
+            <span className="nl-serif">{t("site.brand")}</span>
+          </div>
+          <h1>{stage === "identifier" ? t("site.login.title") : t("site.login.code_title")}</h1>
           <p className="nl-login-sub">
             {stage === "identifier" ? t("site.login.sub") : <>{t("login.sent_to")} <b>{identifier.trim()}</b></>}
           </p>
@@ -220,12 +223,12 @@ function LoginForm() {
                   {busy ? t("login.verifying") : t("login.verify")}
                 </button>
 
-                {/* Before the cooldown ends the resend is a plain clock, not a button: nothing to double submit. */}
+                {/* Before the cooldown ends the resend is a plain clock, not a control: nothing to double submit. */}
                 <div id="code-help" className="nl-resend">
                   {wait > 0 ? (
                     <p className="nl-clock">{t("login.resend_in", { s: clock(wait) })}</p>
                   ) : (
-                    <button type="button" className="nl-btn nl-btn-ghost nl-btn-block" disabled={busy} onClick={() => void requestCode(true)}>
+                    <button type="button" className="nl-link" disabled={busy} onClick={() => void requestCode(true)}>
                       {busy ? t("login.sending") : t("login.resend")}
                     </button>
                   )}

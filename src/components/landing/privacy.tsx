@@ -15,8 +15,8 @@ export function Privacy() {
 
   useMotion(root, () => {
     rise(root.current as HTMLElement);
-    const img = root.current?.querySelector(".nl-priv-banner img");
-    if (img) gsap.fromTo(img, { yPercent: -7, scale: 1.14 }, { yPercent: 7, scale: 1.14, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } });
+    const img = root.current?.querySelector(".nl-priv-photo img");
+    if (img) gsap.fromTo(img, { yPercent: -3, scale: 1.08 }, { yPercent: 3, scale: 1.08, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } });
     ScrollTrigger.refresh();
   });
 
@@ -28,14 +28,16 @@ export function Privacy() {
 
   return (
     <section ref={root} id="privacy" className="nl-priv">
-      <div className="nl-wrap">
+      <div className="nl-container">
         <div className="nl-priv-banner">
-          <Art name="privacy-corridor" width={1600} height={900} alt={t("site.art.privacy")} />
-          <div className="nl-priv-over">
+          <div className="nl-priv-over nl-dark">
             <h2 className="nl-serif nl-h2" data-rise>
               {t("site.priv.title")}
             </h2>
             <p className="nl-lead" data-rise>{t("site.priv.sub")}</p>
+          </div>
+          <div className="nl-priv-photo nl-photo">
+            <Art name="privacy-corridor" width={1600} height={900} position="38% 40%" alt={t("site.art.privacy")} />
           </div>
         </div>
         <ul className="nl-priv-cols">

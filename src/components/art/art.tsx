@@ -2,43 +2,34 @@
 
 import * as React from "react";
 
-/** Names of the real images that exist in /public/art, read once from /art/manifest.json (no 404 for the ones that do not). */
-let manifest: Promise<Set<string>> | undefined;
-function available(): Promise<Set<string>> {
-  manifest ??= fetch("/art/manifest.json")
-    .then((r) => (r.ok ? (r.json() as Promise<string[]>) : []))
-    .catch(() => [])
-    .then((names) => new Set(names));
-  return manifest;
-}
+import manifest from "../../../public/art/manifest.json";
 
 /**
- * An image slot. Shows the drawn vector placeholder from /art/placeholders/<name>.svg, and swaps to /art/<name>.webp
- * once the name is listed in /art/manifest.json. The aspect ratio is fixed by the caller so nothing shifts on the swap.
+ * An image slot. Uses /art/<name>.webp when the name is listed in public/art/manifest.json (read at build time, so the
+ * server renders the right file with no flash and no failed request), and the drawn placeholder in
+ * /art/placeholders/<name>.svg otherwise. The caller fixes width and height so the slot keeps its aspect ratio and
+ * nothing shifts while the image loads. Everything below the first screen is lazy; `eager` is for the hero picture,
+ * which also asks for high fetch priority. Where to crop is `position` (CSS object-position), tuned per slot so faces
+ * and the key object stay in frame.
  */
-export function Art({ name, alt = "", width, height, className, eager }: { name: string; alt?: string; width: number; height: number; className?: string; eager?: boolean }) {
+export function Art({ name, alt = "", width, height, className, eager, position = "50% 50%" }: { name: string; alt?: string; width: number; height: number; className?: string; eager?: boolean; position?: string }) {
   const placeholder = `/art/placeholders/${name}.svg`;
-  const [src, setSrc] = React.useState(placeholder);
-  React.useEffect(() => {
-    let live = true;
-    available().then((s) => live && s.has(name) && setSrc(`/art/${name}.webp`));
-    return () => {
-      live = false;
-    };
-  }, [name]);
+  const [broken, setBroken] = React.useState(false);
+  const real = !broken && (manifest as string[]).includes(name);
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
-      onError={() => setSrc(placeholder)}
+      src={real ? `/art/${name}.webp` : placeholder}
+      onError={() => setBroken(true)}
       alt={alt}
       aria-hidden={alt ? undefined : true}
       width={width}
       height={height}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
+      fetchPriority={eager ? "high" : undefined}
       className={className}
-      style={{ aspectRatio: `${width} / ${height}`, objectFit: "cover", display: "block", width: "100%", height: "auto" }}
+      style={{ aspectRatio: `${width} / ${height}`, objectFit: "cover", objectPosition: position, display: "block", width: "100%", height: "auto" }}
     />
   );
 }

@@ -15,8 +15,8 @@ function Visual({ id }: { id: (typeof STEPS)[number] }) {
   if (id === "scan")
     return (
       <div className="nl-vis nl-vis-scan">
-        <div className="nl-vis-art">
-          <Art name="flow-qr" width={1200} height={900} alt={t("site.art.flow")} />
+        <div className="nl-vis-art nl-photo">
+          <Art name="flow-qr" width={1200} height={900} position="52% 50%" alt={t("site.art.flow")} />
         </div>
         <div className="nl-vis-over nl-vis-over-r">
           <QrCard />
@@ -76,7 +76,7 @@ export function Flow() {
   return (
     <section ref={root} id="flow" className="nl-flow">
       <div className="nl-flow-pin">
-        <div className="nl-wrap nl-flow-grid">
+        <div className="nl-container nl-flow-grid">
           <div className="nl-flow-copy">
             <h2 className="nl-serif nl-h2" data-rise>
               {t("site.flow.title")}

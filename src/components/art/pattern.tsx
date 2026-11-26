@@ -1,4 +1,4 @@
-/** Soft decorative background: crosses and pills on a loose grid, plus a grain-free mesh glow. Purely decorative. */
+/** Soft decorative background: crosses and pills on a loose grid. Purely decorative. */
 export function PillPattern({ className }: { className?: string }) {
   return (
     <svg className={className} width="100%" height="100%" aria-hidden>
@@ -13,8 +13,4 @@ export function PillPattern({ className }: { className?: string }) {
       <rect width="100%" height="100%" fill="url(#nl-pills)" />
     </svg>
   );
-}
-
-export function Mesh({ className }: { className?: string }) {
-  return <div className={className} aria-hidden />;
 }

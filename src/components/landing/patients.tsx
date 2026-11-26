@@ -7,7 +7,8 @@ import { Art } from "@/components/art/art";
 import { HeartIcon, PhoneIcon, QrIcon } from "@/components/art/icons";
 import { gsap, ScrollTrigger } from "./gsap-setup";
 import { useMotion, rise } from "./use-gsap";
-import { PhoneScreen } from "./mocks";
+import { IPhone } from "./phone";
+import "./phone.css";
 
 /** The patient app: Apple Health vitals, doses, the QR for check in. Shown with sample data. */
 export function Patients() {
@@ -17,21 +18,14 @@ export function Patients() {
   useMotion(root, () => {
     rise(root.current as HTMLElement);
     const q = gsap.utils.selector(root);
-    const phone = q(".nl-phone-wrap")[0];
-    const photo = q(".nl-pat-photo img")[0];
-    // The picture and the phone move at different speeds while the section passes: depth, not decoration for its own sake.
-    gsap.fromTo(phone, { yPercent: 6 }, { yPercent: -6, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } });
-    gsap.fromTo(photo, { yPercent: -4, scale: 1.08 }, { yPercent: 4, scale: 1.08, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } });
-    const hr = q("[data-count]")[0] as HTMLElement | undefined;
-    if (hr) {
-      const o = { v: 0 };
-      ScrollTrigger.create({
-        trigger: phone,
-        start: "top 80%",
-        once: true,
-        onEnter: () => gsap.to(o, { v: Number(hr.dataset.count), duration: 1.2, ease: "power3.out", onUpdate: () => (hr.textContent = String(Math.round(o.v))) }),
-      });
-    }
+    // The picture and the phones move at different speeds while the section passes: depth, transform only.
+    const trig = { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true };
+    gsap.fromTo(q(".nl-pat-main"), { yPercent: 3 }, { yPercent: -3, ease: "none", scrollTrigger: trig });
+    // The Taken button ticks once when the phone comes into view.
+    const tick = q(".nl-pat-main .nl-ip-btn-fill svg");
+    gsap.set(tick, { scale: 0.3, opacity: 0 });
+    ScrollTrigger.create({ trigger: q(".nl-pat-main")[0], start: "top 75%", once: true, onEnter: () => gsap.to(tick, { scale: 1, opacity: 1, duration: 0.35, delay: 0.5, ease: "nmOut" }) });
+    gsap.fromTo(q(".nl-pat-photo img"), { yPercent: -3, scale: 1.08 }, { yPercent: 3, scale: 1.08, ease: "none", scrollTrigger: trig });
   });
 
   const points = [
@@ -42,7 +36,7 @@ export function Patients() {
 
   return (
     <section ref={root} id="patients" className="nl-pat">
-      <div className="nl-wrap nl-pat-grid">
+      <div className="nl-container nl-pat-grid">
         <div className="nl-pat-copy">
           <h2 className="nl-serif nl-h2" data-rise>
             {t("site.pat.title")}
@@ -63,12 +57,18 @@ export function Patients() {
           </ul>
         </div>
         <div className="nl-pat-vis">
-          <div className="nl-pat-photo">
-            <Art name="patient-phone" width={1000} height={1250} alt={t("site.art.patient")} />
+          <div className="nl-pat-stage">
+            <div className="nl-pat-photo nl-photo">
+              <Art name="patient-phone" width={1000} height={1250} position="50% 30%" alt={t("site.art.patient")} />
+            </div>
+            <div className="nl-pat-back" aria-hidden>
+              <IPhone screen="share" />
+            </div>
+            <div className="nl-pat-main">
+              <IPhone screen="today" />
+            </div>
           </div>
-          <div className="nl-phone-wrap">
-            <PhoneScreen />
-          </div>
+          <p className="nl-pat-note">{t("site.app.sample")}</p>
         </div>
       </div>
     </section>

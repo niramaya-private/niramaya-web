@@ -1,0 +1,342 @@
+/* An iPhone in CSS. 1em = 1/25 of the phone width; set font-size on .nl-iphone to scale the whole device. */
+.nl-iphone {
+  --paper-app: #faf5f2;
+  --pink: #f9accf;
+  --blue: #5483d3;
+  position: relative;
+  box-sizing: border-box;
+  width: 25em;
+  aspect-ratio: 9 / 19.5;
+  font-size: 11.5px;
+  line-height: 1.25;
+  padding: 0.94em;
+  border-radius: 4.4em;
+  background: linear-gradient(140deg, #b9b9b2 0%, #85867f 30%, #a9a9a2 55%, #7b7c75 80%, #a6a69f 100%);
+  box-shadow: 0 3.2em 4.6em -1.6em rgba(4, 33, 29, 0.55), 0 1em 1.6em -0.6em rgba(4, 33, 29, 0.3);
+  color: #1a1a1a;
+  font-family: var(--sans);
+  text-align: left;
+}
+.nl-iphone i {
+  position: absolute;
+  width: 0.28em;
+  border-radius: 0.14em;
+  background: linear-gradient(180deg, #bdbcb6, #8a8b84);
+}
+.nl-ip-btn-l1 {
+  left: -0.26em;
+  top: 8em;
+  height: 2.2em;
+}
+.nl-ip-btn-l2 {
+  left: -0.26em;
+  top: 11.2em;
+  height: 3.4em;
+  box-shadow: 0 4.6em 0 0 #9a9b94;
+}
+.nl-ip-btn-r {
+  right: -0.26em;
+  top: 11em;
+  height: 5.4em;
+}
+/* One clipped screen. The black bezel is a spread shadow around it, so there is no second layer to leave a seam. */
+.nl-ip-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 3.45em;
+  background: var(--paper-app);
+  box-shadow: 0 0 0 0.56em #050505;
+  display: flex;
+  flex-direction: column;
+}
+.nl-ip-island {
+  position: absolute;
+  z-index: 3;
+  top: 0.9em;
+  left: 50%;
+  width: 7.7em;
+  height: 2.25em;
+  margin-left: -3.85em;
+  border-radius: 1.2em;
+  background: #000;
+}
+.nl-ip-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 3.7em;
+  padding: 0.2em 2em 0;
+}
+.nl-ip-time {
+  font-weight: 600;
+  font-size: 1.2em;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.nl-ip-sys {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.nl-ip-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0.3em 1.15em 0;
+}
+.nl-ip-title h4 {
+  margin: 0;
+  font-family: var(--font-display), var(--sans);
+  font-weight: 800;
+  font-size: 1.85em;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.nl-ip-title p {
+  margin: 0.25em 0 0;
+  font-size: 0.95em;
+  color: #6b5f57;
+}
+.nl-ip-hero {
+  margin-top: 0.85em;
+  padding: 1.05em 1.1em 1.1em;
+  border-radius: 1.6em;
+  background: var(--pink);
+}
+.nl-ip-hero-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95em;
+  font-weight: 500;
+}
+.nl-ip-fig-sm {
+  font-family: var(--mono);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.nl-ip-big {
+  margin: 0.55em 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+}
+.nl-ip-big b {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 4.1em;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.nl-ip-big small {
+  font-size: 1.15em;
+  font-weight: 500;
+}
+.nl-ip-med {
+  margin: 0.2em 0 0;
+  font-family: var(--font-display), var(--sans);
+  font-weight: 800;
+  font-size: 1.35em;
+  letter-spacing: -0.01em;
+}
+.nl-ip-btns {
+  display: flex;
+  gap: 0.6em;
+  margin-top: 0.9em;
+}
+.nl-ip-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  height: 2.9em;
+  border-radius: 999px;
+  border: 0.13em solid #1a1a1a;
+  font-weight: 600;
+  font-size: 1em;
+  white-space: nowrap;
+}
+.nl-ip-btn-fill {
+  background: #1a1a1a;
+  color: #faf5f2;
+}
+.nl-ip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 1.05em 0 0.5em;
+  font-weight: 700;
+  font-size: 1.1em;
+}
+.nl-ip-head small {
+  font-weight: 500;
+  font-size: 0.78em;
+  color: #6b5f57;
+}
+.nl-ip-rows {
+  border-radius: 1.3em;
+  background: #fffdfb;
+  border: 0.07em solid #e2d8d0;
+}
+.nl-ip-rows > div {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.7em 0.9em;
+}
+.nl-ip-rows > div + div {
+  border-top: 0.07em solid #e2d8d0;
+}
+.nl-ip-rows > div > span {
+  flex: 1;
+  min-width: 0;
+}
+.nl-ip-rows b {
+  display: block;
+  font-size: 1em;
+  font-weight: 600;
+}
+.nl-ip-rows small {
+  font-size: 0.85em;
+  color: #6b5f57;
+}
+.nl-ip-rows svg {
+  flex: none;
+}
+.nl-ip-rows > div > svg:last-child {
+  color: #8a7d74;
+}
+.nl-ip-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55em;
+}
+.nl-ip-tiles > div {
+  padding: 0.7em 0.7em 0.8em;
+  border-radius: 1.15em;
+  min-height: 6em;
+  display: flex;
+  flex-direction: column;
+}
+.nl-ip-tiles .is-blue {
+  background: var(--blue);
+  color: #fff;
+}
+.nl-ip-tiles .is-pink {
+  background: var(--pink);
+}
+.nl-ip-tiles small {
+  font-size: 0.82em;
+  font-weight: 500;
+}
+.nl-ip-tiles b {
+  margin-top: auto;
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 1.55em;
+  letter-spacing: -0.04em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.nl-ip-tiles b span {
+  font-size: 0.5em;
+  margin-left: 0.15em;
+  letter-spacing: 0;
+}
+.nl-ip-tiles i {
+  display: block;
+  height: 0.28em;
+  margin-top: 0.45em;
+  border-radius: 0.14em;
+  background: rgba(255, 255, 255, 0.35);
+}
+.nl-ip-tiles .is-pink i {
+  background: transparent;
+}
+.nl-ip-tiles u {
+  display: block;
+  height: 100%;
+  border-radius: 0.14em;
+  background: #fff;
+}
+.nl-ip-tabs {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  margin: 0.6em 0.8em 0;
+  padding: 0.35em;
+  border-radius: 2.6em;
+  background: rgba(255, 253, 251, 0.92);
+  border: 0.07em solid #e2d8d0;
+  box-shadow: 0 0.7em 1.4em -0.8em rgba(26, 26, 26, 0.35);
+}
+.nl-ip-tabs span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1em;
+  padding: 0.45em 0 0.35em;
+  border-radius: 2em;
+  color: #6b5f57;
+}
+.nl-ip-tabs span.is-on {
+  background: #f1e8e2;
+  color: #1a1a1a;
+}
+.nl-ip-tabs small {
+  font-size: 0.72em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.nl-ip-home {
+  flex: none;
+  width: 8.6em;
+  height: 0.38em;
+  margin: 0.75em auto 0.55em;
+  border-radius: 0.2em;
+  background: #1a1a1a;
+}
+
+/* share screen */
+.nl-ip-qr {
+  display: grid;
+  place-items: center;
+  margin-top: 1em;
+  padding: 1.3em 0;
+  border-radius: 1.6em;
+  background: var(--pink);
+}
+.nl-ip-qr-glyph {
+  padding: 0.7em;
+  width: 11.2em;
+  height: 11.2em;
+  box-sizing: border-box;
+  border-radius: 1em;
+  background: #fff;
+  color: #1a1a1a;
+}
+.nl-ip-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em;
+}
+.nl-ip-chips span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  height: 2.3em;
+  padding: 0 0.9em;
+  border-radius: 999px;
+  border: 0.1em solid #d9cec5;
+  font-weight: 600;
+  font-size: 0.95em;
+}
+.nl-ip-chips .is-on {
+  background: #1a1a1a;
+  border-color: #1a1a1a;
+  color: #faf5f2;
+}

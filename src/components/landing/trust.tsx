@@ -63,7 +63,7 @@ export function Trust() {
         </div>
       </div>
 
-      <div className="nl-wrap nl-trust-body">
+      <div className="nl-container nl-trust-body">
         <h2 className="nl-serif nl-h2" data-rise>
           {t("site.trust.title")}
         </h2>
@@ -71,7 +71,7 @@ export function Trust() {
           {STATS.map((s) => (
             <div key={s.key} data-rise>
               <dt>
-                <b data-count={s.n}>{s.n}</b>
+                <b className="nl-num nl-num-xl" data-count={s.n}>{s.n}</b>
                 {"unit" in s && <span>{t(s.unit)}</span>}
               </dt>
               <dd>{t(s.key)}</dd>

@@ -16,17 +16,28 @@ const LINKS = [
   { id: "privacy", key: "site.nav.privacy" },
 ] as const;
 
-/** Floating pill navigation. Logo, section links, Sign in, and the language switch at the far right. */
+/** A slim sticky bar on the page container: logo, section links, then the language switch and Sign in at the right. */
 export function Nav() {
   const { t } = useT();
   const [open, setOpen] = React.useState(false);
-  const [stuck, setStuck] = React.useState(false);
+  const [light, setLight] = React.useState(false);
 
+  // Dark glass over the hero photo, light once the page scrolls past it.
   React.useEffect(() => {
-    const on = () => setStuck(window.scrollY > 24);
+    let raf = 0;
+    const on = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const hero = document.querySelector<HTMLElement>(".nl-hero");
+        setLight(window.scrollY > (hero?.offsetHeight ?? 600) - 90);
+      });
+    };
     on();
     window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", on);
+    };
   }, []);
 
   React.useEffect(() => {
@@ -37,8 +48,8 @@ export function Nav() {
   }, [open]);
 
   return (
-    <header className={`nl-nav ${stuck ? "is-stuck" : ""}`}>
-      <nav className="nl-nav-pill" aria-label={t("site.nav.label")}>
+    <header className={`nl-nav ${light ? "is-light" : ""}`}>
+      <nav className="nl-nav-bar" aria-label={t("site.nav.label")}>
         <Link href="/" className="nl-brand" aria-label={t("site.nav.home")}>
           <Mark size={30} />
           <span className="nl-serif">{t("site.brand")}</span>
@@ -51,10 +62,10 @@ export function Nav() {
           ))}
         </ul>
         <div className="nl-nav-end">
-          <Link href="/login" className="nl-btn nl-btn-dark nl-btn-sm nl-nav-signin">
+          <Link href="/login" className={`nl-btn nl-btn-sm nl-nav-signin ${light ? "nl-btn-dark" : "nl-btn-line"}`}>
             {t("site.nav.signin")}
           </Link>
-          <LangSwitch />
+          <LangSwitch dark={!light} />
           <button type="button" className="nl-nav-burger" aria-expanded={open} aria-controls="nl-menu" aria-label={open ? t("site.nav.close") : t("site.nav.menu")} onClick={() => setOpen((v) => !v)}>
             {open ? <CloseIcon /> : <MenuIcon />}
           </button>
