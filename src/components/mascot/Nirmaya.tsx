@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 /**
  * Nirmaya, the assistant's mascot, drawn on a canvas.
  *
- * A web port of the iOS mascot engine (itself from Opni): a superellipse body with a ring at its waist,
+ * A web port of the iOS mascot engine (itself from Opni): a flat superellipse body,
  * damped springs for float, lift, squash, tilt and gaze, a blink scheduler, eyes that follow a drifting
  * gaze and a state machine that eases every pose parameter so a state change glides instead of jumping.
  * Decorative: the surrounding text carries the meaning. Under reduced motion it draws one still pose.
@@ -24,23 +24,21 @@ class Spring {
   settle() { this.v = this.target; this.vel = 0; }
 }
 
-/** Per state targets. Ring numbers are in body radii. */
+/** Per state targets. */
 interface Pose {
   expr: Expr; ears: number; focus: number; lean: number;
-  ringRx: number; ringRy: number; ringOy: number; ringAngle: number; ringGap: number; ringSpin: number;
   gaze: "wander" | "up" | "down" | "front"; question: number; zs: number; sad: number; bob: number;
 }
-const BASE = { ringRx: 1.55, ringRy: 0.32, ringOy: 0.34, ringAngle: -14 };
 const POSES: Record<NirmayaState, Pose> = {
-  idle: { expr: "neutral", ears: 0, focus: 0, lean: 0, ...BASE, ringGap: 0, ringSpin: 0.12, gaze: "wander", question: 0, zs: 0, sad: 0, bob: 0 },
-  listening: { expr: "surprised", ears: 1, focus: 1, lean: 4, ...BASE, ringGap: 0, ringSpin: 0.12, gaze: "front", question: 0, zs: 0, sad: 0, bob: 0.4 },
-  thinking: { expr: "curious", ears: 0, focus: 0.3, lean: 6, ...BASE, ringGap: 0.16, ringSpin: 1.6, gaze: "up", question: 0, zs: 0, sad: 0, bob: 0 },
-  working: { expr: "attentive", ears: 0, focus: 0.6, lean: 0, ...BASE, ringGap: 0.3, ringSpin: 2.4, gaze: "down", question: 0, zs: 0, sad: 0, bob: 0 },
-  speaking: { expr: "neutral", ears: 0, focus: 0.2, lean: 0, ...BASE, ringGap: 0, ringSpin: 0.35, gaze: "front", question: 0, zs: 0, sad: 0, bob: 1 },
-  concerned: { expr: "sad", ears: 0, focus: 0.4, lean: -6, ...BASE, ringRx: 1.4, ringGap: 0, ringSpin: 0.05, gaze: "front", question: 0, zs: 0, sad: 1, bob: 0 },
-  done: { expr: "happy", ears: 0, focus: 0, lean: 0, ...BASE, ringGap: 0, ringSpin: 0.2, gaze: "front", question: 0, zs: 0, sad: 0, bob: 0 },
-  sleeping: { expr: "sleepy", ears: 0, focus: 0, lean: 0, ringRx: 1.15, ringRy: 0.2, ringOy: 0.78, ringAngle: -4, ringGap: 0, ringSpin: 0.04, gaze: "front", question: 0, zs: 1, sad: 0, bob: 0 },
-  error: { expr: "confused", ears: 0, focus: 0, lean: 8, ...BASE, ringGap: 0, ringSpin: 0.05, gaze: "wander", question: 1, zs: 0, sad: 0, bob: 0 },
+  idle: { expr: "neutral", ears: 0, focus: 0, lean: 0, gaze: "wander", question: 0, zs: 0, sad: 0, bob: 0 },
+  listening: { expr: "surprised", ears: 1, focus: 1, lean: 4, gaze: "front", question: 0, zs: 0, sad: 0, bob: 0.4 },
+  thinking: { expr: "curious", ears: 0, focus: 0.3, lean: 6, gaze: "up", question: 0, zs: 0, sad: 0, bob: 0 },
+  working: { expr: "attentive", ears: 0, focus: 0.6, lean: 0, gaze: "down", question: 0, zs: 0, sad: 0, bob: 0 },
+  speaking: { expr: "neutral", ears: 0, focus: 0.2, lean: 0, gaze: "front", question: 0, zs: 0, sad: 0, bob: 1 },
+  concerned: { expr: "sad", ears: 0, focus: 0.4, lean: -6, gaze: "front", question: 0, zs: 0, sad: 1, bob: 0 },
+  done: { expr: "happy", ears: 0, focus: 0, lean: 0, gaze: "front", question: 0, zs: 0, sad: 0, bob: 0 },
+  sleeping: { expr: "sleepy", ears: 0, focus: 0, lean: 0, gaze: "front", question: 0, zs: 1, sad: 0, bob: 0 },
+  error: { expr: "confused", ears: 0, focus: 0, lean: 8, gaze: "wander", question: 1, zs: 0, sad: 0, bob: 0 },
 };
 
 const ease = (cur: number, to: number, tau: number, dt: number) => cur + (to - cur) * (1 - Math.exp(-dt / tau));
@@ -48,8 +46,8 @@ const ease = (cur: number, to: number, tau: number, dt: number) => cur + (to - c
 interface Engine {
   t: number; last: number; state: NirmayaState; prevState: NirmayaState | null;
   float: number; lift: Spring; squash: Spring; tilt: Spring; gx: Spring; gy: Spring; eyeBob: Spring; flip: number;
-  p: { ears: number; focus: number; lean: number; ringRx: number; ringRy: number; ringOy: number; ringAngle: number; ringGap: number; question: number; zs: number; sad: number };
-  ringPhase: number; spin: number; blinkAt: number; blinkStart: number; blink: number;
+  p: { ears: number; focus: number; lean: number; question: number; zs: number; sad: number };
+  blinkAt: number; blinkStart: number; blink: number;
   gazeAt: number; wx: number; wy: number; quirkAt: number; quirkUntil: number; quirk: "" | "glance" | "wink" | "hop";
   expr: Expr; prevExpr: Expr; exprMix: number; sparks: { a: number; life: number; d: number }[];
 }
@@ -59,8 +57,8 @@ function newEngine(state: NirmayaState): Engine {
     t: 0, last: 0, state, prevState: null, float: 0,
     lift: new Spring(0, 160, 12), squash: new Spring(0, 220, 9), tilt: new Spring(0, 110, 12),
     gx: new Spring(0, 90, 14), gy: new Spring(0, 90, 14), eyeBob: new Spring(0, 260, 14), flip: 0,
-    p: { ears: 0, focus: 0, lean: 0, ringRx: 1.55, ringRy: 0.32, ringOy: 0.34, ringAngle: -14, ringGap: 0, question: 0, zs: 0, sad: 0 },
-    ringPhase: 0, spin: 0.12, blinkAt: 1.5, blinkStart: -9, blink: 0,
+    p: { ears: 0, focus: 0, lean: 0, question: 0, zs: 0, sad: 0 },
+    blinkAt: 1.5, blinkStart: -9, blink: 0,
     gazeAt: 0, wx: 0, wy: 0, quirkAt: 4, quirkUntil: 0, quirk: "",
     expr: POSES[state].expr, prevExpr: POSES[state].expr, exprMix: 1, sparks: [],
   };
@@ -89,12 +87,8 @@ function step(e: Engine, now: number, still: boolean) {
   const P = e.p, tau = 0.22;
   P.ears = ease(P.ears, pose.ears, tau, dt); P.focus = ease(P.focus, pose.focus, tau, dt);
   P.lean = ease(P.lean, pose.lean, tau, dt);
-  P.ringRx = ease(P.ringRx, pose.ringRx, tau, dt); P.ringRy = ease(P.ringRy, pose.ringRy, tau, dt);
-  P.ringOy = ease(P.ringOy, pose.ringOy, tau, dt); P.ringAngle = ease(P.ringAngle, pose.ringAngle, tau, dt);
-  P.ringGap = ease(P.ringGap, pose.ringGap, tau, dt); P.question = ease(P.question, pose.question, tau, dt);
+  P.question = ease(P.question, pose.question, tau, dt);
   P.zs = ease(P.zs, pose.zs, 0.4, dt); P.sad = ease(P.sad, pose.sad, tau, dt);
-  e.spin = ease(e.spin, pose.ringSpin, 0.3, dt);
-  e.ringPhase = (e.ringPhase + e.spin * dt) % 1;
   e.exprMix = Math.min(1, e.exprMix + dt / 0.28);
 
   // float and syllable-like bob
@@ -148,9 +142,11 @@ function step(e: Engine, now: number, still: boolean) {
 
 // colours
 // The mascot is drawn on a canvas, so its palette is named here: the landing page greens, mint, paper and saffron.
-interface Look { body: [string, string, string]; rim: string; eye: string; glow: string; ring: string; ringGlow: string; accent: string; blush: string; gloss: number }
-/** Deep pine body with a mint rim light and a glossy highlight, warm paper eyes that glow, a mint orbit, a saffron cross. */
-const LOOK: Look = { body: ["#0F5A4E", "#09403A", "#052420"], rim: "#62EBB3", eye: "#F6F5EF", glow: "#F6F5EF", ring: "#B9F5DB", ringGlow: "#62EBB3", accent: "#F2B84B", blush: "rgba(255,138,101,0.55)", gloss: 0.28 };
+/** The mascot is flat and 2D: solid shapes, no gradients, no glow. Every colour lives here: mint body, deep pine features, coral cheeks, one saffron accent. */
+const BODY = "#6BE3B2";
+const FEATURE = "#07342E";
+const CHEEK = "rgba(255,138,101,0.4)";
+const ACCENT = "#E0A030";
 
 function bodyPts(cx: number, cy: number, R: number, sq: number, t: number) {
   const out: [number, number][] = [];
@@ -183,7 +179,7 @@ function rrect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
 
 function drawEye(ctx: CanvasRenderingContext2D, expr: Expr, side: number, x: number, y: number, w: number, h: number, fore: number, blink: number, lean: number) {
   const W = w * fore;
-  ctx.fillStyle = LOOK.eye; ctx.strokeStyle = LOOK.eye;
+  ctx.fillStyle = FEATURE; ctx.strokeStyle = FEATURE;
   const rot = (deg: number, draw: () => void) => {
     ctx.save(); ctx.translate(x, y); ctx.rotate((deg * Math.PI) / 180); ctx.translate(-x, -y); draw(); ctx.restore();
   };
@@ -219,15 +215,6 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
   const mark = light ? "#0C4A41" : "#E9F6F0";
 
   const pts = bodyPts(cx, cy, R, sq, e.t);
-  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-  const bx = Math.min(...xs), by = Math.min(...ys), bw = Math.max(...xs) - bx, bh = Math.max(...ys) - by;
-  const ang = ((135 + Math.sin(e.t * 0.35) * 12 + e.gx.v * 10) * Math.PI) / 180;
-  const dx = Math.cos(ang) * 0.5, dy = Math.sin(ang) * 0.5;
-  const grad = (ox: number, oy: number, w: number, h: number) => {
-    const g = ctx.createLinearGradient(ox + (0.5 - dx) * w, oy + (0.5 - dy) * h, ox + (0.5 + dx) * w, oy + (0.5 + dy) * h);
-    g.addColorStop(0, LOOK.body[0]); g.addColorStop(0.5, LOOK.body[1]); g.addColorStop(1, LOOK.body[2]);
-    return g;
-  };
   const tiltAbout = () => { ctx.translate(cx, cy + R); ctx.rotate((tiltDeg * Math.PI) / 180); ctx.translate(-cx, -(cy + R)); };
 
   // ears, behind the body
@@ -240,8 +227,8 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
       ctx.beginPath(); ctx.moveTo(-wid, 0);
       ctx.bezierCurveTo(-wid, -len * 0.7, -wid * 0.4, -len, 0, -len);
       ctx.bezierCurveTo(wid * 0.4, -len, wid, -len * 0.7, wid, 0); ctx.closePath();
-      ctx.fillStyle = grad(-wid, -len, wid * 2, Math.max(len, 0.01)); ctx.fill();
-      ctx.globalAlpha = 0.35; ctx.fillStyle = LOOK.body[2];
+      ctx.fillStyle = BODY; ctx.fill();
+      ctx.globalAlpha = 0.25; ctx.fillStyle = FEATURE;
       ctx.beginPath(); ctx.moveTo(-wid * 0.5, -len * 0.1);
       ctx.bezierCurveTo(-wid * 0.5, -len * 0.6, -wid * 0.2, -len * 0.8, 0, -len * 0.8);
       ctx.bezierCurveTo(wid * 0.2, -len * 0.8, wid * 0.5, -len * 0.6, wid * 0.5, -len * 0.1); ctx.closePath(); ctx.fill();
@@ -249,55 +236,12 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
     }
   }
 
-  // ring geometry
-  const rx = R * P.ringRx * (1 + P.ears * 0.14), ry = Math.max(0.5, R * P.ringRy * (1 + P.ears * 0.5) * (1 + e.eyeBob.v * 0.35));
-  const rcy = cy + R * P.ringOy;
-  const rAng = ((P.ringAngle + tiltDeg * 0.8 + Math.sin(e.t * 0.4) * 4) * Math.PI) / 180;
-  const ringPath = (clipFront: boolean) => {
-    ctx.save();
-    ctx.translate(cx, rcy); ctx.rotate(rAng);
-    if (clipFront) { ctx.beginPath(); ctx.rect(-R * 4, 0, R * 8, R * 4); ctx.clip(); }
-    ctx.strokeStyle = LOOK.ring; ctx.lineWidth = R * 0.075; ctx.lineCap = "round";
-    ctx.shadowColor = LOOK.ringGlow; ctx.shadowBlur = R * (clipFront ? 0.3 : 0.16);
-    ctx.globalAlpha = clipFront ? 1 : 0.55;
-    const a0 = e.ringPhase * Math.PI * 2;
-    const span = (1 - P.ringGap) * Math.PI * 2;
-    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, a0, a0 + span); ctx.stroke();
-    ctx.restore();
-  };
-  // contact shadow on paper, a mint glow on pine: it shrinks as the body floats up
-  {
-    const lift = Math.max(0, -(e.float + e.lift.v * 0.9)) / 40;
-    const gy2 = cy + R * 1.2 * (1 - sq), gr = R * (1.05 - lift * 0.35);
-    const g = ctx.createRadialGradient(cx, gy2, 0, cx, gy2, gr);
-    g.addColorStop(0, light ? "rgba(4,33,29,0.28)" : "rgba(98,235,179,0.4)"); g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.save(); ctx.translate(cx, gy2); ctx.scale(1, 0.22); ctx.translate(-cx, -gy2); ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(cx, gy2, gr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-  }
-  ringPath(false);
-
-  // body
+  // body: one solid shape, a flat face patch where the look has one, and a tiny saffron cross
   ctx.save(); tiltAbout();
-  smooth(ctx, pts); ctx.fillStyle = grad(bx, by, bw, bh); ctx.fill();
-  // a soft rim light on the upper left, a faint bounce on the lower right, and a glossy highlight
-  ctx.save(); smooth(ctx, pts); ctx.clip();
-  const rim = ctx.createLinearGradient(bx, by, bx + bw * 0.75, by + bh * 0.75);
-  rim.addColorStop(0, LOOK.rim); rim.addColorStop(0.5, "rgba(0,0,0,0)");
-  ctx.strokeStyle = rim; ctx.lineWidth = R * 0.16; ctx.globalAlpha = 0.85; smooth(ctx, pts); ctx.stroke();
-  const bounce = ctx.createLinearGradient(bx + bw, by + bh, bx + bw * 0.3, by + bh * 0.3);
-  bounce.addColorStop(0, LOOK.rim); bounce.addColorStop(0.35, "rgba(0,0,0,0)");
-  ctx.strokeStyle = bounce; ctx.lineWidth = R * 0.1; ctx.globalAlpha = 0.28; smooth(ctx, pts); ctx.stroke();
-  ctx.globalAlpha = 1;
-  const gl = ctx.createRadialGradient(cx - R * 0.42, cy - R * 0.55, 0, cx - R * 0.42, cy - R * 0.55, R * 0.62);
-  gl.addColorStop(0, `rgba(255,255,255,${LOOK.gloss})`); gl.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.save(); ctx.translate(cx - R * 0.42, cy - R * 0.55); ctx.scale(1.25, 0.8); ctx.translate(-(cx - R * 0.42), -(cy - R * 0.55));
-  ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx - R * 0.42, cy - R * 0.55, R * 0.62, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-  ctx.restore();
-  // a tiny cross, the clinic's mark, on the forehead
-  ctx.fillStyle = LOOK.accent; ctx.globalAlpha = 0.95;
-  { const ax = cx + R * 0.5, ay = cy - R * 0.62, a = R * 0.07, b = R * 0.022;
-    rrect(ctx, ax - a, ay - b, a * 2, b * 2, b); ctx.fill(); rrect(ctx, ax - b, ay - a, b * 2, a * 2, b); ctx.fill(); }
-  ctx.globalAlpha = 1;
+  smooth(ctx, pts); ctx.fillStyle = BODY; ctx.fill();
+  ctx.fillStyle = ACCENT;
+  const ax = cx + R * 0.5, ay = cy - R * 0.62, a = R * 0.07, b = R * 0.024;
+  rrect(ctx, ax - a, ay - b, a * 2, b * 2, b); ctx.fill(); rrect(ctx, ax - b, ay - a, b * 2, a * 2, b); ctx.fill();
   ctx.restore();
 
   // face, clipped to the body
@@ -311,7 +255,6 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
   const fore = (s: number) => Math.min(1, Math.max(0.35, 1 - Math.pow(Math.abs((ex + s * spacing) / R), 2.2) * 0.55));
   const pairs: [Expr, number][] = e.exprMix < 1 && e.prevExpr !== e.expr ? [[e.prevExpr, 1 - e.exprMix], [e.expr, e.exprMix]] : [[e.expr, 1]];
   const winking = e.quirk === "wink";
-  ctx.shadowColor = LOOK.glow; ctx.shadowBlur = R * 0.22;
   for (const [ex2, wgt] of pairs) {
     ctx.globalAlpha = wgt;
     for (const s of [-1, 1]) {
@@ -319,14 +262,14 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
       drawEye(ctx, kind, s, cx + ex + s * spacing, eyeY, ew, eh, fore(s), e.blink, gx * 10);
     }
   }
-  ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
-  // blush when happy, soft brows when focused
-  if (e.expr === "happy") {
-    ctx.fillStyle = LOOK.blush;
+  ctx.globalAlpha = 1;
+  // cheeks, and soft brows when focused
+  if (e.expr !== "sad" && e.expr !== "sleepy") {
+    ctx.fillStyle = CHEEK;
     for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(cx + ex + s * spacing * 1.25, eyeY + eh * 0.75, ew * 0.9, ew * 0.4, 0, 0, Math.PI * 2); ctx.fill(); }
   }
   if (P.focus > 0.05 && !["happy", "sleepy"].includes(e.expr)) {
-    ctx.strokeStyle = LOOK.eye; ctx.globalAlpha = 0.9 * Math.min(1, P.focus); ctx.lineWidth = R * 0.045; ctx.lineCap = "round";
+    ctx.strokeStyle = FEATURE; ctx.globalAlpha = 0.9 * Math.min(1, P.focus); ctx.lineWidth = R * 0.045; ctx.lineCap = "round";
     for (const s of [-1, 1]) {
       const px = cx + ex + s * spacing, by2 = eyeY - eh * 0.62 - R * (0.05 + 0.05 * P.focus), bw2 = ew * 1.25;
       ctx.beginPath(); ctx.moveTo(px - bw2, by2 + (s > 0 ? -R * 0.025 : R * 0.02));
@@ -335,9 +278,6 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
     ctx.globalAlpha = 1;
   }
   ctx.restore();
-
-  // front half of the ring passes over the body
-  ringPath(true);
 
   // error question mark
   if (P.question > 0.01) {
@@ -357,7 +297,7 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
   // sparkles after done
   for (const s of e.sparks) {
     const d = R * 1.1 + s.d * u;
-    ctx.fillStyle = light ? `rgba(30,156,132,${s.life})` : `rgba(255,255,255,${s.life})`;
+    ctx.fillStyle = ACCENT; ctx.globalAlpha = s.life;
     ctx.beginPath(); ctx.arc(cx + Math.cos(s.a) * d, cy + Math.sin(s.a) * d, R * 0.05 * s.life + 0.4, 0, Math.PI * 2); ctx.fill();
   }
 }
