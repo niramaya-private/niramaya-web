@@ -148,12 +148,15 @@ html[lang="hi"] .nl .nl-serif {
     display: grid;
   }
 }
+.nl-nav .nl-nav-burger {
+  order: 3;
+}
 @media (max-width: 640px) {
   .nl-nav-pill {
     padding-left: 12px;
     gap: 8px;
   }
-  .nl-nav-signin {
+  .nl-nav .nl-nav-signin {
     display: none;
   }
   .nl-brand {
@@ -211,7 +214,9 @@ html[lang="hi"] .nl .nl-serif {
   align-items: center;
 }
 .nl-hero h1 {
-  font-size: clamp(42px, 5.2vw, 82px);
+  font-size: clamp(40px, 4.5vw, 70px);
+  line-height: 1.06;
+  padding-bottom: 0.08em;
   color: #f4fbf7;
   text-wrap: balance;
 }
@@ -237,7 +242,7 @@ html[lang="hi"] .nl .nl-serif {
   color: var(--mint);
 }
 .nl-hero-sub {
-  margin-top: 28px;
+  margin-top: 24px;
   max-width: 50ch;
   font-size: 19px;
   line-height: 1.6;
@@ -738,6 +743,31 @@ html[lang="hi"] .nl .nl-serif {
   transform-origin: left;
   transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
 }
+.nl-hold-state {
+  display: grid;
+}
+.nl-hold-state > span {
+  grid-area: 1 / 1;
+  justify-self: end;
+}
+.nl-hold-signed {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.nl-flow-panel.is-active .nl-hold-signed {
+  opacity: 1;
+  transition-delay: 2.1s;
+}
+.nl-flow-panel.is-active .nl-hold-draft {
+  opacity: 0;
+  transition: opacity 0.2s 2.1s;
+}
+.nl-flow-inline .nl-hold-signed {
+  opacity: 1;
+}
+.nl-flow-inline .nl-hold-draft {
+  opacity: 0;
+}
 .nl-flow-panel.is-active .nl-hold-fill,
 .nl-flow-inline .nl-hold-fill {
   transform: scaleX(1);
@@ -1061,12 +1091,14 @@ html[lang="hi"] .nl .nl-serif {
   }
 }
 @media (max-width: 640px) {
-  .nl-phone-wrap {
-    width: 60%;
-    bottom: -8%;
+  .nl-pat-photo {
+    width: 84%;
   }
-  .nl-pat-vis {
-    margin-bottom: 60px;
+  .nl-phone-wrap {
+    position: relative;
+    bottom: auto;
+    width: 76%;
+    margin: -210px 0 0 auto;
   }
 }
 
@@ -1244,7 +1276,7 @@ html[lang="hi"] .nl .nl-serif {
   height: 0.62em;
   overflow: hidden;
   text-align: center;
-  font-size: clamp(88px, 21vw, 320px);
+  font-size: clamp(80px, 17vw, 270px);
   line-height: 0.95;
   color: rgba(233, 246, 240, 0.07);
   user-select: none;

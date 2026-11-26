@@ -197,13 +197,20 @@ export function ChatMock() {
 }
 
 /** Hold to sign: the bar fills while the button is held. Here it is driven by the page, not by the visitor. */
-export function HoldCard({ signed = false }: { signed?: boolean }) {
+export function HoldCard() {
   const { t } = useT();
   return (
     <div className="nl-ui nl-hold">
       <div className="nl-ui-title">
         <span>{t("site.mock.hold.title")}</span>
-        <StateChip kind={signed ? "ok" : "draft"} label={signed ? t("site.mock.confirmed") : t("site.mock.draft")} />
+        <span className="nl-hold-state">
+          <span className="nl-hold-draft">
+            <StateChip kind="draft" label={t("site.mock.draft")} />
+          </span>
+          <span className="nl-hold-signed">
+            <StateChip kind="ok" label={t("site.mock.confirmed")} />
+          </span>
+        </span>
       </div>
       <ul>
         <li>{t("site.mock.hold.l1")}</li>

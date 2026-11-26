@@ -47,10 +47,7 @@
 .nl *::after {
   box-sizing: border-box;
 }
-.nl h1,
-.nl h2,
-.nl h3,
-.nl p {
+:where(.nl) :is(h1, h2, h3, p, ul, ol, dl, dd) {
   margin: 0;
 }
 .nl {
@@ -68,7 +65,7 @@ html:has(.nl) {
     scroll-behavior: auto;
   }
 }
-.nl a {
+.nl :where(a) {
   color: inherit;
   text-decoration: none;
 }

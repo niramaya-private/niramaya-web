@@ -18,6 +18,12 @@ export interface OtpInputProps {
 }
 
 export function OtpInput({ value, onChange, onComplete, disabled, invalid, id = "login-code", describedBy }: OtpInputProps) {
+  const input = React.useRef<HTMLInputElement>(null);
+  // A failed try disables the field while it is checked; give focus back so the next try can be typed at once.
+  React.useEffect(() => {
+    if (!disabled) input.current?.focus();
+  }, [disabled]);
+
   function handle(e: React.ChangeEvent<HTMLInputElement>) {
     const next = e.target.value.replace(/\D/g, "").slice(0, 6);
     onChange(next);
@@ -26,6 +32,7 @@ export function OtpInput({ value, onChange, onComplete, disabled, invalid, id = 
   return (
     <div className="nl-otp">
       <input
+        ref={input}
         id={id}
         type="text"
         inputMode="numeric"

@@ -37,7 +37,7 @@ function Visual({ id }: { id: (typeof STEPS)[number] }) {
     );
   return (
     <div className="nl-vis nl-vis-pad">
-      <HoldCard signed />
+      <HoldCard />
     </div>
   );
 }
