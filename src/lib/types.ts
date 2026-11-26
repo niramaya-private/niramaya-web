@@ -56,8 +56,8 @@ export interface RosterRow {
   vitals: Record<string, RosterVital | null | undefined>;
   adherence_7d: number | null; open_flags: number | null; last_consult_at: string | null;
 }
-export interface MonitoringPoint { t?: string; day?: string; value: number; value2?: number | null }
-export interface MonitoringSeries { type: string; unit: string; source: string | null; last_synced_at: string | null; points: MonitoringPoint[] }
+export interface MonitoringPoint { t?: string; day?: string; measured_at?: string; flag?: string; value: number; value2?: number | null }
+export interface MonitoringSeries { type: string; unit: string; source: string | string[] | null; last_synced_at: string | null; points: MonitoringPoint[] }
 export interface PatientMessage { id: string; title: string; body: string; kind: "note" | "reminder" | "followup"; status: "sent" | "read"; created_at: string; read_at?: string | null }
 export type KbKind = "rule" | "protocol" | "note";
 export interface KbEntry { id: string; title: string; body: string; kind: KbKind; tags: string[]; enabled: boolean; created_at?: string }

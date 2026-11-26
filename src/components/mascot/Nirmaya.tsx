@@ -209,7 +209,7 @@ function drawEye(ctx: CanvasRenderingContext2D, expr: Expr, side: number, x: num
 function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boolean) {
   const S = side;
   ctx.clearRect(0, 0, S, S);
-  const R = S * 0.27, u = R / 46.3;
+  const R = S * 0.29, u = R / 46.3;
   const P = e.p;
   const cx = S / 2, cy = S / 2 + (e.float + e.lift.v * 0.9) * u - R * 0.05;
   const sq = e.squash.v * 0.06;

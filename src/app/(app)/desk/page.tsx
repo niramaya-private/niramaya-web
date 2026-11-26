@@ -84,7 +84,7 @@ export default function Desk() {
   return (
     <>
       <header className="mb-22 flex flex-wrap items-center gap-x-22 gap-y-10">
-        <Nirmaya state={busy ? "working" : mood} size={112} />
+        <Nirmaya state={busy ? "working" : mood} size={136} />
         <div className="min-w-0">
           <p className="m-0 font-sans text-body-s text-dim-2">{today}</p>
           <h1 className="m-0 font-disp text-h2 leading-[1.05] tracking-disp sm:text-h1">{greet}{user?.name ? `, ${user.name}` : ""}</h1>
@@ -118,11 +118,11 @@ export default function Desk() {
             <div className="flex items-center gap-14"><Nirmaya state={online ? "idle" : "sleeping"} size={64} /><Helper>{t("desk.waiting_empty_long")}</Helper></div>
           ) : (
             <div>
-              {waiters.map((w, i) => (
+              {waiters.map((w) => (
                 <Row key={w.patient_id} className={w.live ? "reveal-in" : undefined}>
                   <span aria-hidden className="grid h-chip w-chip place-items-center rounded-pill border-panel border-ink font-num text-caption uppercase">{w.name.slice(0, 1)}</span>
                   <RowName name={w.name} href={`/patients/${w.patient_id}`}
-                    sub={[w.age ? t("desk.age", { age: w.age }) : null, w.reason, t("desk.since", { time: hhmm(w.since) }) + (i === 0 ? `, ${t("desk.minutes_first", { n: minutes })}` : "")].filter(Boolean).join(" · ")} />
+                    sub={[w.age ? t("desk.age", { age: w.age }) : null, w.reason, t("desk.since", { time: hhmm(w.since) })].filter(Boolean).join(" · ")} />
                   <span className="flex flex-wrap justify-end gap-8 max-sm:col-span-full max-sm:justify-start">
                     <Button disabled={busy} onClick={() => startConsult(w.patient_id)}>{t("desk.start_consult")}</Button>
                     <Link href={`/patients/${w.patient_id}`} className="inline-flex items-center rounded-pill border-panel border-ink px-14 py-8 font-sans text-caption font-semibold text-ink no-underline transition-colors duration-hover ease-out hover:bg-ink-wash">{t("desk.open_chart")}</Link>
