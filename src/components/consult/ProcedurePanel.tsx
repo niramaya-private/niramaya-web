@@ -8,6 +8,7 @@ import { Badge, Button, Card, ErrorNote, Notice, SeverityBanner, SourceChip } fr
 import { Input } from "@/components/shadcn/input";
 import {Field, Select} from "@/components/app/form";
 import { Textarea } from "@/components/shadcn/textarea";
+import { appendText, WithDictate } from "@/components/app/DictateButton";
 import { Helper, SectionLabel } from "@/components/app/primitives";
 
 const AREAS = ["head", "eye", "ear", "nose", "mouth", "neck", "chest", "heart", "lung", "abdomen", "back", "spine", "pelvis", "shoulder", "arm", "elbow", "wrist", "hand", "hip", "thigh", "knee", "leg", "ankle", "foot", "skin", "other"];
@@ -108,7 +109,9 @@ export function ProcedurePanel({ consultId, patientId, enabled, onChange }: { co
               ) : (
                 <div className="mt-10 flex flex-wrap items-start gap-10">
                   <div className="min-w-[16rem] flex-1">
-                    <Textarea aria-label={t("proc.reason")} rows={2} placeholder={t("proc.reason_ph")} value={reasons[f.key] ?? ""} onChange={(e) => setReasons({ ...reasons, [f.key]: e.target.value })} className="px-18 py-10 text-body-s" />
+                    <WithDictate onText={(x) => setReasons({ ...reasons, [f.key]: appendText(reasons[f.key] ?? "", x) })}>
+                      <Textarea aria-label={t("proc.reason")} rows={2} placeholder={t("proc.reason_ph")} value={reasons[f.key] ?? ""} onChange={(e) => setReasons({ ...reasons, [f.key]: e.target.value })} className="px-18 py-10 pr-[44px] text-body-s" />
+                    </WithDictate>
                   </div>
                   <Button variant="ghost" disabled={busy || (reasons[f.key] ?? "").trim().length < 10} onClick={() => record(f)}>{t("proc.record")}</Button>
                 </div>)}

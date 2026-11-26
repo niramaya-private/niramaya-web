@@ -800,5 +800,7 @@
   "assistant.mic_resume": "Resume speaking",
   "assistant.mic_cancel": "Cancel without sending",
   "assistant.reply_lang": "Language of the answer",
-  "assistant.lang_auto": "Auto"
+  "assistant.lang_auto": "Auto",
+  "dictate.start": "Dictate",
+  "dictate.use": "Use this"
 }

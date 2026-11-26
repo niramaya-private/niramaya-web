@@ -5,7 +5,7 @@ import { useT } from "@/i18n";
 import { REPLY_LANGUAGES } from "@/lib/script-lang";
 import { Select } from "@/components/app/form";
 import { Icon } from "@/components/app/icons";
-import type { DictationStatus } from "./useDictation";
+import type { DictationStatus } from "@/lib/use-dictation";
 
 /**
  * The one question bar: type or speak. Enter sends, Shift+Enter makes a new line. While recording the mic becomes Pause

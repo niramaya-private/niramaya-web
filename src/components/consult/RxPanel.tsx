@@ -7,6 +7,7 @@ import { Badge, Button, Card, ErrorNote, HoldButton, Notice, StateBadge } from "
 import { Input } from "@/components/shadcn/input";
 import {Field, Select} from "@/components/app/form";
 import { Textarea } from "@/components/shadcn/textarea";
+import { appendText, DictateButton } from "@/components/app/DictateButton";
 import { Helper, SectionLabel } from "@/components/app/primitives";
 import { cn } from "@/lib/utils";
 import { MedicineEditor } from "./MedicineEditor";
@@ -66,10 +67,10 @@ export function RxPanel({ consultId, enabled, procedureBlocked = false }: { cons
       <MedicineEditor meds={items} disabled={!draft} onChange={(m) => { setItems(m); setDirty(true); }} />
       {draft && (
         <div className="mt-18 flex flex-col gap-14">
-          <Field id="rx-advice" label={t("rx.advice")}>
+          <Field id="rx-advice" action={<DictateButton onText={(x) => { setPlan({ ...plan, advice: lines(appendText(plan.advice.join("\n"), x, "\n")) }); setDirty(true); }} />} label={t("rx.advice")}>
             <Textarea id="rx-advice" rows={2} value={plan.advice.join("\n")} onChange={(e) => { setPlan({ ...plan, advice: lines(e.target.value) }); setDirty(true); }} />
           </Field>
-          <Field id="rx-tests" label={t("rx.tests")}>
+          <Field id="rx-tests" action={<DictateButton onText={(x) => { setPlan({ ...plan, tests: lines(appendText(plan.tests.join("\n"), x, "\n")) }); setDirty(true); }} />} label={t("rx.tests")}>
             <Textarea id="rx-tests" rows={2} value={plan.tests.join("\n")} onChange={(e) => { setPlan({ ...plan, tests: lines(e.target.value) }); setDirty(true); }} />
           </Field>
           <div className="flex items-center gap-12">
@@ -108,7 +109,7 @@ export function RxPanel({ consultId, enabled, procedureBlocked = false }: { cons
                   <span className="font-semibold">{a.drug}{a.other ? ` + ${a.other}` : ""}</span><span className="font-num text-micro uppercase tracking-micro text-dim-2">{a.code}</span></div>
                 <p className="m-0 mt-6">{a.message}</p>
                 {a.requires_ack && (
-                  <Field id={`ack-${a.key}`} label={t("rx.reason")} className="mt-10">
+                  <Field id={`ack-${a.key}`} action={<DictateButton onText={(x) => setAcks({ ...acks, [a.key]: appendText(acks[a.key] ?? "", x) })} />} label={t("rx.reason")} className="mt-10">
                     <Textarea id={`ack-${a.key}`} className="px-18 py-10 text-body-s" rows={2} value={acks[a.key] ?? ""}
                       onChange={(e) => setAcks({ ...acks, [a.key]: e.target.value })} />
                   </Field>)}

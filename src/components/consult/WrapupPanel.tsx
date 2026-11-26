@@ -6,6 +6,7 @@ import { useT } from "@/i18n";
 import { Badge, Button, ErrorNote } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { Textarea } from "@/components/shadcn/textarea";
+import { appendText, WithDictate } from "@/components/app/DictateButton";
 import { Icon } from "@/components/app/icons";
 import { Helper, Panel, Skeleton } from "@/components/app/primitives";
 import { Nirmaya } from "@/components/mascot/Nirmaya";
@@ -95,7 +96,7 @@ export function WrapupPanel({ consultId, patientId }: { consultId: string; patie
           {w.draft_message && !skipped && !sent && (
             <div>
               <label htmlFor="wrapup-msg" className="mb-4 flex items-center gap-8 font-sans text-caption font-semibold text-dim-2">{t("wrapup.message")} <Badge tone="draft">{t("chart.state.draft")}</Badge></label>
-              <Textarea id="wrapup-msg" rows={5} value={msg} onChange={(e) => setMsg(e.target.value)} />
+              <WithDictate onText={(x) => setMsg(appendText(msg, x))}><Textarea id="wrapup-msg" rows={5} className="pr-[44px]" value={msg} onChange={(e) => setMsg(e.target.value)} /></WithDictate>
               {error && <div className="mt-10"><ErrorNote message={error} /></div>}
               <div className="mt-12 flex flex-wrap gap-10"><Button disabled={busy || !msg.trim()} onClick={send}>{t("update.action")}</Button><Button variant="ghost" onClick={() => setSkipped(true)}>{t("wrapup.skip")}</Button></div>
             </div>)}

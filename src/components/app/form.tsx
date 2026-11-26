@@ -29,6 +29,7 @@ export function Field({
   label,
   helper,
   hint,
+  action,
   error,
   className,
   children,
@@ -45,6 +46,8 @@ export function Field({
   error?: React.ReactNode;
   /** A short mono note to the right of the label. */
   hint?: React.ReactNode;
+  /** A small control in the label row, such as a dictate button. */
+  action?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -66,6 +69,7 @@ export function Field({
           {label}
         </Label>
         {hint ? <span className="font-sans text-caption text-dim-2">{hint}</span> : null}
+        {action ? <span className="-my-4 ml-auto">{action}</span> : null}
       </div>
       {control}
       {error ? (

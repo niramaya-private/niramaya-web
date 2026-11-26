@@ -8,6 +8,7 @@ import { useToast } from "@/components/ui/Toast";
 import { Input } from "@/components/shadcn/input";
 import { Textarea } from "@/components/shadcn/textarea";
 import { Field, Select } from "@/components/app/form";
+import { appendText, DictateButton } from "@/components/app/DictateButton";
 import { Modal, Notice } from "@/components/app/primitives";
 
 /** Push a note, a reminder or a follow up to the patient's app. Needs an active write grant: the API says so if not. */
@@ -47,8 +48,8 @@ export function SendUpdateModal({ patientId, patientName, open, onClose, onSent,
             <option value="note">{t("update.kind.note")}</option><option value="reminder">{t("update.kind.reminder")}</option><option value="followup">{t("update.kind.followup")}</option>
           </Select>
         </Field>
-        <Field id="upd-title" label={t("update.field_title")}><Input id="upd-title" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
-        <Field id="upd-body" label={t("update.field_body")}><Textarea id="upd-body" rows={5} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
+        <Field id="upd-title" action={<DictateButton onText={(x) => setTitle(appendText(title, x))} />} label={t("update.field_title")}><Input id="upd-title" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
+        <Field id="upd-body" action={<DictateButton onText={(x) => setBody(appendText(body, x))} />} label={t("update.field_body")}><Textarea id="upd-body" rows={5} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
         {error && <Notice title={error} />}
       </form>
     </Modal>

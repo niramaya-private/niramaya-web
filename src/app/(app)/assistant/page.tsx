@@ -14,7 +14,7 @@ import { Nirmaya, type NirmayaState } from "@/components/mascot/Nirmaya";
 import { Icon, type IconName } from "@/components/app/icons";
 import { Helper } from "@/components/app/primitives";
 import { AssistantBar } from "./_components/AssistantBar";
-import { useDictation } from "./_components/useDictation";
+import { dictationProblemKey, useDictation } from "@/lib/use-dictation";
 import { languageOfText, REPLY_LANGUAGES } from "@/lib/script-lang";
 import { useSpeech } from "./_components/useSpeech";
 import { Switch } from "@/components/app/Switch";
@@ -91,10 +91,6 @@ function StepList({ steps, live }: { steps: Step[]; live: boolean }) {
   );
 }
 
-function problemKey(code: string): string {
-  return code === "MIC_DENIED" ? "mic.denied" : code === "MIC_MISSING" ? "assistant.mic_missing" : code === "MIC_UNSUPPORTED" ? "mic.unsupported" : `error.${code}`;
-}
-
 const CHIPS = [
   { key: "assistant.chip.brief", text: "assistant.chip.brief.text", run: true },
   { key: "assistant.chip.procedure", text: "assistant.chip.procedure.text", run: false },
@@ -132,7 +128,7 @@ function Assistant() {
   const field = useRef<HTMLTextAreaElement>(null);
   const abort = useRef<AbortController | null>(null);
   const { schedule, pendingIds } = useDelayedCommit();
-  const speech = useSpeech((code) => setNotice(t(problemKey(code))));
+  const speech = useSpeech((code) => setNotice(t(dictationProblemKey(code))));
   const voice = useDictation({
     lang: replyLang,
     // Stop sends what was heard at once, in the language it was heard in. A simulated transcript is shown, never sent on its own.
@@ -140,7 +136,7 @@ function Assistant() {
       setQ(h.text); setSimulated(h.simulated); setNotice(null);
       if (!h.simulated && h.text.trim()) void ask(h.text, h.language?.slice(0, 2));
     },
-    onProblem: (code) => setNotice(t(problemKey(code))),
+    onProblem: (code) => setNotice(t(dictationProblemKey(code))),
   });
   useEffect(() => { end.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); }, [turns, live]);
   useEffect(() => () => { abort.current?.abort(); }, []);

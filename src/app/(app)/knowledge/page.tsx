@@ -11,6 +11,7 @@ import { Button, ErrorNote } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { Nirmaya } from "@/components/mascot/Nirmaya";
 import { Icon } from "@/components/app/icons";
+import { appendText, DictateButton } from "@/components/app/DictateButton";
 import { Helper, Skeleton } from "@/components/app/primitives";
 import { CaseCard } from "./_components/CaseCard";
 import { BLANK, RuleEditor, type Draft } from "./_components/RuleEditor";
@@ -128,7 +129,8 @@ function Knowledge() {
           <span className="sr-only">{t("kb.search")}</span>
           <Icon name="search" size={15} className="pointer-events-none absolute left-14 top-1/2 -translate-y-1/2 text-dim-2" />
           <input type="search" data-primary-search value={q} onChange={(e) => setParam("q", e.target.value || null)} placeholder={t("kb.search")}
-            className="w-full rounded-pill border-hair border-line bg-surface py-8 pl-[40px] pr-14 font-sans text-body-s text-ink placeholder:text-dim focus-visible:border-pine-2" />
+            className="w-full rounded-pill border-hair border-line bg-surface py-8 pl-[40px] pr-[44px] font-sans text-body-s text-ink placeholder:text-dim focus-visible:border-pine-2" />
+          <DictateButton className="absolute right-6 top-1/2 -translate-y-1/2" onText={(x) => setParam("q", appendText(q, x))} />
         </label>
         {tab === "rules" && topTags.length > 0 && (
           <ul className="m-0 flex list-none flex-wrap gap-6 p-0" aria-label={t("kb.field.tags")}>

@@ -6,6 +6,7 @@ import { Badge, Button, Card, Notice, StateBadge } from "@/components/ui";
 import { Input } from "@/components/shadcn/input";
 import {Field} from "@/components/app/form";
 import { Textarea } from "@/components/shadcn/textarea";
+import { appendText, DictateButton } from "@/components/app/DictateButton";
 import { Helper, SectionLabel } from "@/components/app/primitives";
 import { MedicineEditor } from "./MedicineEditor";
 
@@ -31,10 +32,10 @@ export function DraftPanel({ draft, busy, onDirty, onSave, onExtract, onConfirm 
       </div>
       {!draft || !d ? <Helper>{t("consult.draft_empty")}</Helper> : (
         <div className="flex flex-col gap-14">
-          <Field id="draft-complaints" label={t("consult.complaints")}>
+          <Field id="draft-complaints" action={confirmed ? undefined : <DictateButton onText={(x) => change({ complaints: lines(appendText(d.complaints.join("\n"), x, "\n")) })} />} label={t("consult.complaints")}>
             <Textarea id="draft-complaints" rows={2} disabled={confirmed} value={d.complaints.join("\n")} onChange={(e) => change({ complaints: lines(e.target.value) })} />
           </Field>
-          <Field id="draft-diagnosis" label={t("consult.diagnosis")}>
+          <Field id="draft-diagnosis" action={confirmed ? undefined : <DictateButton onText={(x) => change({ diagnosis: lines(appendText(d.diagnosis.join("\n"), x, "\n")) })} />} label={t("consult.diagnosis")}>
             <Textarea id="draft-diagnosis" rows={2} disabled={confirmed} value={d.diagnosis.join("\n")} onChange={(e) => change({ diagnosis: lines(e.target.value) })} />
           </Field>
           <details className="rounded-panel border-hair border-rule p-14" open={!confirmed && d.medicines.some((m) => (m.needs_review?.length ?? 0) > 0)}>
@@ -44,10 +45,10 @@ export function DraftPanel({ draft, busy, onDirty, onSave, onExtract, onConfirm 
                 {(m.needs_review?.length ?? 0) > 0 && <Badge tone="draft">{t("consult.needs_review")}</Badge>}</li>))}</ul>
             <div className="mt-14"><MedicineEditor meds={d.medicines} disabled={confirmed} onChange={(m) => change({ medicines: m })} /></div>
           </details>
-          <Field id="draft-advice" label={t("consult.advice")}>
+          <Field id="draft-advice" action={confirmed ? undefined : <DictateButton onText={(x) => change({ advice: lines(appendText(d.advice.join("\n"), x, "\n")) })} />} label={t("consult.advice")}>
             <Textarea id="draft-advice" rows={2} disabled={confirmed} value={d.advice.join("\n")} onChange={(e) => change({ advice: lines(e.target.value) })} />
           </Field>
-          <Field id="draft-tests" label={t("consult.tests")}>
+          <Field id="draft-tests" action={confirmed ? undefined : <DictateButton onText={(x) => change({ tests: lines(appendText((d.tests ?? []).join("\n"), x, "\n")) })} />} label={t("consult.tests")}>
             <Textarea id="draft-tests" rows={2} disabled={confirmed} value={(d.tests ?? []).join("\n")} onChange={(e) => change({ tests: lines(e.target.value) })} />
           </Field>
           <div className="flex items-center gap-12">

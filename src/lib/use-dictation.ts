@@ -103,3 +103,8 @@ export function useDictation({ lang, onHeard, onProblem }: { lang: string; onHea
 
   return { status, meter, start, pause, resume, stop: () => finish(true), cancel: () => finish(false) };
 }
+
+/** The catalogue key that explains a dictation problem in plain words. */
+export function dictationProblemKey(code: string): string {
+  return code === "MIC_DENIED" ? "mic.denied" : code === "MIC_MISSING" ? "assistant.mic_missing" : code === "MIC_UNSUPPORTED" ? "mic.unsupported" : `error.${code}`;
+}

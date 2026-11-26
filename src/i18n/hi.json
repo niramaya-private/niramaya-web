@@ -800,5 +800,7 @@
   "assistant.mic_resume": "बोलना जारी रखें",
   "assistant.mic_cancel": "बिना भेजे रद्द करें",
   "assistant.reply_lang": "उत्तर की भाषा",
-  "assistant.lang_auto": "अपने आप"
+  "assistant.lang_auto": "अपने आप",
+  "dictate.start": "बोलकर लिखें",
+  "dictate.use": "इसे इस्तेमाल करें"
 }

@@ -12,6 +12,7 @@ import { SendUpdateModal } from "@/components/SendUpdate";
 import { Nirmaya } from "@/components/mascot/Nirmaya";
 import { Select } from "@/components/app/form";
 import { Icon } from "@/components/app/icons";
+import { appendText, DictateButton } from "@/components/app/DictateButton";
 import { Skeleton } from "@/components/app/primitives";
 import { PatientCard } from "./_components/PatientCard";
 import { Peek } from "./_components/Peek";
@@ -90,7 +91,8 @@ function Roster() {
           <span className="sr-only">{t("patients.search")}</span>
           <Icon name="search" size={15} className="pointer-events-none absolute left-14 top-1/2 -translate-y-1/2 text-dim-2" />
           <input type="search" data-primary-search value={q} onChange={(e) => setParam("q", e.target.value || null)} placeholder={t("patients.search")}
-            className="w-full rounded-pill border-hair border-line bg-surface py-8 pl-[40px] pr-14 font-sans text-body-s text-ink placeholder:text-dim" />
+            className="w-full rounded-pill border-hair border-line bg-surface py-8 pl-[40px] pr-[44px] font-sans text-body-s text-ink placeholder:text-dim" />
+          <DictateButton className="absolute right-6 top-1/2 -translate-y-1/2" onText={(x) => setParam("q", appendText(q, x))} />
         </label>
         <ul className="m-0 flex list-none flex-wrap gap-6 p-0" aria-label={t("patients.filters")}>
           {FILTERS.map((f) => (

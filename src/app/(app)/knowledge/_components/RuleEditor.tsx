@@ -8,6 +8,7 @@ import { Button } from "@/components/ui";
 import { Input } from "@/components/shadcn/input";
 import { Textarea } from "@/components/shadcn/textarea";
 import { Field } from "@/components/app/form";
+import { appendText, DictateButton } from "@/components/app/DictateButton";
 import { Switch } from "@/components/app/Switch";
 import { Helper, Notice, SidePanel } from "@/components/app/primitives";
 
@@ -51,8 +52,8 @@ export function RuleEditor({ draft, onChange, onClose, onSave, busy, error, trig
                 <button key={x.key} type="button" onClick={() => onChange({ ...draft, title: t(x.title), body: t(x.body) })}
                   className="rounded-pill border-hair border-rule bg-surface px-12 py-4 font-sans text-caption font-medium text-ink transition-colors duration-hover ease-out hover:border-pine-2 hover:bg-ink-wash">{t(x.title)}</button>))}
             </div>)}
-          <Field id="kb-title" label={t("kb.field.title")}><Input id="kb-title" maxLength={160} value={draft.title} onChange={(e) => onChange({ ...draft, title: e.target.value })} /></Field>
-          <Field id="kb-body" label={t("kb.field.body")} helper={t("kb.helper")}><Textarea id="kb-body" rows={9} value={draft.body} onChange={(e) => onChange({ ...draft, body: e.target.value })} /></Field>
+          <Field id="kb-title" action={<DictateButton onText={(x) => onChange({ ...draft, title: appendText(draft.title, x) })} />} label={t("kb.field.title")}><Input id="kb-title" maxLength={160} value={draft.title} onChange={(e) => onChange({ ...draft, title: e.target.value })} /></Field>
+          <Field id="kb-body" action={<DictateButton onText={(x) => onChange({ ...draft, body: appendText(draft.body, x) })} />} label={t("kb.field.body")} helper={t("kb.helper")}><Textarea id="kb-body" rows={9} value={draft.body} onChange={(e) => onChange({ ...draft, body: e.target.value })} /></Field>
           <div>
             <span className="mb-6 block font-sans text-caption font-medium text-ink">{t("kb.field.kind")}</span>
             <div role="radiogroup" aria-label={t("kb.field.kind")} className="inline-flex gap-4 rounded-pill border-hair border-line p-2">
