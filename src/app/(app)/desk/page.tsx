@@ -107,7 +107,7 @@ export default function Desk() {
 
       <div className="grid gap-22 lg:grid-cols-12">
         <div className="lg:col-span-8">
-          <CheckIn arrival={arrival} device={device} busy={busy} onStart={() => arrival && startConsult(arrival.patient_id)} onDismiss={() => setArrival(null)} onScanned={scanned} />
+          <CheckIn arrival={arrival} next={first ?? null} minutes={first ? Math.max(0, Math.round((now - first.since) / 60000)) : 0} onStartNext={startConsult} device={device} busy={busy} onStart={() => arrival && startConsult(arrival.patient_id)} onDismiss={() => setArrival(null)} onScanned={scanned} />
         </div>
         <div className="lg:col-span-4">
           <FigureCards today={queue?.length ?? null} waiting={queue === null ? null : waiters.length}

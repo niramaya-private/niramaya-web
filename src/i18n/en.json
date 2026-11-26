@@ -523,7 +523,6 @@
   "desk.appointments_today": "Appointments today",
   "desk.waiting_now": "Waiting now",
   "desk.minutes_first": "{n} min for the first",
-  "desk.since": "Here since {time}",
   "patients.purpose": "Everyone you look after, with what their devices last reported.",
   "patients.empty": "Nobody here yet. Patients appear when they share their record with you: scan a patient QR code on the live desk.",
   "roster.sort": "Sort by",
@@ -736,5 +735,6 @@
   "assistant.transcribing": "Turning your voice into text",
   "assistant.listening_help": "Click the mic to send, Escape to cancel",
   "error.STT_UNAVAILABLE": "Speech to text is not available right now. Type your question instead.",
-  "error.TTS_UNAVAILABLE": "Reading aloud is not available right now. The answer is still on screen."
+  "error.TTS_UNAVAILABLE": "Reading aloud is not available right now. The answer is still on screen.",
+  "desk.next_up": "Next in line"
 }
