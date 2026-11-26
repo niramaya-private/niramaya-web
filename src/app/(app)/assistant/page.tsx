@@ -27,9 +27,9 @@ interface Turn { role: "user" | "assistant"; text: string; reply?: Reply; steps?
 /** Source kinds: a record line, a safety rule, the doctor's own rules, the doctor's earlier cases and the open web. */
 const KIND: Record<string, { key: string; cls: string }> = {
   record: { key: "assistant.src.record", cls: "border-ink bg-transparent text-ink" },
-  safety: { key: "assistant.src.safety", cls: "border-ink bg-bucket-fixed text-ink" },
-  kb: { key: "assistant.src.kb", cls: "border-ink bg-bucket-savings text-ink" },
-  case: { key: "assistant.src.case", cls: "border-ink bg-bucket-invest text-ink" },
+  safety: { key: "assistant.src.safety", cls: "sev-check" },
+  kb: { key: "assistant.src.kb", cls: "border-pine-2 bg-hero-field text-ink" },
+  case: { key: "assistant.src.case", cls: "border-pine-2 bg-mint-soft text-ink" },
   web: { key: "assistant.src.web", cls: "border-dashed border-dim bg-transparent text-ink" },
 };
 const kindOf = (type: string) => KIND[type] ?? KIND[type === "knowledge" ? "kb" : type === "rule" ? "safety" : "record"];

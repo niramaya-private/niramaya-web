@@ -50,6 +50,7 @@
   html {
     background: var(--bg);
     color: var(--ink);
+    caret-color: var(--pine-2);
   }
 
   /* From lg the app shell is exactly one window tall and <main> scrolls, so the page behind it

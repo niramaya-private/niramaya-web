@@ -69,9 +69,9 @@ export function ArrivalCard({ a, busy, onStart, onDismiss }: { a: Arrival; busy:
       <div className="arrive-in flex items-center gap-18 pr-44" style={{ ["--d" as string]: 0 }}>
         <span aria-hidden className="grid h-[56px] w-[56px] flex-none place-items-center rounded-pill bg-ink font-serif text-h3 font-medium uppercase text-mint">{(a.name.trim()[0] ?? "?")}</span>
         <div className="min-w-0">
-          <p className="m-0 font-sans text-caption font-semibold text-pine-2">{t("desk.arrival.label")}</p>
           <h2 className="m-0 break-words font-serif text-[clamp(28px,2.6vw,38px)] font-medium leading-[1.1] tracking-[-0.02em] text-ink">{a.name}</h2>
-          <p className="m-0 mt-6 flex flex-wrap items-center gap-x-10 gap-y-4 font-sans text-body-s text-dim-2">
+          <p className="m-0 mt-8 flex flex-wrap items-center gap-x-10 gap-y-4 font-sans text-body-s text-dim-2">
+            <span className="rounded-pill bg-mint-soft px-10 py-2 text-caption font-semibold text-pine">{t("desk.arrival.label")}</span>
             {a.age != null && <span>{t("desk.age", { age: a.age })}</span>}
             {language && <span className="rounded-pill border-hair border-rule bg-surface px-10 py-2 text-caption font-medium text-ink">{language}</span>}
             {via && <span>{via}</span>}

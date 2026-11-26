@@ -93,8 +93,8 @@ export default function Desk() {
         <div className="flex min-w-0 items-center gap-18">
           <Nirmaya state={mood} size={72} className="flex-none" />
           <div className="min-w-0">
-            <p className="m-0 font-sans text-body-s text-dim-2">{today}</p>
             <h1 className="m-0 break-words font-serif text-h1 text-ink">{greet}{user?.name ? `, ${user.name}` : ""}</h1>
+            <p className="m-0 mt-4 font-sans text-body-s text-dim-2">{today}</p>
           </div>
         </div>
         <p data-device-status className="m-0 inline-flex flex-none items-center gap-8 rounded-pill border-hair border-rule bg-surface px-14 py-6 font-sans text-caption font-medium text-ink">
