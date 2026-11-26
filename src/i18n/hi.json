@@ -683,7 +683,6 @@
   "wrapup.sent": "मरीज़ को अपडेट भेजा गया।",
   "wrapup.skip": "छोड़ें",
   "wrapup.skipped": "छोड़ा गया। कुछ नहीं भेजा गया।",
-  "wrapup.nothing": "अभी दिखाने को कुछ नहीं।",
   "kb.case.advice": "सलाह",
   "kb.case.follow_up": "फ़ॉलो अप",
   "assistant.provider": "उत्तर देने वाला: {name}",

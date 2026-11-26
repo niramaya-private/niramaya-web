@@ -19,7 +19,7 @@ const VITALS = [["heart_rate", "roster.vital.heart_rate"], ["blood_pressure", "r
 function VitalChip({ label, v, lang }: { label: string; v: RosterVital | null | undefined; lang: string }) {
   const val = v ? `${v.value}${v.value2 != null ? `/${v.value2}` : ""}` : null;
   return (
-    <span className="inline-flex flex-col rounded-notice border-hair border-rule px-10 py-4" title={v ? `${label}: ${val} ${v.unit}, ${timeAgo(v.measured_at, lang)}` : label}>
+    <span className="inline-flex min-w-0 flex-col rounded-notice border-hair border-rule px-10 py-4 [overflow-wrap:anywhere]" title={v ? `${label}: ${val} ${v.unit}, ${timeAgo(v.measured_at, lang)}` : label}>
       <span className="font-sans text-micro text-dim-2">{label}</span>
       {v ? (
         <>
@@ -61,7 +61,7 @@ function Roster() {
     return list.sort((a, b) => (sort === "flags" ? (b.open_flags ?? 0) - (a.open_flags ?? 0) || ts(b) - ts(a) : ts(b) - ts(a)));
   }, [rows, q, sort, flagged]);
 
-  const th = "whitespace-nowrap px-10 py-10 text-left font-sans text-caption font-medium text-dim-2";
+  const th = "px-10 py-10 text-left font-sans text-caption font-medium text-dim-2";
   return (
     <div>
       <PageHeader title={t("nav.patients_short")} purpose={t("patients.purpose")} />
@@ -83,8 +83,8 @@ function Roster() {
         <EmptyState message={t("patients.empty")} action={<Link href="/desk" className="rounded-xs text-caption text-ink underline underline-offset-[3px]">{t("nav.desk")}</Link>} />
       )}
       {shown.length > 0 && (
-        <Panel className="p-0">
-          <div role="region" aria-label={t("nav.patients_short")} tabIndex={0} className="overflow-x-auto">
+        <Panel className="hidden p-0 md:flex">
+          <div role="region" aria-label={t("nav.patients_short")} tabIndex={0} className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[960px] border-collapse">
               <thead><tr className="border-b border-rule">
                 <th className={th}>{t("roster.col.patient")}</th><th className={th}>{t("roster.col.synced")}</th><th className={th}>{t("roster.col.vitals")}</th>
@@ -99,7 +99,7 @@ function Roster() {
                       <td className="px-10 py-14">
                         <span className="flex items-center gap-12">
                           <span aria-hidden className="grid h-chip w-chip flex-none place-items-center rounded-pill border-panel border-ink font-num text-caption uppercase">{(r.name ?? "?").slice(0, 1)}</span>
-                          <span className="min-w-[120px]"><Link href={`/patients/${r.patient_id}`} className="font-sans text-body-s font-semibold text-ink no-underline hover:underline">{r.name ?? r.patient_id.slice(0, 8)}</Link>
+                          <span className="min-w-[120px] max-w-[190px] [overflow-wrap:anywhere]"><Link href={`/patients/${r.patient_id}`} className="font-sans text-body-s font-semibold text-ink no-underline hover:underline">{r.name ?? r.patient_id.slice(0, 8)}</Link>
                             {active && r.age != null && <span className="block font-sans text-caption text-dim-2">{t("desk.age", { age: r.age })}</span>}</span>
                         </span>
                       </td>
@@ -113,8 +113,8 @@ function Roster() {
                               </span>
                             ) : <Badge tone="unknown">{t("roster.never")}</Badge>}
                           </td>
-                          <td className="px-10 py-14"><span className="grid w-[220px] grid-cols-2 gap-8">{VITALS.map(([k, lk]) => <VitalChip key={k} label={t(lk)} v={r.vitals?.[k]} lang={lang} />)}</span></td>
-                          <td className="w-[130px] px-10 py-14">
+                          <td className="px-10 py-14"><span className="grid w-[210px] grid-cols-2 gap-8">{VITALS.map(([k, lk]) => <VitalChip key={k} label={t(lk)} v={r.vitals?.[k]} lang={lang} />)}</span></td>
+                          <td className="w-[110px] px-10 py-14">
                             {r.adherence_7d == null ? <span className="font-num text-caption text-dim-2" aria-label="unknown">{"–"}</span> : (
                               <div><span className="font-num text-caption font-semibold">{Math.round(r.adherence_7d)}%</span>
                                 <Bar className="mt-4" percent={r.adherence_7d} fill="bg-ink" label={t("roster.adherence_label", { n: Math.round(r.adherence_7d) })} /></div>)}
@@ -137,6 +137,40 @@ function Roster() {
             </table>
           </div>
         </Panel>)}
+
+      {shown.length > 0 && (
+        <ul className="m-0 flex list-none flex-col gap-14 p-0 md:hidden">
+          {shown.map((r) => {
+            const active = r.access.active;
+            return (
+              <li key={r.patient_id}>
+                <Panel>
+                  <div className="flex items-center gap-12">
+                    <span aria-hidden className="grid h-chip w-chip flex-none place-items-center rounded-pill border-panel border-ink font-num text-caption uppercase">{(r.name ?? "?").slice(0, 1)}</span>
+                    <Link href={`/patients/${r.patient_id}`} className="min-w-0 [overflow-wrap:anywhere] font-sans text-body font-semibold text-ink no-underline">{r.name ?? r.patient_id.slice(0, 8)}{active && r.age != null && <span className="ml-8 font-normal text-dim-2">{t("desk.age", { age: r.age })}</span>}</Link>
+                  </div>
+                  {active ? (
+                    <>
+                      <p className="m-0 mt-12 flex flex-wrap items-center gap-8 font-sans text-caption text-dim-2">{t("roster.col.synced")}:
+                        {r.last_synced_at ? <><span className="text-ink">{timeAgo(r.last_synced_at, lang)}</span>{isStale(r.last_synced_at) && <Badge tone="draft">{t("roster.stale")}</Badge>}</> : <Badge tone="unknown">{t("roster.never")}</Badge>}</p>
+                      <span className="mt-12 grid grid-cols-2 gap-8">{VITALS.map(([k, lk]) => <VitalChip key={k} label={t(lk)} v={r.vitals?.[k]} lang={lang} />)}</span>
+                      <p className="m-0 mt-12 flex flex-wrap items-center gap-10 font-sans text-caption text-dim-2">
+                        <span>{t("roster.col.adherence")}: <span className="font-num font-semibold text-ink">{r.adherence_7d == null ? "\u2013" : `${Math.round(r.adherence_7d)}%`}</span></span>
+                        {r.open_flags != null && r.open_flags > 0 && <Badge tone="check">{t("roster.flags_n", { n: r.open_flags })}</Badge>}
+                      </p>
+                      {r.access.until && <Helper className="mt-6">{t("roster.access_until", { time: new Date(r.access.until).toDateString() === new Date().toDateString() ? fmtTime(r.access.until, lang) : fmtDate(r.access.until, lang) })}</Helper>}
+                    </>
+                  ) : (
+                    <div className="mt-12"><Badge tone="unknown">{t("roster.ended")}</Badge><Helper className="mt-4">{t("roster.ended_help")}</Helper></div>
+                  )}
+                  <div className="mt-14 flex gap-10">
+                    <Link href={`/patients/${r.patient_id}`} className="inline-flex min-h-44 flex-1 items-center justify-center rounded-pill border-panel border-ink px-14 py-8 font-sans text-caption font-semibold text-ink no-underline">{t("desk.open_chart")}</Link>
+                    <Button variant="ghost" className="min-h-44 flex-1" onClick={() => setTarget(r)}>{t("update.action")}</Button>
+                  </div>
+                </Panel>
+              </li>);
+          })}
+        </ul>)}
       <div className="mt-22 flex items-center gap-12"><Nirmaya state={rows && rows.length ? "idle" : "sleeping"} size={64} /><Helper>{t("roster.footnote")}</Helper></div>
       {target && <SendUpdateModal open patientId={target.patient_id} patientName={target.name} onClose={() => setTarget(null)} />}
     </div>

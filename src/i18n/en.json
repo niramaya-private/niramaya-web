@@ -683,7 +683,6 @@
   "wrapup.sent": "Update sent to the patient.",
   "wrapup.skip": "Skip",
   "wrapup.skipped": "Skipped. Nothing was sent.",
-  "wrapup.nothing": "Nothing to show yet.",
   "kb.case.advice": "Advice",
   "kb.case.follow_up": "Follow up",
   "assistant.provider": "Answered by: {name}",

@@ -83,8 +83,8 @@ export default function Desk() {
 
   return (
     <>
-      <header className="mb-22 flex flex-wrap items-center gap-x-22 gap-y-10">
-        <Nirmaya state={busy ? "working" : mood} size={136} />
+      <header className="mb-22 flex items-center gap-x-14 sm:gap-x-22">
+        <Nirmaya state={busy ? "working" : mood} size={136} className="max-sm:!h-[96px] max-sm:!w-[96px] flex-none" />
         <div className="min-w-0">
           <p className="m-0 font-sans text-body-s text-dim-2">{today}</p>
           <h1 className="m-0 font-disp text-h2 leading-[1.05] tracking-disp sm:text-h1">{greet}{user?.name ? `, ${user.name}` : ""}</h1>
