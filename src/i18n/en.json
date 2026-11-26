@@ -799,5 +799,8 @@
   "dictate.use": "Use this",
   "desk.see_all": "See all {n}",
   "assistant.placeholder": "Ask Nirmaya anything",
-  "patients.nothing": "Nothing flagged"
+  "patients.nothing": "Nothing flagged",
+  "assistant.translated": "Translated",
+  "assistant.show_english": "Show English",
+  "assistant.hide_english": "Hide English"
 }

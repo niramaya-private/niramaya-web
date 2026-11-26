@@ -23,7 +23,7 @@ import { HistoryPanel, type Conv } from "./_components/History";
 interface Source { n?: number; kind?: string; type: string; id?: string; label: string; url?: string | null }
 interface Confirm { id: string; summary: string; will_change?: string; expires_at?: string }
 interface Step { name: string; detail?: string; done: boolean; ok?: boolean }
-interface Reply { answer: string; sources: Source[]; state: "answered" | "refused" | "emergency" | "confirm"; confirm?: Confirm | null; steps?: Step[]; notes?: string[]; provider?: string }
+interface Reply { answer: string; sources: Source[]; state: "answered" | "refused" | "emergency" | "confirm"; confirm?: Confirm | null; steps?: Step[]; notes?: string[]; provider?: string; answer_language?: string; answer_en?: string | null }
 interface Turn { role: "user" | "assistant"; text: string; reply?: Reply; steps?: Step[] }
 
 /** Source kinds: a record line, a safety rule, the doctor's own rules, the doctor's earlier cases and the open web. */
@@ -48,6 +48,21 @@ function SourceBadge({ s }: { s: Source }) {
     </span>
   );
   return kind === "web" && s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer" className="no-underline">{body}</a> : body;
+}
+
+/** A machine translation is a draft: say so, and let the doctor read the grounded English it came from. */
+function TranslatedNote({ english }: { english: string }) {
+  const { t } = useT();
+  const [show, setShow] = useState(false);
+  return (
+    <div className="mt-10">
+      <div className="flex flex-wrap items-center gap-10">
+        <Badge tone="draft">{t("assistant.translated")}</Badge>
+        <button type="button" aria-expanded={show} onClick={() => setShow((v) => !v)} className="rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-[3px]">{show ? t("assistant.hide_english") : t("assistant.show_english")}</button>
+      </div>
+      {show && <p lang="en" className="reveal-in m-0 mt-8 whitespace-pre-wrap break-words rounded-notice border-hair border-dashed border-dim px-14 py-10 font-sans text-body-s leading-[1.5] text-dim-2">{english}</p>}
+    </div>
+  );
 }
 
 const STEP_ICON: Record<string, IconName> = {
@@ -334,6 +349,7 @@ function Assistant() {
                     {x.reply?.state === "emergency" && <p role="alert" className="m-0 mb-6 font-num text-micro uppercase tracking-micro text-alert">{t("assistant.emergency")}</p>}
                     {x.reply?.state === "refused" && <p className="m-0 mb-6"><Badge tone="draft">{t("assistant.refused")}</Badge></p>}
                     <p className="m-0 whitespace-pre-wrap break-words leading-[1.5]">{x.text}</p>
+                    {x.reply?.answer_en && <TranslatedNote english={x.reply.answer_en} />}
                     {x.steps && x.steps.length > 0 && (
                       <details className="group mt-10"><summary className="inline-flex cursor-pointer list-none items-center gap-6 rounded-pill bg-ink-wash px-12 py-4 font-sans text-caption font-medium text-dim-2 hover:text-ink [&::-webkit-details-marker]:hidden"><Icon name="check" size={12} />{t("assistant.steps_n", { n: x.steps.length })}<Icon name="chevronDown" size={12} className="transition-transform duration-hover group-open:rotate-180" /></summary><div className="mt-10"><StepList steps={x.steps} live={false} /></div></details>)}
                     {x.reply && x.reply.sources.length > 0 && <div className="mt-10 flex flex-wrap gap-6">{x.reply.sources.filter((s, n, all) => all.findIndex((o) => (o.kind ?? o.type) === (s.kind ?? s.type) && o.label === s.label && (o.url ?? "") === (s.url ?? "")) === n).map((s, n) => <SourceBadge key={`${n}-${s.type}${s.id ?? ""}`} s={s} />)}</div>}
