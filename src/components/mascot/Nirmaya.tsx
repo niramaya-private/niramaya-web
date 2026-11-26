@@ -369,8 +369,14 @@ export function Nirmaya({ state = "idle", size = 96, className }: { state?: Nirm
       const id = window.setInterval(() => { if (stateRef.current !== lastState) { lastState = stateRef.current; paint(); } }, 250);
       return () => window.clearInterval(id);
     }
+    // one rAF loop, paused while the tab is hidden
+    const onVis = () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden) { e.last = 0; raf = requestAnimationFrame(frame); }
+    };
+    document.addEventListener("visibilitychange", onVis);
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", onVis); };
   }, [size]);
 
   return <canvas ref={ref} aria-hidden style={{ width: size, height: size }} className={className} />;
