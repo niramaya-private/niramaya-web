@@ -1,45 +1,144 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { api } from "@/lib/api";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { api, ApiError } from "@/lib/api";
+import { postSse } from "@/lib/sse";
 import { useT } from "@/i18n";
 import { useDelayedCommit } from "@/lib/use-delayed-commit";
 import { cn } from "@/lib/utils";
-import { Badge, Button, ErrorNote, Mascot, Notice, PageHeader, SourceChip } from "@/components/ui";
+import { Badge, Button, ErrorNote, PageHeader } from "@/components/ui";
+import { useToast } from "@/components/ui/Toast";
+import { Nirmaya, type NirmayaState } from "@/components/mascot/Nirmaya";
 import { Input } from "@/components/shadcn/input";
+import { Icon } from "@/components/app/icons";
 import { Helper, Panel, SectionLabel } from "@/components/app/primitives";
 
-interface Source { type: string; id: string; label: string }
+interface Source { type: string; id?: string; label: string; url?: string | null }
 interface Confirm { id: string; summary: string; will_change?: string; expires_at?: string }
-interface Reply { answer: string; sources: Source[]; tool_calls?: { tool: string; ok: boolean }[]; state: "answered" | "refused" | "emergency" | "confirm"; confirm?: Confirm | null }
-interface Turn { role: "user" | "assistant"; text: string; reply?: Reply }
+interface Step { name: string; detail?: string; done: boolean }
+interface Reply { answer: string; sources: Source[]; state: "answered" | "refused" | "emergency" | "confirm"; confirm?: Confirm | null; steps?: Step[] }
+interface Turn { role: "user" | "assistant"; text: string; reply?: Reply; steps?: Step[] }
 
 const PROMPTS = ["assistant.p1", "assistant.p2", "assistant.p3"];
 
-export default function Assistant() {
+/** Source kinds: a record line, a safety rule, the doctor's own rules, the doctor's earlier cases and the open web. */
+const KIND: Record<string, { key: string; cls: string }> = {
+  record: { key: "assistant.src.record", cls: "border-ink bg-transparent text-ink" },
+  safety: { key: "assistant.src.safety", cls: "border-ink bg-bucket-fixed text-ink" },
+  kb: { key: "assistant.src.kb", cls: "border-ink bg-bucket-savings text-ink" },
+  case: { key: "assistant.src.case", cls: "border-ink bg-bucket-invest text-ink" },
+  web: { key: "assistant.src.web", cls: "border-dashed border-dim bg-transparent text-ink" },
+};
+const kindOf = (type: string) => KIND[type] ?? KIND[type === "knowledge" ? "kb" : type === "rule" ? "safety" : "record"];
+
+function SourceBadge({ s }: { s: Source }) {
+  const { t } = useT();
+  const k = kindOf(s.type);
+  const body = (
+    <span className={cn("inline-flex max-w-full items-center gap-6 rounded-pill border-panel px-10 py-2 font-sans text-caption", k.cls)}>
+      <span className="font-num text-micro uppercase tracking-micro">{t(k.key)}</span>
+      <span className="truncate">{s.label}</span>
+      {s.type === "web" && <span className="whitespace-nowrap font-num text-micro uppercase tracking-micro text-dim-2">{t("assistant.external")}</span>}
+    </span>
+  );
+  return s.type === "web" && s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer" className="no-underline">{body}</a> : body;
+}
+
+function StepList({ steps, live }: { steps: Step[]; live: boolean }) {
+  const { t } = useT();
+  return (
+    <ol className="m-0 flex list-none flex-col gap-6 p-0" aria-label={t("assistant.steps")}>
+      {steps.map((s, i) => {
+        const running = live && !s.done;
+        const label = t(`agent.step.${s.name}`);
+        return (
+          <li key={i} className="reveal-in flex items-start gap-10 font-sans text-caption">
+            <span aria-hidden className="mt-2 grid h-16 w-16 flex-none place-items-center">
+              {running
+                ? <span className="block h-14 w-14 animate-spin rounded-pill border-[2px] border-ink border-t-transparent motion-reduce:animate-none" />
+                : <Icon name="check" size={14} />}
+            </span>
+            <span className="min-w-0"><span className="font-semibold text-ink">{label === `agent.step.${s.name}` ? s.name.replace(/_/g, " ") : label}</span>
+              {s.detail && <span className="block break-words text-dim-2">{s.detail}</span>}</span>
+          </li>);
+      })}
+    </ol>
+  );
+}
+
+function Assistant() {
   const { t, err, lang } = useT();
+  const { showToast } = useToast();
+  const router = useRouter();
+  const path = usePathname();
+  const sp = useSearchParams();
+  const patient = sp.get("patient");
+  const consult = sp.get("consult");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [q, setQ] = useState("");
+  const [web, setWeb] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [live, setLive] = useState<Step[]>([]);
+  const [speaking, setSpeaking] = useState(false);
+  const [errored, setErrored] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [decided, setDecided] = useState<string[]>([]);
   const end = useRef<HTMLDivElement>(null);
+  const abort = useRef<AbortController | null>(null);
   const { schedule, pendingIds } = useDelayedCommit();
-  useEffect(() => { end.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [turns, busy]);
+  useEffect(() => { end.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); }, [turns, live]);
+  useEffect(() => () => abort.current?.abort(), []);
+
+  const dropContext = (k: "patient" | "consult") => {
+    const n = new URLSearchParams(sp.toString()); n.delete(k);
+    router.replace(n.toString() ? `${path}?${n}` : path, { scroll: false });
+  };
 
   async function ask(text: string) {
     const message = text.trim();
     if (!message || busy) return;
-    setError(null); setBusy(true); setQ("");
+    setError(null); setErrored(false); setBusy(true); setQ(""); setLive([]); setSpeaking(false);
     const history = turns.slice(-6).map((x) => ({ role: x.role, content: x.text }));
     setTurns((p) => [...p, { role: "user", text: message }]);
+    const ctl = new AbortController();
+    abort.current = ctl;
+    const body = { message, language: lang, history, web, ...(patient ? { patient_id: patient } : {}), ...(consult ? { consult_id: consult } : {}) };
+    const steps: Step[] = [];
+    let reply: Reply | null = null;
     try {
-      const { data } = await api<Reply>("/api/agent/chat", { body: { message, language: lang, history } });
-      setTurns((p) => [...p, { role: "assistant", text: data.answer, reply: data }]);
-    } catch (x) { setError(err(x)); } finally { setBusy(false); }
+      try {
+        for await (const ev of postSse("/api/agent/run", body, ctl.signal)) {
+          if (ev.type === "step") {
+            steps.forEach((s) => { s.done = true; });
+            steps.push({ name: String(ev.name), detail: ev.detail ? String(ev.detail) : undefined, done: false });
+            setLive(steps.map((s) => ({ ...s })));
+          } else if (ev.type === "answer") {
+            reply = ev as unknown as Reply;
+          } else if (ev.type === "error") {
+            throw new ApiError(String(ev.code ?? "UNKNOWN"), String(ev.message ?? ""), 500);
+          }
+        }
+      } catch (x) {
+        // The streaming route may be missing or unreachable on an older server: fall back to the plain chat route.
+        if (ctl.signal.aborted) return;
+        const missing = x instanceof ApiError && (x.status === 404 || x.status === 405 || x.status === 501 || x.code === "NETWORK_ERROR" || x.status >= 500);
+        if (!missing || reply) throw x;
+      }
+      if (!reply) {
+        const { data } = await api<Reply>("/api/agent/chat", { body: { message, language: lang, history } });
+        reply = data;
+      }
+      steps.forEach((s) => { s.done = true; });
+      const r = reply;
+      setTurns((p) => [...p, { role: "assistant", text: r.answer, reply: { ...r, sources: r.sources ?? [] }, steps: steps.length ? steps : r.steps?.map((s) => ({ ...s, done: true })) }]);
+      setSpeaking(true);
+      setTimeout(() => setSpeaking(false), 2600);
+    } catch (x) { if (!ctl.signal.aborted) { setError(err(x)); setErrored(true); } }
+    finally { setBusy(false); setLive([]); }
   }
 
-  // Confirming is the one action here with consequences, so it waits behind an Undo toast: the request only goes
-  // out once the offer has lapsed. Cancelling is immediate and tells the server to drop the pending action.
+  // Confirming is the one action here with consequences, so it waits behind an Undo toast.
   const confirm = (c: Confirm) => {
     setDecided((d) => [...d, c.id]);
     schedule(c.id, {
@@ -55,30 +154,41 @@ export default function Assistant() {
     try { await api(`/api/agent/undo/${c.id}`, { method: "POST" }); setDecided((d) => [...d, c.id]); setTurns((p) => [...p, { role: "assistant", text: t("assistant.cancelled") }]); }
     catch (x) { setError(err(x)); }
   };
+  const copy = async (text: string) => {
+    try { await navigator.clipboard.writeText(text); showToast(t("assistant.copied"), "success"); } catch { showToast(t("error.generic"), "error"); }
+  };
+
   const last = turns.at(-1)?.reply?.state;
-  const mood = busy ? "thinking" : last === "emergency" || last === "refused" ? "concerned" : last === "confirm" ? "confirm" : "idle";
+  const running = live.at(-1);
+  const mood: NirmayaState = busy
+    ? (running && running.name !== "thinking" && running.name !== "plan" ? "working" : "thinking")
+    : errored ? "error" : last === "emergency" || last === "refused" ? "concerned" : speaking ? "speaking" : "idle";
 
   return (
     <div>
       <PageHeader title={t("nav.assistant")} purpose={t("assistant.purpose")} />
       <div className="grid gap-22 lg:grid-cols-[1fr_300px]">
         <Panel className="min-h-[30rem] p-0">
-          <div className="flex-1 overflow-y-auto p-22" aria-live="polite">
-            {turns.length === 0 && (
-              <div className="flex flex-col items-center gap-14 py-44 text-center">
-                <Mascot state="idle" size={88} />
-                <Helper className="max-w-[40ch]">{t("assistant.empty")}</Helper>
-                <div className="flex flex-wrap justify-center gap-8">{PROMPTS.map((k) => <button key={k} onClick={() => ask(t(k))} className="rounded-pill border-panel border-ink bg-transparent px-14 py-8 font-sans text-caption font-semibold text-ink transition-colors duration-hover ease-out hover:bg-ink-wash">{t(k)}</button>)}</div>
+          <div className="flex-1 overflow-y-auto p-22 max-sm:p-14" aria-live="polite">
+            {turns.length === 0 && !busy && (
+              <div className="flex flex-col items-center gap-14 py-30 text-center">
+                <Nirmaya state="idle" size={120} />
+                <Helper className="max-w-[44ch]">{t("assistant.empty")}</Helper>
+                <div className="flex flex-wrap justify-center gap-8">{PROMPTS.map((k) => <button key={k} type="button" onClick={() => ask(t(k))} className="rounded-pill border-panel border-ink bg-transparent px-14 py-8 font-sans text-caption font-semibold text-ink transition-colors duration-hover ease-out hover:bg-ink-wash max-sm:min-h-44">{t(k)}</button>)}</div>
               </div>)}
             <div className="flex flex-col gap-14">
               {turns.map((x, i) => (
-                <div key={i} className={cn("reveal-in flex", x.role === "user" ? "justify-end" : "justify-start")}>
-                  <div className={cn("max-w-[85%] rounded-panel px-18 py-14 text-body-s",
+                <div key={i} className={cn("flex", x.role === "user" ? "justify-end" : "justify-start")}>
+                  <div className={cn("min-w-0 max-w-[88%] rounded-panel px-18 py-14 text-body-s max-sm:max-w-full",
                     x.role === "user" ? "bg-ink text-bg" : x.reply?.state === "emergency" ? "sev-stop border-panel" : x.reply?.state === "refused" ? "border-panel border-dashed border-dim" : "border-hair border-rule bg-ink-wash")}>
-                    {x.reply?.state === "emergency" && <p className="m-0 mb-6 font-num text-micro uppercase tracking-micro text-alert">{t("assistant.emergency")}</p>}
-                    <p className="m-0 whitespace-pre-wrap leading-[1.5]">{x.text}</p>
-                    {x.reply && x.reply.sources.length > 0 && <div className="mt-10 flex flex-wrap gap-6">{x.reply.sources.map((s, n) => <SourceChip key={`${n}-${s.type}${s.id}`} label={`${s.type}: ${s.label}`} />)}</div>}
-                    {x.reply?.state === "refused" && <p className="m-0 mt-10"><Badge tone="draft">{t("assistant.refused")}</Badge></p>}
+                    {x.reply?.state === "emergency" && <p role="alert" className="m-0 mb-6 font-num text-micro uppercase tracking-micro text-alert">{t("assistant.emergency")}</p>}
+                    {x.reply?.state === "refused" && <p className="m-0 mb-6"><Badge tone="draft">{t("assistant.refused")}</Badge></p>}
+                    <p className="m-0 whitespace-pre-wrap break-words leading-[1.5]">{x.text}</p>
+                    {x.steps && x.steps.length > 0 && (
+                      <details className="mt-10"><summary className="cursor-pointer font-sans text-caption text-dim-2">{t("assistant.steps_n", { n: x.steps.length })}</summary><div className="mt-8"><StepList steps={x.steps} live={false} /></div></details>)}
+                    {x.reply && x.reply.sources.length > 0 && <div className="mt-10 flex flex-wrap gap-6">{x.reply.sources.map((s, n) => <SourceBadge key={`${n}-${s.type}${s.id ?? ""}`} s={s} />)}</div>}
+                    {x.reply?.sources.some((s) => s.type === "web") && <Helper className="mt-6">{t("assistant.web_note")}</Helper>}
+                    {x.role === "assistant" && x.reply && <button type="button" onClick={() => copy(x.text)} className="mt-10 rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-[3px]">{t("common.copy")}</button>}
                     {x.reply?.confirm && (
                       <div className="mt-14 rounded-notice border-panel border-ink bg-bg p-14 text-ink">
                         <p className="m-0 font-semibold">{x.reply.confirm.summary}</p>
@@ -92,7 +202,10 @@ export default function Assistant() {
                   </div>
                 </div>))}
             </div>
-            {busy && <p role="status" className="m-0 mt-14 font-num text-micro uppercase tracking-micro text-dim">{t("assistant.thinking")}</p>}
+            {busy && (
+              <div role="status" className="mt-14 rounded-panel border-hair border-rule p-14">
+                {live.length === 0 ? <p className="m-0 font-num text-micro uppercase tracking-micro text-dim">{t("assistant.thinking")}</p> : <StepList steps={live} live />}
+              </div>)}
             <div ref={end} />
           </div>
           {error && <div className="px-22 pb-12"><ErrorNote message={error} /></div>}
@@ -102,10 +215,34 @@ export default function Assistant() {
           </form>
         </Panel>
         <aside className="flex flex-col gap-14">
-          <Panel className="flex-row items-center gap-14"><Mascot state={mood} size={56} /><div><SectionLabel>{t("nav.assistant")}</SectionLabel><Helper className="mt-4">{t("assistant.role")}</Helper></div></Panel>
-          <Notice tone="check">{t("assistant.rules")}</Notice>
+          <Panel className="flex-row items-center gap-14"><Nirmaya state={mood} size={88} /><div><SectionLabel>{t("nav.assistant")}</SectionLabel><Helper className="mt-4">{t("assistant.role")}</Helper></div></Panel>
+          <Panel>
+            <SectionLabel>{t("assistant.context")}</SectionLabel>
+            <div className="mt-8 flex flex-wrap gap-8">
+              {!patient && !consult && <span className="font-sans text-caption text-dim-2">{t("assistant.context_none")}</span>}
+              {patient && <ContextChip label={t("assistant.ctx.patient")} onClear={() => dropContext("patient")} href={`/patients/${patient}`} />}
+              {consult && <ContextChip label={t("assistant.ctx.consult")} onClear={() => dropContext("consult")} href={`/consults/${consult}`} />}
+            </div>
+            <label className="mt-14 flex items-start gap-10 font-sans text-body-s text-ink">
+              <input type="checkbox" checked={web} onChange={(e) => setWeb(e.target.checked)} className="mt-2 h-18 w-18 accent-[var(--ink)]" />
+              <span>{t("assistant.web")}<span className="block text-caption text-dim-2">{t("assistant.web_help")}</span></span>
+            </label>
+          </Panel>
+          <div role="note" className="rounded-notice border-panel p-14 pr-18 text-caption leading-[1.45] sev-check">{t("assistant.rules")}</div>
         </aside>
       </div>
     </div>
   );
 }
+
+function ContextChip({ label, onClear, href }: { label: string; onClear: () => void; href: string }) {
+  const { t } = useT();
+  return (
+    <span className="inline-flex items-center gap-6 rounded-pill border-panel border-ink py-2 pl-12 pr-4 font-sans text-caption font-semibold">
+      <Link href={href} className="text-ink no-underline">{label}</Link>
+      <button type="button" onClick={onClear} aria-label={t("assistant.ctx.remove", { name: label })} className="tap grid h-22 w-22 place-items-center rounded-pill bg-transparent text-ink hover:bg-ink-wash"><Icon name="close" size={11} /></button>
+    </span>
+  );
+}
+
+export default function AssistantPage() { return <Suspense fallback={null}><Assistant /></Suspense>; }
