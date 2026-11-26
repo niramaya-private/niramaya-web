@@ -90,7 +90,7 @@ const COLORS = [
 const RADII = ["xs", "sm", "md", "lg", "panel", "pill"] as const;
 const BORDER_WIDTHS = ["hair", "panel", "tether", "icon", "focus", "display", "core"] as const;
 const SHADOWS = ["overlay", "none"] as const;
-const MAX_WIDTHS = ["narrow", "form", "prose", "page-reading", "page-dash"] as const;
+const MAX_WIDTHS = ["narrow", "form", "prose", "page-reading", "page-dash", "page-reading-dock", "page-dash-dock"] as const;
 // The named sizes in the preset's `spacing` scale (the numeric rungs are already understood).
 const SPACINGS = ["gutter", "panel", "dock", "chip", "track", "rail", "agent", "card"] as const;
 const DURATIONS = ["press", "hover", "tooltip", "dropdown", "drawer", "modal"] as const;

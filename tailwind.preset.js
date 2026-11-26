@@ -28,7 +28,7 @@ module.exports = {
        exists, so p-18, gap-10 or pr-30 produce no CSS at all (no silent 112px surprise from the stock scale).
        Hairline nudges: px (1) and 2. Named steps are for layout, never for fine tuning:
          gutter  page side padding            panel  panel inner padding
-         dock    bottom room kept clear for the floating agent button
+         dock    right-hand lane (72px) kept clear for the floating agent button, so it never sits over content
          chip / track / rail  fixed component sizes */
     spacing: {
       0: "0px", px: "1px", 2: "2px", 4: "4px", 8: "8px", 12: "12px", 16: "16px", 20: "20px", 24: "24px", 28: "28px",
@@ -36,7 +36,7 @@ module.exports = {
       96: "96px", 128: "128px",
       gutter: "40px",
       panel: "24px",
-      dock: "104px",
+      dock: "72px",
       chip: "32px", // the avatar and icon button diameter
       track: "16px", // a bar track
       rail: "232px", // the sidebar
@@ -52,10 +52,10 @@ module.exports = {
        the palette, dialogs, the agent panel, toasts) get the one overlay shadow. */
     boxShadow: { none: "none", overlay: "var(--shadow-overlay)" },
     /* WIDTHS · page-reading 1280 and page-dash 1520 are the PageShell widths including its 40px gutters, so the content is
-       1200 for list and form pages and 1440 for dashboards. prose is a paragraph, form a form column, narrow a dialog body. */
+       1200 for list and form pages and 1440 for dashboards; the -dock variants add the 72px agent lane on the right. prose is a paragraph, form a form column, narrow a dialog body. */
     maxWidth: {
       none: "none", full: "100%", min: "min-content", max: "max-content", fit: "fit-content", screen: "100vw",
-      prose: "64ch", narrow: "420px", form: "560px", "page-reading": "1280px", "page-dash": "1520px",
+      prose: "64ch", narrow: "420px", form: "560px", "page-reading": "1280px", "page-dash": "1520px", "page-reading-dock": "1352px", "page-dash-dock": "1592px",
     },
     extend: {
       colors: {

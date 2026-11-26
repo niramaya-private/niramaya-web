@@ -29,7 +29,7 @@ const NO_DOCK = ["/assistant", "/desk"];
  * a patient's chart asks about that patient, a live consult about that consult and its patient, anywhere else it is
  * general. By text or by voice; in voice mode only the mascot shows (listening, thinking, speaking) and the answer
  * is read aloud, tap it to stop. The panel is always the same size and sits in the same corner; PageShell keeps the
- * bottom 104px of every page clear of the button.
+ * right-hand 72px lane of every page clear of the button (a 40px circle there, 64px from 1800px wide).
  */
 export function AgentDock() {
   const { t, err } = useT();
@@ -43,6 +43,14 @@ export function AgentDock() {
   const scopeKey = `${kind}:${consultId ?? ""}:${patientId ?? ""}`;
   const scopeLabel = kind === "general" ? t("pa.scope.general") : t(kind === "consult" ? "pa.scope.consult" : "pa.scope.patient", { name: pub?.label ?? "" }).replace(/:\s*$/, "");
   const [open, setOpen] = useState(false);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const q = window.matchMedia("(min-width: 1800px)");
+    const on = () => setWide(q.matches);
+    on();
+    q.addEventListener("change", on);
+    return () => q.removeEventListener("change", on);
+  }, []);
   const [voiceMode, setVoiceMode] = useState(false);
   const [replyLang, setReplyLang] = useState("auto");
   const [q, setQ] = useState("");
@@ -84,8 +92,8 @@ export function AgentDock() {
     <>
       {!open && (
         <button type="button" onClick={() => setOpen(true)} aria-label={openLabel} title={openLabel}
-          className="fixed bottom-24 right-24 z-30 grid size-72 place-items-center rounded-pill bg-transparent transition-transform duration-hover ease-out hover:-translate-y-2">
-          <Nirmaya state={mood} size={72} />
+          className="fixed bottom-24 right-16 z-30 grid size-40 place-items-center rounded-pill bg-transparent transition-transform duration-hover ease-out hover:-translate-y-2 min-[1800px]:right-24 min-[1800px]:size-64">
+          <Nirmaya state={mood} size={wide ? 64 : 40} />
         </button>)}
       {open && (
         <section aria-label={t("pa.title")} className="arrive-in fixed bottom-24 right-24 z-30 flex h-[min(640px,calc(100vh-48px))] w-agent max-w-[calc(100vw-48px)] flex-col overflow-hidden rounded-panel border-hair border-rule bg-surface shadow-overlay">

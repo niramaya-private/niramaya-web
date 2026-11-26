@@ -7,8 +7,8 @@ import { Icon } from "@/components/app/icons";
 /**
  * Page and panel furniture: the containers everything else sits in. One frame for every page.
  *
- *   PageShell   centred column, the one place that sets side gutters, top padding and the room kept clear at the
- *               bottom for the floating agent button. width "dash" (1440) for dashboards, "reading" (1200) for
+ *   PageShell   centred column, the one place that sets side gutters, top padding and the 72px right lane kept clear for
+ *               the floating agent button (it sits in that lane, never over content). width "dash" (1440) for dashboards, "reading" (1200) for
  *               list and form pages. `fill` makes the page exactly one window tall (the live consult).
  *   PageHeader  serif title left, actions right, optional meta line, optional tabs. Same top, same gap below, same
  *               height of the title row everywhere.
@@ -20,10 +20,13 @@ import { Icon } from "@/components/app/icons";
 export function PageShell({
   width = "dash",
   fill = false,
+  dock = true,
   className,
   children,
 }: {
   width?: "dash" | "reading";
+  /** Keep the right-hand 72px lane clear for the floating agent button. Off on the two pages that have no agent. */
+  dock?: boolean;
   /** Take the full height of the window (no page scroll), for screens that scroll inside their columns. */
   fill?: boolean;
   className?: string;
@@ -32,8 +35,9 @@ export function PageShell({
   return (
     <div
       className={cn(
-        "mx-auto flex w-full flex-col px-gutter pb-dock pt-32",
-        width === "dash" ? "max-w-page-dash" : "max-w-page-reading",
+        "mx-auto flex w-full flex-col pb-48 pl-gutter pt-32",
+        dock ? "pr-dock" : "pr-gutter",
+        width === "dash" ? (dock ? "max-w-page-dash-dock" : "max-w-page-dash") : dock ? "max-w-page-reading-dock" : "max-w-page-reading",
         fill ? "h-full min-h-0" : "min-h-full",
         className
       )}

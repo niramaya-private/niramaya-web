@@ -16,8 +16,11 @@ function headline(r: RosterRow) {
   return entries.find(([, v]) => !!v && !!v.flag && v.flag !== "normal" && v.flag !== "unknown") ?? entries.find(([k]) => k === "heart_rate") ?? entries[0] ?? null;
 }
 
-/** One patient, kept short: who, the one line that matters, one reading with its 14 days, a status chip. Details live in the peek. */
-export function PatientCard({ r, onPeek }: { r: RosterRow; onPeek: () => void }) {
+/**
+ * One patient, kept short: who, the one line that matters, one reading with its 14 days, a status chip. The whole card is
+ * one link to the chart; "Open chart" is only the visual cue for it.
+ */
+export function PatientCard({ r }: { r: RosterRow }) {
   const { t, lang } = useT();
   const active = r.access.active;
   const { ref, series, conditions } = useSeriesWhenVisible(r.patient_id, active);
@@ -30,45 +33,45 @@ export function PatientCard({ r, onPeek }: { r: RosterRow; onPeek: () => void })
   const val = hv ? `${Math.round(hv.value * 10) / 10}${hv.value2 != null ? `/${Math.round(hv.value2)}` : ""}` : null;
   const flags = r.open_flags ?? 0;
   const matters = [conditions?.[0], out ? t(`roster.flag.${hv!.flag}`) + " " + t(`roster.vital.${hk}`).toLowerCase() : null, flags > 0 ? t("roster.flags_n", { n: flags }) : null].filter(Boolean) as string[];
+  const line = matters.length ? matters.join(" · ") : t("patients.nothing");
 
-  const open = (e: React.MouseEvent | React.KeyboardEvent) => { if ((e.target as HTMLElement).closest("a,button")) return; onPeek(); };
   return (
-    <article ref={ref as React.RefObject<HTMLElement>} role="button" tabIndex={0} aria-label={name} onClick={open} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) onPeek(); }}
-      className={cn("flex min-h-card w-full cursor-pointer flex-col rounded-panel border-hair border-rule p-panel transition-[border-color] duration-hover ease-out hover:border-pine-2", active ? "bg-surface" : "bg-[color-mix(in_srgb,var(--surface)_55%,var(--bg))]")}>
-      <header className="flex h-72 flex-none items-center gap-16">
+    <Link ref={ref as React.RefObject<HTMLAnchorElement>} href={`/patients/${r.patient_id}`} aria-label={name}
+      className={cn("flex min-h-card w-full flex-col rounded-panel border-hair border-rule p-panel text-ink no-underline transition-[border-color] duration-hover ease-out hover:border-pine-2", active ? "bg-surface" : "bg-[color-mix(in_srgb,var(--surface)_55%,var(--bg))]")}>
+      <span className="flex h-72 flex-none items-center gap-16">
         <Avatar name={name} seed={r.patient_id} age={r.age} size={56} />
-        <div className="min-w-0">
-          <h3 className="m-0 line-clamp-2 break-words font-serif text-h4 font-medium leading-tight text-ink" title={name}>{name}</h3>
-          <p className="m-0 mt-2 font-sans text-caption text-dim-2">{r.age != null ? t("desk.age", { age: r.age }) : "–"}</p>
-        </div>
-      </header>
+        <span className="min-w-0">
+          <span className="line-clamp-2 break-words font-serif text-h4 font-medium text-ink" title={name}>{name}</span>
+          <span className="mt-2 block font-sans text-caption text-dim-2">{r.age != null ? t("desk.age", { age: r.age }) : "–"}</span>
+        </span>
+      </span>
 
       {active ? (
         <>
-          <p className={cn("m-0 mt-12 line-clamp-1 font-sans text-body-s", matters.length ? "text-ink" : "text-dim-2")}>{matters.length ? matters.join(" · ") : t("patients.nothing")}</p>
-          <div className="mt-auto rounded-lg bg-[color-mix(in_srgb,var(--ink-wash)_55%,transparent)] px-16 py-12">
+          <span className={cn("mt-12 block truncate font-sans text-body-s", matters.length ? "text-ink" : "text-dim-2")} title={line}>{line}</span>
+          <span className="mt-auto block rounded-lg bg-[color-mix(in_srgb,var(--ink-wash)_55%,transparent)] px-16 py-12">
             {hv && hk ? (
-              <div className="flex items-center justify-between gap-8">
-                <div className="min-w-0">
-                  <p className="m-0 font-sans text-caption text-dim-2">{t(`roster.vital.${hk}`)}</p>
-                  <p className="m-0 mt-2 whitespace-nowrap font-sans text-h3 font-semibold leading-none tracking-disp text-ink">{val} <span className="text-caption font-normal text-dim-2">{hv.unit}</span></p>
-                </div>
-                <Spark values={(hs?.points ?? []).map((p) => p.value)} width={84} height={34} />
-              </div>
-            ) : <p className="m-0 font-sans text-body-s text-dim-2">{t("roster.not_reported")}</p>}
-          </div>
+              <span className="grid grid-cols-[minmax(0,1fr)_56px] items-center gap-12">
+                <span className="min-w-0">
+                  <span className="block truncate font-sans text-caption text-dim-2">{t(`roster.vital.${hk}`)}</span>
+                  <span className="mt-2 block whitespace-nowrap font-sans text-h4 font-semibold leading-none tracking-disp text-ink">{val} <span className="text-caption font-normal text-dim-2">{hv.unit}</span></span>
+                </span>
+                <Spark values={(hs?.points ?? []).map((p) => p.value)} width={56} height={32} />
+              </span>
+            ) : <span className="block font-sans text-body-s text-dim-2">{t("roster.not_reported")}</span>}
+          </span>
         </>
       ) : (
-        <p className="m-0 mt-16 font-sans text-body-s text-dim-2">{t("roster.ended_help")}</p>
+        <span className="mt-12 block font-sans text-body-s text-dim-2">{t("roster.ended_help")}</span>
       )}
 
-      <footer className="mt-16 flex items-center justify-between gap-8">
-        <span className={cn("inline-flex items-center gap-8 whitespace-nowrap rounded-pill border-hair px-12 py-2 font-sans text-xs font-medium",
+      <span className="mt-16 flex items-center justify-between gap-8">
+        <span className={cn("inline-flex h-24 items-center whitespace-nowrap rounded-pill border-hair px-12 font-sans text-xs font-medium",
           !active ? "border-dashed border-dim text-dim-2" : !r.last_synced_at ? "border-dashed border-dim text-dim-2" : stale ? "sev-check" : "border-pine-2 bg-[color-mix(in_srgb,var(--mint)_22%,transparent)] text-pine")}>
           {!active ? t("roster.ended") : !r.last_synced_at ? t("roster.never") : t("roster.synced_ago", { when: timeAgo(r.last_synced_at, lang) })}
         </span>
-        <Link href={`/patients/${r.patient_id}`} className="rounded-xs font-sans text-caption font-semibold text-ink underline underline-offset-4 decoration-[color-mix(in_srgb,var(--ink)_30%,transparent)] hover:decoration-[var(--ink)]">{t("desk.open_chart")}</Link>
-      </footer>
-    </article>
+        <span aria-hidden className="flex-none font-sans text-caption font-semibold text-ink underline underline-offset-4 decoration-[color-mix(in_srgb,var(--ink)_30%,transparent)]">{t("desk.open_chart")}</span>
+      </span>
+    </Link>
   );
 }

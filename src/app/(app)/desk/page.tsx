@@ -79,7 +79,7 @@ export default function Desk() {
   const today = new Date(now).toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" });
 
   return (
-    <PageShell>
+    <PageShell dock={false}>
       <PageHeader title={`${greet}${user?.name ? `, ${user.name}` : ""}`} meta={today} />
 
       {(error || startError) && <div className="mb-24"><ErrorNote message={(error ?? startError)!} onRetry={error ? loadQueue : undefined} /></div>}

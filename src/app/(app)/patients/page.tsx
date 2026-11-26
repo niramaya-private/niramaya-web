@@ -3,15 +3,12 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { isStale } from "@/lib/format";
-import { useStartConsult } from "@/lib/use-start-consult";
 import type { RosterRow } from "@/lib/types";
 import { useT } from "@/i18n";
 import { ErrorNote } from "@/components/ui";
-import { SendUpdateModal } from "@/components/SendUpdate";
 import { Select } from "@/components/app/form";
 import { EmptyBox, FilterChip, PageHeader, PageShell, SearchField, Skeleton, Stack, StatStrip } from "@/components/app/primitives";
 import { PatientCard } from "./_components/PatientCard";
-import { Peek } from "./_components/Peek";
 
 const FILTERS = ["all", "attention", "stale", "ended", "questions"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -31,9 +28,6 @@ function Roster() {
   const sort = (SORTS as readonly string[]).includes(sp.get("sort") ?? "") ? (sp.get("sort") as (typeof SORTS)[number]) : "synced";
   const [rows, setRows] = useState<RosterRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [update, setUpdate] = useState<RosterRow | null>(null);
-  const [peek, setPeek] = useState<RosterRow | null>(null);
-  const { start, busy, dialog } = useStartConsult();
 
   const load = useCallback(() => {
     setError(null);
@@ -67,7 +61,7 @@ function Roster() {
       : Number(b.access.active) - Number(a.access.active) || ts(b) - ts(a));
   }, [all, q, filter, sort]);
 
-  const GRID = "m-0 grid list-none grid-cols-2 gap-24 p-0 min-[1200px]:grid-cols-3 min-[1400px]:grid-cols-4";
+  const GRID = "m-0 grid list-none grid-cols-2 gap-24 p-0 min-[1100px]:grid-cols-3 min-[1600px]:grid-cols-4";
 
   return (
     <PageShell>
@@ -78,27 +72,26 @@ function Roster() {
           { n: counts.stale, label: t("patients.stat.stale") }, { n: counts.questions, label: t("patients.stat.questions") },
         ]} />
 
-        <div className="flex flex-wrap items-center gap-16">
-          <SearchField label={t("patients.search")} value={q} onChange={(v) => setParam("q", v || null)} />
+        <div className="flex flex-col gap-12">
+          <div className="flex items-center justify-between gap-16">
+            <SearchField label={t("patients.search")} value={q} onChange={(v) => setParam("q", v || null)} />
+            <div className="w-[180px]">
+              <Select aria-label={t("roster.sort")} value={sort} onChange={(e) => setParam("sort", e.target.value === "synced" ? null : e.target.value)}>
+                {SORTS.map((s) => <option key={s} value={s}>{t(`roster.sort.${s}`)}</option>)}
+              </Select>
+            </div>
+          </div>
           <ul className="m-0 flex list-none flex-wrap gap-8 p-0" aria-label={t("patients.filters")}>
             {FILTERS.map((f) => <li key={f}><FilterChip active={filter === f} onClick={() => setParam("filter", f === "all" ? null : f)}>{t(`patients.filter.${f}`)}</FilterChip></li>)}
           </ul>
-          <div className="ml-auto w-[180px]">
-            <Select aria-label={t("roster.sort")} value={sort} onChange={(e) => setParam("sort", e.target.value === "synced" ? null : e.target.value)}>
-              {SORTS.map((s) => <option key={s} value={s}>{t(`roster.sort.${s}`)}</option>)}
-            </Select>
-          </div>
         </div>
 
         {error && <ErrorNote message={error} onRetry={load} />}
         {!rows && !error && <ul className={GRID} aria-busy="true">{[0, 1, 2, 3].map((i) => <li key={i}><Skeleton className="h-card w-full rounded-panel" /></li>)}</ul>}
         {rows && shown.length === 0 && <EmptyBox title={t("patients.empty")} />}
-        {shown.length > 0 && <ul className={GRID}>{shown.map((r) => <li key={r.patient_id} className="flex"><PatientCard r={r} onPeek={() => setPeek(r)} /></li>)}</ul>}
+        {shown.length > 0 && <ul className={GRID}>{shown.map((r) => <li key={r.patient_id} className="flex"><PatientCard r={r} /></li>)}</ul>}
       </Stack>
 
-      <Peek r={peek} onClose={() => setPeek(null)} onStart={(id) => void start(id)} onUpdate={(r) => setUpdate(r)} busy={busy} />
-      {update && <SendUpdateModal open patientId={update.patient_id} patientName={update.name} onClose={() => setUpdate(null)} />}
-      {dialog}
     </PageShell>
   );
 }

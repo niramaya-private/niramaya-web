@@ -230,7 +230,7 @@ function Assistant() {
 
   if (!inChat) {
     return (
-      <PageShell width="reading">
+      <PageShell width="reading" dock={false}>
       {topBar}
       <div className="mx-auto flex min-h-[calc(100vh-320px)] w-full max-w-prose flex-col items-center justify-center text-center">
         <Nirmaya state={mood} size={168} />
@@ -252,7 +252,7 @@ function Assistant() {
   }
 
   return (
-    <PageShell width="reading">
+    <PageShell width="reading" dock={false}>
     {topBar}
     <div className="mx-auto w-full max-w-prose pb-128">
       <div className="mb-24 flex items-center gap-12">
