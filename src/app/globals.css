@@ -148,6 +148,32 @@
       opacity: 1;
     }
   }
+  @keyframes panel-from-left {
+    from {
+      opacity: 0.4;
+      transform: translateX(-24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes panel-from-right {
+    from {
+      opacity: 0.4;
+      transform: translateX(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .panel-in-left {
+    animation: panel-from-left 260ms var(--ease-drawer) both;
+  }
+  .panel-in-right {
+    animation: panel-from-right 260ms var(--ease-drawer) both;
+  }
   .modal-in {
     animation: pop-in 180ms var(--ease-out) both;
   }
@@ -171,6 +197,8 @@
   @media (prefers-reduced-motion: reduce) {
     .modal-in,
     .scrim-in,
+    .panel-in-left,
+    .panel-in-right,
     .menu-in {
       animation: none;
     }

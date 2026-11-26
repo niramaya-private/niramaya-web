@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { postSse } from "@/lib/sse";
 import { useT } from "@/i18n";
@@ -17,6 +17,7 @@ import { AssistantBar } from "./_components/AssistantBar";
 import { useDictation } from "./_components/useDictation";
 import { useSpeech } from "./_components/useSpeech";
 import { Switch } from "./_components/Switch";
+import { HistoryPanel, type Conv } from "./_components/History";
 
 interface Source { n?: number; kind?: string; type: string; id?: string; label: string; url?: string | null }
 interface Confirm { id: string; summary: string; will_change?: string; expires_at?: string }
@@ -57,7 +58,7 @@ function StepList({ steps, live }: { steps: Step[]; live: boolean }) {
         const label = t(`agent.step.${s.name}`);
         return (
           <li key={i} className="reveal-in flex items-start gap-10 font-sans text-caption">
-            <span aria-hidden className="mt-2 grid h-16 w-16 flex-none place-items-center">
+            <span aria-hidden className="mt-2 grid h-[16px] w-[16px] flex-none place-items-center">
               {running
                 ? <span className="block h-14 w-14 animate-spin rounded-pill border-[2px] border-ink border-t-transparent motion-reduce:animate-none" />
                 : s.ok === false ? <Icon name="unknown" size={14} /> : <Icon name="check" size={14} />}
@@ -73,8 +74,6 @@ function StepList({ steps, live }: { steps: Step[]; live: boolean }) {
 function problemKey(code: string): string {
   return code === "MIC_DENIED" ? "mic.denied" : code === "MIC_MISSING" ? "assistant.mic_missing" : code === "MIC_UNSUPPORTED" ? "mic.unsupported" : `error.${code}`;
 }
-
-interface Conv { id: string; updated_at: string; preview: string; messages: { role: string; content: string }[] }
 
 const CHIPS = [
   { key: "assistant.chip.brief", text: "assistant.chip.brief.text", run: true },
@@ -101,6 +100,8 @@ function Assistant() {
   const [simulated, setSimulated] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [recent, setRecent] = useState<Conv[]>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const historyBtn = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState<Step[]>([]);
   const [errored, setErrored] = useState(false);
@@ -123,7 +124,10 @@ function Assistant() {
   });
   useEffect(() => { end.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); }, [turns, live]);
   useEffect(() => () => { abort.current?.abort(); if (sendSoon.current) clearTimeout(sendSoon.current); }, []);
-  useEffect(() => { api<Conv[]>("/api/agent/conversations").then((r) => setRecent(r.data.filter((c) => c.preview).slice(0, 5))).catch(() => setRecent([])); }, []);
+  const loadHistory = useCallback(() => { api<Conv[]>("/api/agent/conversations").then((r) => setRecent(r.data.filter((c) => c.preview))).catch(() => setRecent([])); }, []);
+  useEffect(loadHistory, [loadHistory]);
+  // A new chat appears in the history once its answer is in.
+  useEffect(() => { if (!busy && turns.length > 0) loadHistory(); }, [busy, turns.length, loadHistory]);
 
   // The desk's Ask bar opens this page with ?q=...&auto=1: send that question once, then drop it from the address so a reload does not send it again.
   const autoSent = useRef(false);
@@ -154,6 +158,10 @@ function Assistant() {
     setTurns([]); setQ(""); setError(null); setNotice(null); setLive([]); setBusy(false); setSimulated(false);
     requestAnimationFrame(() => field.current?.focus());
   };
+  const removeChat = (c: Conv) => schedule(c.id, {
+    message: t("assistant.history.deleted"),
+    run: async () => { try { await api(`/api/agent/conversations/${c.id}`, { method: "DELETE" }); } catch (x) { setNotice(err(x)); } loadHistory(); },
+  });
   const reopen = (c: Conv) => setTurns(c.messages.filter((m) => m.role === "user" || m.role === "assistant").map((m) => ({ role: m.role as "user" | "assistant", text: m.content })));
   const chip = (c: (typeof CHIPS)[number]) => {
     if (c.run) { void ask(t(c.text)); return; }
@@ -253,11 +261,27 @@ function Assistant() {
       {consult && <ContextChip label={t("assistant.ctx.consult")} onClear={() => dropContext("consult")} href={`/consults/${consult}`} />}
     </div>
   );
-  const calm = notice && <p role="status" className="m-0 rounded-notice border-hair border-rule bg-surface px-16 py-8 text-center font-sans text-caption text-dim-2">{notice}</p>;
+  const calm = notice && <p role="status" className="m-0 rounded-notice border-hair border-rule bg-surface px-[16px] py-8 text-center font-sans text-caption text-dim-2">{notice}</p>;
 
-  if (turns.length === 0 && !busy) {
+  const inChat = turns.length > 0 || busy;
+  const visibleHistory = recent.filter((c) => !pendingIds.includes(c.id));
+  const topBar = (
+    <div className={cn("mx-auto mb-22 flex w-full items-center justify-between gap-14", inChat ? "max-w-[820px]" : "max-w-[1100px]")}>
+      <button ref={historyBtn} type="button" onClick={() => setHistoryOpen(true)}
+        className="inline-flex items-center gap-8 rounded-pill border-hair border-line bg-surface px-[16px] py-8 font-sans text-caption font-semibold text-ink transition-colors duration-hover ease-out hover:bg-ink-wash">
+        <Icon name="clock" size={14} />{t("assistant.history")}
+        {visibleHistory.length > 0 && <span className="rounded-pill bg-ink-wash px-8 text-caption font-medium text-dim-2">{visibleHistory.length}</span>}
+      </button>
+      {inChat && <Button variant="ghost" onClick={reset}><Icon name="plus" size={14} />{t("assistant.new")}</Button>}
+    </div>
+  );
+  const historyPanel = <HistoryPanel open={historyOpen} onClose={() => setHistoryOpen(false)} items={visibleHistory} onOpen={reopen} onDelete={removeChat} triggerRef={historyBtn} />;
+
+  if (!inChat) {
     return (
-      <div className="mx-auto flex min-h-[calc(100vh-200px)] w-full max-w-[820px] flex-col items-center justify-center pb-44 text-center">
+      <>
+      {topBar}
+      <div className="mx-auto flex min-h-[calc(100vh-270px)] w-full max-w-[820px] flex-col items-center justify-center pb-44 text-center">
         <Nirmaya state={mood} size={128} />
         <h1 className="m-0 mt-14 font-serif text-[clamp(32px,3vw,46px)] font-medium text-ink">{named ? t("assistant.greet", { name: named }) : t("assistant.greet_plain")}</h1>
         <p className="m-0 mt-8 max-w-[52ch] font-sans text-body text-dim-2">{t("assistant.role")}</p>
@@ -271,32 +295,20 @@ function Assistant() {
           </ul>
           {options}
         </div>
-        {recent.length > 0 && (
-          <section aria-label={t("assistant.recent")} className="mt-44 w-full max-w-[760px] text-left">
-            <h2 className="m-0 mb-6 font-sans text-caption font-semibold text-dim-2">{t("assistant.recent")}</h2>
-            <ul className="m-0 list-none p-0">
-              {recent.map((c) => (
-                <li key={c.id} className="border-b border-rule last:border-b-0">
-                  <button type="button" onClick={() => reopen(c)} className="flex w-full items-center justify-between gap-14 rounded-xs bg-transparent px-4 py-12 text-left font-sans text-body-s text-ink transition-colors duration-hover ease-out hover:text-pine-2">
-                    <span className="min-w-0 truncate">{c.preview}</span>
-                    <span className="flex-none text-caption text-dim-2">{new Date(c.updated_at).toLocaleDateString(lang, { day: "numeric", month: "short" })}</span>
-                  </button>
-                </li>))}
-            </ul>
-          </section>)}
         <p role="note" className="m-0 mt-32 max-w-[60ch] font-sans text-caption text-dim-2">{t("assistant.rules")}</p>
       </div>
+      {historyPanel}
+      </>
     );
   }
 
   return (
+    <>
+    {topBar}
     <div className="mx-auto w-full max-w-[820px] pb-[250px]">
-      <div className="mb-22 flex items-center justify-between gap-14">
-        <div className="flex items-center gap-12">
-          <Nirmaya state={mood} size={56} className="flex-none" />
-          <h1 className="m-0 font-serif text-h2 text-ink">{t("nav.assistant")}</h1>
-        </div>
-        <Button variant="ghost" onClick={reset}><Icon name="plus" size={14} />{t("assistant.new")}</Button>
+      <div className="mb-22 flex items-center gap-12">
+        <Nirmaya state={mood} size={56} className="flex-none" />
+        <h1 className="m-0 font-serif text-h2 text-ink">{t("nav.assistant")}</h1>
       </div>
       <div aria-live="polite">
             <div className="flex flex-col gap-14">
@@ -334,7 +346,7 @@ function Assistant() {
             <div ref={end} />
       </div>
       {error && <div className="mt-14"><ErrorNote message={error} /></div>}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-bg from-60% to-transparent px-44 pb-18 pt-40 lg:left-rail">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-bg from-60% to-transparent px-44 pb-18 pt-[40px] lg:left-rail">
         <div className="pointer-events-auto mx-auto flex w-full max-w-[820px] flex-col items-center gap-10">
           {calm}
           {context}
@@ -343,6 +355,8 @@ function Assistant() {
         </div>
       </div>
     </div>
+    {historyPanel}
+    </>
   );
 }
 

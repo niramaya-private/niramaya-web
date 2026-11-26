@@ -724,7 +724,6 @@
   "assistant.chip.interaction.text": "Is there an interaction between ... and ...?",
   "assistant.chip.today": "Summarise today",
   "assistant.chip.today.text": "Summarise my day so far",
-  "assistant.recent": "Recent questions",
   "assistant.new": "New question",
   "assistant.aloud": "Read answers aloud",
   "assistant.aloud_note": "The answer text is sent to the speech provider.",
@@ -736,5 +735,14 @@
   "assistant.listening_help": "Click the mic to send, Escape to cancel",
   "error.STT_UNAVAILABLE": "Speech to text is not available right now. Type your question instead.",
   "error.TTS_UNAVAILABLE": "Reading aloud is not available right now. The answer is still on screen.",
-  "desk.next_up": "Next in line"
+  "desk.next_up": "Next in line",
+  "assistant.history": "History",
+  "assistant.history.search": "Search earlier chats",
+  "assistant.history.today": "Today",
+  "assistant.history.yesterday": "Yesterday",
+  "assistant.history.earlier": "Earlier",
+  "assistant.history.empty": "No earlier chats yet. Your questions will be kept here.",
+  "assistant.history.none_match": "No chat matches that search.",
+  "assistant.history.delete": "Delete chat: {name}",
+  "assistant.history.deleted": "Chat deleted"
 }

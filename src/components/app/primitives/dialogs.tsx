@@ -12,6 +12,7 @@ import {
   OverlayPortal,
   useOverlay,
 } from "@/components/app/overlay";
+import { useT } from "@/i18n";
 import { Helper } from "./feedback";
 
 /**
@@ -65,6 +66,7 @@ export function Modal({
   const panelRef = React.useRef<HTMLDivElement>(null);
   const bodyRef = React.useRef<HTMLDivElement>(null);
   const titleId = React.useId();
+  const { t } = useT();
 
   useOverlay({
     open,
@@ -135,7 +137,7 @@ export function Modal({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close"
+                aria-label={t("common.close")}
                 className="tap grid h-[36px] w-[36px] flex-none place-items-center rounded-pill border-panel border-ink bg-transparent text-ink transition-colors duration-hover ease-out hover:bg-ink-wash"
               >
                 <Icon name="close" size={15} />
@@ -241,4 +243,69 @@ export function useConfirm(): { confirm: Confirm; dialog: React.ReactNode } {
   ) : null;
 
   return { confirm, dialog };
+}
+
+/**
+ * A panel that slides in from the left edge of the content area (beside the rail) or from the right edge of the window,
+ * over a soft scrim. Same overlay foundation as `Modal`: Escape and a click outside close it, focus is trapped and returned.
+ * Used for the assistant's history, the rule editor and the patient peek.
+ */
+export function SidePanel({
+  open,
+  onClose,
+  title,
+  side = "right",
+  width = 400,
+  actions,
+  triggerRef,
+  children,
+  footer,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: React.ReactNode;
+  side?: "left" | "right";
+  width?: number;
+  actions?: React.ReactNode;
+  triggerRef?: React.RefObject<HTMLElement | null>;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+}) {
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const titleId = React.useId();
+  const { t } = useT();
+  useOverlay({ open, onClose, panelRef, triggerRef });
+  if (!open) return null;
+  return (
+    <OverlayPortal>
+      <div
+        aria-hidden
+        className={cn("scrim-in fixed inset-0", OVERLAY_Z.modalScrim, "bg-[color-mix(in_srgb,var(--scrim)_calc(var(--scrim-drawer)*100%),transparent)]")}
+        onClick={onClose}
+      />
+      <div
+        ref={panelRef}
+        {...dialogProps({ labelledBy: titleId })}
+        tabIndex={-1}
+        style={{ width }}
+        className={cn(
+          "fixed inset-y-0 flex max-w-[92vw] flex-col bg-surface focus-visible:outline-none",
+          OVERLAY_Z.modalPanel,
+          side === "left" ? "panel-in-left left-rail border-r-hair border-rule" : "panel-in-right right-0 border-l-hair border-rule"
+        )}
+      >
+        <div className="flex flex-none items-center justify-between gap-12 border-b border-rule px-22 py-18">
+          <h2 id={titleId} className="m-0 font-serif text-h3 font-medium text-ink">{title}</h2>
+          <div className="flex items-center gap-8">
+            {actions}
+            <button type="button" onClick={onClose} aria-label={t("common.close")} className="tap grid h-[34px] w-[34px] place-items-center rounded-pill bg-transparent text-ink transition-colors duration-hover ease-out hover:bg-ink-wash">
+              <Icon name="close" size={15} />
+            </button>
+          </div>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+        {footer ? <div className="flex flex-none items-center justify-end gap-12 border-t border-rule px-22 py-14">{footer}</div> : null}
+      </div>
+    </OverlayPortal>
+  );
 }

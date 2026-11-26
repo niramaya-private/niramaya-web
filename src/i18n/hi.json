@@ -724,7 +724,6 @@
   "assistant.chip.interaction.text": "क्या ... और ... के बीच कोई परस्पर क्रिया है?",
   "assistant.chip.today": "आज का सारांश",
   "assistant.chip.today.text": "अब तक मेरे दिन का सारांश दें",
-  "assistant.recent": "हाल के प्रश्न",
   "assistant.new": "नया प्रश्न",
   "assistant.aloud": "उत्तर सुनाएँ",
   "assistant.aloud_note": "उत्तर का पाठ वाक् सेवा को भेजा जाता है।",
@@ -736,5 +735,14 @@
   "assistant.listening_help": "भेजने के लिए माइक दबाएँ, रद्द करने के लिए Escape",
   "error.STT_UNAVAILABLE": "बोली से पाठ अभी उपलब्ध नहीं है। अपना प्रश्न टाइप करें।",
   "error.TTS_UNAVAILABLE": "उत्तर सुनाना अभी उपलब्ध नहीं है। उत्तर स्क्रीन पर है।",
-  "desk.next_up": "अगले मरीज़"
+  "desk.next_up": "अगले मरीज़",
+  "assistant.history": "इतिहास",
+  "assistant.history.search": "पिछली चैट खोजें",
+  "assistant.history.today": "आज",
+  "assistant.history.yesterday": "कल",
+  "assistant.history.earlier": "पहले",
+  "assistant.history.empty": "अभी कोई पिछली चैट नहीं। आपके प्रश्न यहाँ रखे जाएँगे।",
+  "assistant.history.none_match": "इस खोज से कोई चैट नहीं मिली।",
+  "assistant.history.delete": "चैट हटाएँ: {name}",
+  "assistant.history.deleted": "चैट हटा दी गई"
 }
