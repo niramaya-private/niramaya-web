@@ -47,3 +47,19 @@ export interface ProcedureCheck {
   open_stops: number; can_proceed: boolean; patient_asked: number; patient_answered: number; notice: string;
 }
 export interface ProcedureInfo { id: string; name: string; category: string; aliases: string[]; laterality: boolean; bleeding_risk: string }
+
+export interface RosterVital { value: number; value2?: number | null; unit: string; measured_at: string }
+export interface RosterRow {
+  patient_id: string; name: string | null; age: number | null; language: string | null;
+  access: { active: boolean; until: string | null };
+  last_synced_at: string | null;
+  vitals: Record<string, RosterVital | null | undefined>;
+  adherence_7d: number | null; open_flags: number; last_consult_at: string | null;
+}
+export interface MonitoringPoint { t?: string; day?: string; value: number; value2?: number | null }
+export interface MonitoringSeries { type: string; unit: string; source: string | null; last_synced_at: string | null; points: MonitoringPoint[] }
+export interface PatientMessage { id: string; title: string; body: string; kind: "note" | "reminder" | "followup"; status: "sent" | "read"; created_at: string; read_at?: string | null }
+export type KbKind = "rule" | "protocol" | "note";
+export interface KbEntry { id: string; title: string; body: string; kind: KbKind; tags: string[]; enabled: boolean; created_at?: string }
+export interface KbCase { id: string; summary: string; problem?: string | null; diagnosis?: string | string[] | null; medicines?: string | string[] | null; created_at: string }
+export interface Wrapup { case_memory_saved: boolean; summary: string | null; draft_message: string | null; status?: string }
