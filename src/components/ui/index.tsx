@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { Button as BaseButton } from "@/components/shadcn/button";
 import { Icon, type IconName } from "@/components/app/icons";
-import { EmptyState as EmptyBlock, Helper, Notice as NoticeBlock, Panel, PanelHeader, TitleBar } from "@/components/app/primitives";
+import { EmptyState as EmptyBlock, Helper, Notice as NoticeBlock, Panel, PanelHeader } from "@/components/app/primitives";
 import {} from "@/components/app/form";
 import { Textarea } from "@/components/shadcn/textarea";
 import { Nirmaya } from "@/components/mascot/Nirmaya";
@@ -39,7 +39,7 @@ const tones = {
   neutral: "border-panel border-rule bg-ink-wash text-ink",
 } as const;
 export function Badge({ tone = "neutral", children }: { tone?: keyof typeof tones; children: React.ReactNode }) {
-  return <span className={cn("inline-flex items-center gap-4 whitespace-nowrap rounded-pill px-10 py-2 font-num text-micro uppercase tracking-micro", tones[tone])}>{children}</span>;
+  return <span className={cn("inline-flex items-center gap-4 whitespace-nowrap rounded-pill px-12 py-2 font-num text-micro uppercase tracking-micro", tones[tone])}>{children}</span>;
 }
 
 /** Machine output is always labelled. "Unknown" is never rendered as normal. */
@@ -62,7 +62,7 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
 
 export function Loading() {
   const { t } = useT();
-  return <p role="status" className="m-0 font-num text-micro uppercase tracking-micro text-dim">{t("common.loading")}</p>;
+  return <p role="status" className="m-0 font-num text-micro uppercase tracking-micro text-dim-2">{t("common.loading")}</p>;
 }
 
 /** A first-class screen, not an empty state. With a patient id it also offers emergency (break-glass) access: a written reason, 30 minutes, read only, always reviewed. */
@@ -78,20 +78,20 @@ export function ConsentRequired({ patientId, onOpened }: { patientId?: string; o
     catch (x) { setError(err(x)); } finally { setBusy(false); }
   }
   return (
-    <Panel role="alert" className="mx-auto max-w-[560px] items-center p-32 text-center">
+    <Panel role="alert" className="mx-auto max-w-form items-center p-32 text-center">
       <Nirmaya state="concerned" size={104} />
-      <h1 className="m-0 mt-14 font-serif text-h2">{t("chart.consent.title")}</h1>
+      <h1 className="m-0 mt-16 font-serif text-h2">{t("chart.consent.title")}</h1>
       <Helper className="mt-8 max-w-[46ch]">{t("chart.consent.body")}</Helper>
       {patientId && !ask && (
-        <button onClick={() => setAsk(true)} className="mt-22 rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-alert underline underline-offset-[3px]">{t("bg.open")}</button>
+        <button onClick={() => setAsk(true)} className="mt-24 rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-alert underline underline-offset-4">{t("bg.open")}</button>
       )}
       {patientId && ask && (
-        <div className="sev-stop mt-22 w-full rounded-panel border-panel p-18 text-left">
+        <div className="sev-stop mt-24 w-full rounded-panel border-panel p-16 text-left">
           <p className="m-0 text-body-s font-semibold">{t("bg.title")}</p>
           <Helper className="mt-4">{t("bg.note")}</Helper>
           <Textarea aria-label={t("bg.reason")} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("bg.reason")} className="mt-12" />
           {error && <p role="alert" className="m-0 mt-8 text-caption text-alert">{error}</p>}
-          <div className="mt-14 flex flex-wrap gap-12">
+          <div className="mt-16 flex flex-wrap gap-12">
             <Button variant="danger" disabled={busy || reason.trim().length < 15} onClick={open}>{t("bg.go")}</Button>
             <Button variant="ghost" onClick={() => setAsk(false)}>{t("common.cancel")}</Button>
           </div>
@@ -103,7 +103,7 @@ export function ConsentRequired({ patientId, onOpened }: { patientId?: string; o
 
 /** Where a claim came from. Tap to open the record line it points at. */
 export function SourceChip({ label, onClick }: { label: string; onClick?: () => void }) {
-  const cls = "inline-flex items-center gap-4 rounded-pill border-panel border-ink bg-transparent px-10 py-2 font-num text-micro uppercase tracking-micro text-ink";
+  const cls = "inline-flex items-center gap-4 rounded-pill border-panel border-ink bg-transparent px-12 py-2 font-num text-micro uppercase tracking-micro text-ink";
   if (!onClick) return <span className={cls}><Icon name="search" size={10} />{label}</span>;
   return (
     <button type="button" onClick={onClick} className={cn(cls, "transition-colors duration-hover ease-out hover:bg-ink-wash")}>
@@ -124,26 +124,21 @@ export type Severity = keyof typeof sevClass;
 export function SeverityBanner({ severity, title, children, className }: { severity: Severity; title: React.ReactNode; children?: React.ReactNode; className?: string }) {
   const { t } = useT();
   return (
-    <div role={severity === "stop" ? "alert" : undefined} className={cn("reveal-in rounded-notice border-panel p-14 pr-18", sevClass[severity], className)}>
+    <div role={severity === "stop" ? "alert" : undefined} className={cn("reveal-in rounded-lg border-panel p-16 pr-16", sevClass[severity], className)}>
       <div className="flex items-start gap-12">
-        <span aria-hidden className={cn("mt-2 grid h-22 w-22 flex-none place-items-center rounded-pill border-panel", sevBadge[severity])}>
+        <span aria-hidden className={cn("mt-2 grid h-24 w-24 flex-none place-items-center rounded-pill border-panel", sevBadge[severity])}>
           <Icon name={sevIcon[severity]} size={13} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="m-0 text-body-s font-semibold leading-[1.3]">
+          <p className="m-0 text-body-s font-semibold leading-snug">
             <span className={cn("mr-8 font-num text-micro uppercase tracking-micro", severity === "stop" ? "text-alert" : "text-dim-2")}>{t(`sev.${severity}`)}</span>
             {title}
           </p>
-          {children && <div className="mt-4 text-caption leading-[1.45] text-dim-2">{children}</div>}
+          {children && <div className="mt-4 text-caption leading-normal text-dim-2">{children}</div>}
         </div>
       </div>
     </div>
   );
-}
-
-/** The slim top for list and index pages: the one `h1`, a plain sentence under it, actions on the right. */
-export function PageHeader({ title, purpose, action }: { title: string; purpose?: string; action?: React.ReactNode }) {
-  return <TitleBar title={title} meta={purpose} actions={action} />;
 }
 
 /** One sentence and one way forward, drawn as a panel. */
@@ -158,7 +153,7 @@ export function EmptyState({ message, action, icon }: { message: string; action?
 /** Says what happened and that nothing was lost. */
 export function Notice({ tone = "info", children }: { tone?: "info" | "check"; children: React.ReactNode }) {
   return (
-    <div role="status" className={cn("rounded-notice border-panel p-14 pr-18 text-caption leading-[1.45]", tone === "check" ? "sev-check" : "sev-info")}>
+    <div role="status" className={cn("rounded-lg border-panel p-16 pr-16 text-caption leading-normal", tone === "check" ? "sev-check" : "sev-info")}>
       {children}
     </div>
   );
@@ -188,8 +183,8 @@ export function HoldButton({ children, onConfirm, disabled, ms = 1000, className
   return (
     <button type="button" disabled={disabled} onPointerDown={begin} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
       onKeyDown={(e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); begin(); } }} onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") stop(); }}
-      className={cn("relative inline-flex select-none items-center justify-center gap-8 overflow-hidden whitespace-nowrap rounded-pill border-panel border-ink bg-ink px-22 py-10 font-sans text-caption font-semibold text-bg transition-[transform] duration-press ease-out",
-        "active:translate-y-px disabled:opacity-[.55] disabled:cursor-default motion-reduce:transition-none", className)}>
+      className={cn("relative inline-flex select-none items-center justify-center gap-8 overflow-hidden whitespace-nowrap rounded-pill border-panel border-ink bg-ink px-24 py-12 font-sans text-caption font-semibold text-bg transition-[transform] duration-press ease-out",
+        "active:translate-y-px disabled:opacity-60 disabled:cursor-default motion-reduce:transition-none", className)}>
       <span aria-hidden className="absolute inset-y-0 left-0" style={{ width: `${p * 100}%`, background: "color-mix(in srgb, var(--bg) 38%, var(--ink))" }} />
       <span className="relative">{children}</span>
     </button>

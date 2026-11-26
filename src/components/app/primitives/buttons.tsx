@@ -50,7 +50,7 @@ export function JumpToFormButton({
       type="button"
       onClick={() => jumpToForm(targetId)}
       className={cn(
-        "inline-flex items-center gap-8 rounded-pill border-panel border-ink bg-transparent px-18 py-8 max-sm:min-h-44",
+        "inline-flex items-center gap-8 rounded-pill border-panel border-ink bg-transparent px-16 py-8",
         "font-sans text-caption font-semibold text-ink",
         "transition-colors duration-hover ease-out hover:bg-ink-wash xl:hidden",
         className
@@ -82,7 +82,7 @@ export const IconButton = React.forwardRef<
         "tap grid h-chip w-chip flex-none place-items-center rounded-pill",
         "border-panel border-ink bg-transparent text-ink",
         "transition-colors duration-hover ease-out hover:bg-ink-wash",
-        "disabled:cursor-default disabled:opacity-[.55]",
+        "disabled:cursor-default disabled:opacity-60",
         className
       )}
       {...props}

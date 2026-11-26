@@ -8,9 +8,9 @@
  */
 
 export * from "./primitives/buttons";
+export * from "./primitives/controls";
 export * from "./primitives/data-viz";
 export * from "./primitives/dialogs";
 export * from "./primitives/feedback";
-export * from "./primitives/figures";
 export * from "./primitives/layout";
 export * from "./primitives/rows";

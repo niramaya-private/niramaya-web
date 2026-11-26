@@ -19,8 +19,8 @@ import { extendTailwindMerge } from "tailwind-merge";
  * mid-sign-in. Losing it is a real bug, not a cosmetic one, and it fails
  * silently, in production, on one platform.
  *
- * The same blindness applied to the named spacing sizes. `chip` (30px), `track`
- * (16px) and `rail` (232px) live in the preset's spacing scale, so tailwind-merge
+ * The same blindness applied to the named spacing sizes. `chip` (32px), `track`
+ * (16px), `rail` (232px), `gutter`, `panel`, `dock` and `agent` live in the preset's spacing scale, so tailwind-merge
  * did not know `h-chip` is a HEIGHT, and an override never removed it:
  *
  *   twMerge("h-chip w-chip h-22 w-22") -> "h-chip w-chip h-22 w-22"  // both stay
@@ -36,6 +36,7 @@ import { extendTailwindMerge } from "tailwind-merge";
  * uses it.
  */
 const FONT_SIZES = [
+  "xs",
   "micro",
   "label",
   "meta",
@@ -86,11 +87,12 @@ const COLORS = [
   "popover",
 ] as const;
 
-const RADII = ["xs", "sm", "otp", "notice", "panel", "card", "pill"] as const;
+const RADII = ["xs", "sm", "md", "lg", "panel", "pill"] as const;
 const BORDER_WIDTHS = ["hair", "panel", "tether", "icon", "focus", "display", "core"] as const;
-const SHADOWS = ["stamp", "stamp-pressed", "none"] as const;
+const SHADOWS = ["overlay", "none"] as const;
+const MAX_WIDTHS = ["narrow", "form", "prose", "page-reading", "page-dash"] as const;
 // The named sizes in the preset's `spacing` scale (the numeric rungs are already understood).
-const SPACINGS = ["chip", "track", "rail"] as const;
+const SPACINGS = ["gutter", "panel", "dock", "chip", "track", "rail", "agent", "card"] as const;
 const DURATIONS = ["press", "hover", "tooltip", "dropdown", "drawer", "modal"] as const;
 const GRID_COLUMNS = ["row", "row-tether"] as const;
 const TRACKINGS = ["disp", "num", "label", "micro"] as const;
@@ -116,6 +118,7 @@ export const cn = (() => {
         "border-w-l": [{ "border-l": [...BORDER_WIDTHS] }],
         rounded: [{ rounded: [...RADII] }],
         shadow: [{ shadow: [...SHADOWS] }],
+        "max-w": [{ "max-w": [...MAX_WIDTHS] }],
         "outline-color": [{ outline: [...COLORS] }],
         duration: [{ duration: [...DURATIONS] }],
         "grid-cols": [{ "grid-cols": [...GRID_COLUMNS] }],

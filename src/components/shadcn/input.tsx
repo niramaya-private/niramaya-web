@@ -40,7 +40,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           // Never outline:none without an equivalent replacement: the
           // replacement is the global :focus-visible outline, offset outward.
           FOCUS_RING,
-          "disabled:opacity-[.55] disabled:cursor-default",
+          "disabled:opacity-60 disabled:cursor-default",
           invalid && "border-alert",
           className
         )}

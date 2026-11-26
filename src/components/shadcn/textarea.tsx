@@ -13,11 +13,11 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ classNa
     aria-invalid={invalid || undefined}
     className={cn(
       "w-full resize-y bg-transparent text-ink font-sans text-input",
-      "border-panel border-ink rounded-panel px-22 py-14",
-      "placeholder:text-dim",
+      "border-panel border-ink rounded-panel px-24 py-16",
+      "placeholder:text-dim-2",
       "transition-[border-color] duration-hover ease-out",
       "focus-visible:outline-focus focus-visible:outline-[2.5px] focus-visible:outline-offset-[3px]",
-      "disabled:opacity-[.55] disabled:cursor-default",
+      "disabled:opacity-60 disabled:cursor-default",
       invalid && "border-alert",
       className
     )}

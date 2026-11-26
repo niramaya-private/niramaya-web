@@ -24,6 +24,39 @@ const plugin = require("tailwindcss/plugin");
 module.exports = {
   darkMode: ["class"], // Niramaya is light-first. No dark theme is defined in v1.
   theme: {
+    /* SPACING · one 4px scale. The class number IS the pixel value: p-16 is 16px, gap-24 is 24px. Nothing else
+       exists, so p-18, gap-10 or pr-30 produce no CSS at all (no silent 112px surprise from the stock scale).
+       Hairline nudges: px (1) and 2. Named steps are for layout, never for fine tuning:
+         gutter  page side padding            panel  panel inner padding
+         dock    bottom room kept clear for the floating agent button
+         chip / track / rail  fixed component sizes */
+    spacing: {
+      0: "0px", px: "1px", 2: "2px", 4: "4px", 8: "8px", 12: "12px", 16: "16px", 20: "20px", 24: "24px", 28: "28px",
+      32: "32px", 36: "36px", 40: "40px", 44: "44px", 48: "48px", 56: "56px", 64: "64px", 72: "72px", 80: "80px",
+      96: "96px", 128: "128px",
+      gutter: "40px",
+      panel: "24px",
+      dock: "104px",
+      chip: "32px", // the avatar and icon button diameter
+      track: "16px", // a bar track
+      rail: "232px", // the sidebar
+      agent: "420px", // the floating agent panel
+      card: "288px", // a roster card
+    },
+    /* RADIUS · xs 4 chips inside text, sm 8 small blocks, md 12 inputs inside panels, lg 16 inner cards and bubbles,
+       panel 24 every container, pill for everything you press. */
+    borderRadius: {
+      none: "0px", xs: "4px", sm: "8px", md: "12px", lg: "16px", panel: "24px", pill: "999px", full: "9999px",
+    },
+    /* ELEVATION · panels have none, depth is surface plus a hairline. Only layers that float over the page (menus,
+       the palette, dialogs, the agent panel, toasts) get the one overlay shadow. */
+    boxShadow: { none: "none", overlay: "var(--shadow-overlay)" },
+    /* WIDTHS · page-reading 1280 and page-dash 1520 are the PageShell widths including its 40px gutters, so the content is
+       1200 for list and form pages and 1440 for dashboards. prose is a paragraph, form a form column, narrow a dialog body. */
+    maxWidth: {
+      none: "none", full: "100%", min: "min-content", max: "max-content", fit: "fit-content", screen: "100vw",
+      prose: "64ch", narrow: "420px", form: "560px", "page-reading": "1280px", "page-dash": "1520px",
+    },
     extend: {
       colors: {
         bg: "var(--bg)",
@@ -85,54 +118,32 @@ module.exports = {
         num: ["var(--num)"],
       },
 
+      /* TYPE SCALE · thirteen steps, nothing under 12px. Name -> size:
+         xs 12 plain · micro 12 caps · label 12 caps · caption 13 · body-s 14 · body 15 · input 16 · h4 20 · h3 24 ·
+         h2 28 · h1 40 · figure-2 52 · figure-1 108 · wordmark 180. */
       fontSize: {
-        // [size, { lineHeight, letterSpacing, fontWeight }]
-        // micro and label read their size from the token so the phone floor in
-        // tokens.css (12px and 11px below 640px) reaches every use of them.
-        micro: ["var(--type-micro)", { lineHeight: "1.2", letterSpacing: "0.13em" }],
-        label: ["var(--type-label)", { lineHeight: "1.2", letterSpacing: "0.16em" }],
-        meta: ["11px", { lineHeight: "1.2", letterSpacing: "0.20em" }],
-        caption: ["13.5px", { lineHeight: "1.45" }],
-        "body-s": ["14.5px", { lineHeight: "1.25" }],
-        body: ["15px", { lineHeight: "1.55" }],
-        input: ["16px", { lineHeight: "1.4" }],
-        h4: ["20px", { lineHeight: "1.2", letterSpacing: "-0.015em", fontWeight: "600" }],
-        h3: ["22px", { lineHeight: "1.15", letterSpacing: "-0.02em", fontWeight: "600" }],
-        h2: ["28px", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "500" }],
-        h1: ["42px", { lineHeight: "1.05", letterSpacing: "-0.025em", fontWeight: "500" }],
-        "figure-2": ["52px", { lineHeight: "1", letterSpacing: "-0.02em", fontWeight: "500" }],
-        "figure-1": ["108px", { lineHeight: "0.95", letterSpacing: "-0.02em", fontWeight: "500" }],
-        wordmark: ["180px", { lineHeight: "0.9", letterSpacing: "-0.03em", fontWeight: "500" }],
+        xs: ["var(--type-xs)", { lineHeight: "1.35" }],
+        micro: ["var(--type-micro)", { lineHeight: "1.25", letterSpacing: "0.08em" }],
+        label: ["var(--type-label)", { lineHeight: "1.25", letterSpacing: "0.1em" }],
+        meta: ["var(--type-meta)", { lineHeight: "1.25", letterSpacing: "0.1em" }],
+        caption: ["var(--type-caption)", { lineHeight: "1.45" }],
+        "body-s": ["var(--type-body-s)", { lineHeight: "1.4" }],
+        body: ["var(--type-body)", { lineHeight: "1.55" }],
+        input: ["var(--type-input)", { lineHeight: "1.4" }],
+        h4: ["var(--type-h4)", { lineHeight: "1.2", letterSpacing: "-0.015em", fontWeight: "600" }],
+        h3: ["var(--type-h3)", { lineHeight: "1.15", letterSpacing: "-0.02em", fontWeight: "600" }],
+        h2: ["var(--type-h2)", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "500" }],
+        h1: ["var(--type-h1)", { lineHeight: "1.05", letterSpacing: "-0.025em", fontWeight: "500" }],
+        "figure-2": ["var(--type-figure-2)", { lineHeight: "1", letterSpacing: "-0.02em", fontWeight: "500" }],
+        "figure-1": ["var(--type-figure-1)", { lineHeight: "0.95", letterSpacing: "-0.02em", fontWeight: "500" }],
+        wordmark: ["var(--type-wordmark)", { lineHeight: "0.9", letterSpacing: "-0.03em", fontWeight: "500" }],
       },
 
       letterSpacing: {
         disp: "-0.02em",
         num: "-0.02em",
-        label: "0.16em",
-        micro: "0.13em",
-      },
-
-      spacing: {
-        2: "2px",
-        4: "4px",
-        6: "6px",
-        8: "8px",
-        10: "10px",
-        12: "12px",
-        14: "14px",
-        18: "18px",
-        22: "22px",
-        24: "24px",
-        26: "26px",
-        32: "32px",
-        44: "44px",
-        64: "64px",
-        96: "96px",
-        chip: "30px", // the chip diameter, used as the row grid's first column
-        track: "16px", // bar track height. Deliberately off the 2px scale:
-        // 14px reads thin under a 30px chip, 18px competes with it.
-        // Named so nobody reaches for h-20 (= stock Tailwind 80px).
-        rail: "232px", // the sidebar
+        label: "0.1em",
+        micro: "0.08em",
       },
 
       borderWidth: {
@@ -143,23 +154,6 @@ module.exports = {
         focus: "2.5px",
         display: "4px",
         core: "4.5px",
-      },
-
-      borderRadius: {
-        xs: "4px",
-        sm: "14px",
-        otp: "16px",
-        notice: "18px",
-        panel: "24px",
-        card: "28px",
-        pill: "999px",
-      },
-
-      // The ONLY two shadows that exist. Everything else is a border.
-      boxShadow: {
-        stamp: "none", // the pressed-button shadow is retired: buttons are flat
-        "stamp-pressed": "none",
-        none: "none",
       },
 
       transitionTimingFunction: {
@@ -180,7 +174,7 @@ module.exports = {
       gridTemplateColumns: {
         // The row: chip · content · amount. The single most repeated
         // layout in the product.
-        row: "30px 1fr auto",
+        row: "32px 1fr auto",
         // The tether gutter variant: an empty 22px column on manual rows.
         //
         // The chip track is 44px, not 30px: the 30px chip PLUS its 14px
@@ -193,7 +187,7 @@ module.exports = {
         // `mr-14` on a 30px chip in a 30px track moved nothing and every name
         // in the ledger sat flush against its chip. Shipped and only caught by
         // looking at it.
-        "row-tether": "22px 44px 1fr auto",
+        "row-tether": "24px 48px 1fr auto",
       },
 
       keyframes: {

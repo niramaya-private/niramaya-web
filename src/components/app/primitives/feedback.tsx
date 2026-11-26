@@ -1,6 +1,9 @@
+"use client";
+
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
 import { Icon, type IconName } from "@/components/app/icons";
 import { LinkButton } from "@/components/app/link-button";
 
@@ -16,7 +19,7 @@ export function Helper({
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn("m-0 font-sans text-caption leading-[1.45] text-dim-2", className)} {...props}>
+    <p className={cn("m-0 font-sans text-caption leading-normal text-dim-2", className)} {...props}>
       {children}
     </p>
   );
@@ -29,12 +32,7 @@ export function Helper({
  * that rule exists to stop. Shape it like the thing it stands in for.
  */
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
-  return <span aria-hidden className={cn("sk block rounded-sm", className)} {...props} />;
-}
-
-/** A soft track at the bar's exact height, so nothing reflows on the swap. */
-export function BarSkeleton({ className }: { className?: string }) {
-  return <span aria-hidden className={cn("sk block h-track rounded-pill", className)} />;
+  return <span aria-hidden className={cn("sk block rounded-md", className)} {...props} />;
 }
 
 /**
@@ -58,7 +56,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "mx-auto flex max-w-[460px] flex-col items-center gap-10 py-26 text-center",
+        "mx-auto flex max-w-narrow flex-col items-center gap-8 py-24 text-center",
         className
       )}
     >
@@ -68,7 +66,7 @@ export function EmptyState({
       >
         <Icon name={icon ?? "plus"} size={26} className="[stroke-width:1.7]" />
       </span>
-      <h3 className="m-0 font-disp text-h3 leading-[1.2] tracking-disp text-ink">{title}</h3>
+      <h3 className="m-0 font-disp text-h3 leading-tight tracking-disp text-ink">{title}</h3>
       {body ? <Helper className="max-w-[42ch]">{body}</Helper> : null}
       {action ? (
         <div className="mt-4 flex flex-wrap items-center justify-center gap-12">{action}</div>
@@ -113,14 +111,15 @@ export const Notice = React.forwardRef<
   { title, body, action, tone = "alert", role = "alert", className, onRetry, retrying = false },
   ref
 ) {
+  const { t } = useT();
   const retryControl = onRetry ? (
     <LinkButton onClick={onRetry} disabled={retrying} aria-busy={retrying || undefined} tone="ink">
-      {retrying ? "Trying again…" : "Try again"}
+      {retrying ? t("common.retrying") : t("common.retry")}
     </LinkButton>
   ) : null;
   const actions =
     action && retryControl ? (
-      <div className="flex flex-wrap items-center gap-14">
+      <div className="flex flex-wrap items-center gap-16">
         {action}
         {retryControl}
       </div>
@@ -133,7 +132,7 @@ export const Notice = React.forwardRef<
       role={role}
       tabIndex={-1}
       className={cn(
-        "flex max-w-[560px] items-start gap-12 rounded-notice border-hair p-14 pr-18",
+        "flex max-w-form items-start gap-12 rounded-lg border-hair p-16",
         tone === "alert"
           ? "border-[color-mix(in_srgb,var(--alert)_35%,var(--rule))] bg-[color-mix(in_srgb,var(--alert)_9%,var(--surface))]"
           : "border-rule bg-surface",
@@ -143,7 +142,7 @@ export const Notice = React.forwardRef<
       <span
         aria-hidden
         className={cn(
-          "mt-2 grid h-22 w-22 flex-none place-items-center rounded-pill",
+          "mt-2 grid h-24 w-24 flex-none place-items-center rounded-pill",
           tone === "alert" ? "bg-alert text-bg" : "bg-ink-wash text-ink"
         )}
       >
@@ -157,40 +156,3 @@ export const Notice = React.forwardRef<
     </div>
   );
 });
-
-/**
- * One place for the four states of a query: loading (a skeleton shaped like the
- * result), error (a Notice with retry), empty (what belongs here and one
- * action) and ready. Anything not passed is skipped, so a screen adopts as much
- * of it as it needs.
- */
-export function QueryState({
-  isPending,
-  isError,
-  isEmpty = false,
-  onRetry,
-  retrying,
-  skeleton,
-  errorTitle = "Something went wrong loading this.",
-  errorBody = "The app could not reach the server. Nothing has been lost.",
-  empty,
-  children,
-}: {
-  isPending: boolean;
-  isError: boolean;
-  isEmpty?: boolean;
-  onRetry?: () => void;
-  retrying?: boolean;
-  skeleton?: React.ReactNode;
-  errorTitle?: React.ReactNode;
-  errorBody?: React.ReactNode;
-  empty?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  if (isPending) return <>{skeleton ?? <Skeleton className="h-[120px] w-full" />}</>;
-  if (isError) {
-    return <Notice title={errorTitle} body={errorBody} onRetry={onRetry} retrying={retrying} />;
-  }
-  if (isEmpty && empty) return <>{empty}</>;
-  return <>{children}</>;
-}

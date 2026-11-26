@@ -100,7 +100,7 @@ export function Modal({
         className={cn(
           "fixed inset-0",
           OVERLAY_Z.modalPanel,
-          "flex items-end justify-center sm:items-center sm:p-24"
+          "flex items-center justify-center p-24"
         )}
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
@@ -111,34 +111,33 @@ export function Modal({
           {...dialogProps({ labelledBy: titleId })}
           tabIndex={-1}
           className={cn(
-            "modal-in flex w-full max-w-[460px] flex-col overflow-hidden bg-surface",
-            "max-h-[calc(100dvh-48px)] rounded-panel border-hair border-rule",
-            "max-sm:max-h-[min(92dvh,calc(100dvh-24px))] max-sm:rounded-b-none max-sm:border-b-0",
+            "modal-in flex w-full max-w-narrow flex-col overflow-hidden bg-surface",
+            "max-h-[calc(100dvh-48px)] rounded-panel border-hair border-rule shadow-overlay",
             "focus-visible:outline-none",
             className
           )}
         >
-          <div className="flex flex-none items-start justify-between gap-14 border-b border-rule px-22 pb-14 pt-22 sm:px-24 sm:pt-24">
+          <div className="flex flex-none items-start justify-between gap-16 border-b border-rule px-24 pb-16 pt-24">
             <div className="min-w-0 pt-4">
               <h2
                 id={titleId}
-                className="m-0 font-disp text-h4 leading-[1.15] tracking-disp text-ink"
+                className="m-0 font-disp text-h4 tracking-disp text-ink"
               >
                 {typeof title === "string" ? title.replace(/^§\s*/, "") : title}
               </h2>
               {description ? (
-                <p className="m-0 mt-4 max-w-[52ch] font-sans text-caption text-dim-2">
+                <p className="m-0 mt-4 max-w-prose font-sans text-caption text-dim-2">
                   {description}
                 </p>
               ) : null}
             </div>
-            <div className="flex flex-none items-center gap-10">
+            <div className="flex flex-none items-center gap-8">
               {actions}
               <button
                 type="button"
                 onClick={onClose}
                 aria-label={t("common.close")}
-                className="tap grid h-[36px] w-[36px] flex-none place-items-center rounded-pill border-panel border-ink bg-transparent text-ink transition-colors duration-hover ease-out hover:bg-ink-wash"
+                className="tap grid size-chip flex-none place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"
               >
                 <Icon name="close" size={15} />
               </button>
@@ -146,12 +145,12 @@ export function Modal({
           </div>
           <div
             ref={bodyRef}
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-22 pb-22 pt-18 sm:px-24 sm:pb-24 max-sm:pb-[max(22px,env(safe-area-inset-bottom))]"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-24 pb-24 pt-16"
           >
             {children}
           </div>
           {footer ? (
-            <div className="flex flex-none flex-wrap items-center justify-end gap-12 border-t border-rule px-22 py-14 sm:px-24 max-sm:pb-[max(14px,env(safe-area-inset-bottom))]">
+            <div className="flex flex-none flex-wrap items-center justify-end gap-12 border-t border-rule px-24 py-16">
               {footer}
             </div>
           ) : null}
@@ -222,10 +221,10 @@ export function useConfirm(): { confirm: Confirm; dialog: React.ReactNode } {
       onClose={() => settle(false)}
       title={pending.title}
       initialFocusRef={cancelRef}
-      className="max-w-[420px]"
+      className="max-w-narrow"
     >
       {pending.body ? <Helper className="max-w-[46ch]">{pending.body}</Helper> : null}
-      <div className="mt-22 flex items-center justify-end gap-12 max-sm:flex-col-reverse max-sm:items-stretch">
+      <div className="mt-24 flex items-center justify-end gap-12">
         <Button
           ref={cancelRef}
           type="button"
@@ -298,23 +297,23 @@ export function SidePanel({
         tabIndex={-1}
         style={{ width }}
         className={cn(
-          "fixed bottom-[16px] top-[16px] flex max-w-[92vw] flex-col overflow-hidden rounded-[20px] border-hair border-[color-mix(in_srgb,var(--pine-2)_18%,transparent)] bg-surface shadow-[0_24px_60px_-20px_rgb(4_33_29/0.35),0_2px_8px_-2px_rgb(4_33_29/0.12)] focus-visible:outline-none",
+          "fixed bottom-16 top-16 flex max-w-[92vw] flex-col overflow-hidden rounded-lg border-hair border-[color-mix(in_srgb,var(--pine-2)_18%,transparent)] bg-surface shadow-overlay focus-visible:outline-none",
           OVERLAY_Z.modalPanel,
-          side === "left" ? "left-[248px]" : "right-[16px]",
+          side === "left" ? "left-[248px]" : "right-16",
           leaving ? (side === "left" ? "panel-out-left" : "panel-out-right") : side === "left" ? "panel-in-left" : "panel-in-right"
         )}
       >
-        <div className="flex flex-none items-center justify-between gap-12 px-22 pb-12 pt-18">
+        <div className="flex flex-none items-center justify-between gap-12 px-24 pb-12 pt-16">
           <h2 id={titleId} className="m-0 font-serif text-h3 font-medium text-ink">{title}</h2>
           <div className="flex items-center gap-8">
             {actions}
-            <button type="button" onClick={requestClose} aria-label={t("common.close")} className="tap grid h-[34px] w-[34px] place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink">
+            <button type="button" onClick={requestClose} aria-label={t("common.close")} className="tap grid size-chip place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink">
               <Icon name="close" size={15} />
             </button>
           </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
-        {footer ? <div className="flex flex-none items-center justify-end gap-12 border-t border-rule px-22 py-14">{footer}</div> : null}
+        {footer ? <div className="flex flex-none items-center justify-end gap-12 border-t border-rule px-24 py-16">{footer}</div> : null}
       </div>
     </OverlayPortal>
   );

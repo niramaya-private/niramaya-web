@@ -22,9 +22,6 @@ const buttonVariants = cva(
     "font-sans font-semibold",
     "border-panel border-ink rounded-pill",
     "cursor-pointer select-none",
-    // A thumb needs 44px. The sm size is 42px tall, so on a phone it grows to meet it; from `sm`
-    // up the desktop proportions are unchanged.
-    "max-sm:min-h-44",
     "transition-[transform,background-color,color,border-color] duration-hover ease-out",
     "disabled:cursor-default",
     // Reduced motion: the press still reads, it just stops moving.
@@ -41,9 +38,13 @@ const buttonVariants = cva(
         bare: "border-transparent bg-transparent text-dim-2 hover:text-ink",
       },
       size: {
-        default: "text-body px-32 py-14",
-        sm: "text-caption px-22 py-10",
-        block: "w-full text-body px-32 py-14",
+        /** 48px: the one call to action on a screen. */
+        default: "h-48 px-32 text-body",
+        /** 40px: every other button. */
+        sm: "h-40 px-20 text-caption",
+        /** 32px: a button inside a row or a chip-sized action. */
+        xs: "h-32 px-16 text-caption",
+        block: "h-48 w-full px-32 text-body",
       },
     },
     defaultVariants: { variant: "primary", size: "default" },
@@ -78,7 +79,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           buttonVariants({ variant, size }),
           busy && "cursor-progress bg-pine",
           // A genuinely disabled control (not busy) may dim: nothing is being read from it.
-          !busy && "disabled:opacity-[.55]",
+          !busy && "disabled:opacity-60",
           className
         )}
         {...props}

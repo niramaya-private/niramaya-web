@@ -112,27 +112,27 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         role="status"
         aria-live="polite"
         aria-atomic="false"
-        className="pointer-events-none fixed inset-x-18 bottom-18 z-[60] flex flex-col items-end gap-12 sm:inset-x-auto sm:right-32 sm:bottom-32"
+        className="pointer-events-none fixed bottom-32 right-32 z-[60] flex flex-col items-end gap-12"
       >
         {toasts.map((t) => (
           <div
             key={t.id}
             className={cn(
-              "ink-stage pointer-events-auto flex w-full max-w-[420px] items-start gap-12",
-              "rounded-notice p-14 pr-10 shadow-[0_14px_36px_-16px_rgb(4_33_29/0.5)]",
+              "ink-stage pointer-events-auto flex w-full max-w-narrow items-start gap-12",
+              "rounded-lg p-16 pr-12 shadow-overlay",
               "animate-[toast-in_240ms_cubic-bezier(.23,1,.32,1)_both] motion-reduce:animate-none"
             )}
           >
             <span
               aria-hidden
               className={cn(
-                "mt-2 grid h-22 w-22 flex-none place-items-center rounded-pill",
+                "mt-2 grid size-24 flex-none place-items-center rounded-pill",
                 t.variant === "error" ? "bg-alert text-bg" : "bg-bucket-invest text-on-bucket"
               )}
             >
               <Icon name={t.variant === "error" ? "alert" : "check"} size={13} />
             </span>
-            <p className="m-0 min-w-0 flex-1 pt-2 text-body-s leading-[1.4] text-ink">
+            <p className="m-0 min-w-0 flex-1 pt-2 text-body-s leading-snug text-ink">
               {t.message}
             </p>
             {t.action ? (
@@ -153,7 +153,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => dismiss(t.id)}
               aria-label={tr("common.dismiss")}
-              className="tap grid h-[26px] w-[26px] flex-none place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"
+              className="tap grid size-chip flex-none place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"
             >
               <Icon name="close" size={13} />
             </button>

@@ -22,7 +22,7 @@ const labelVariants = cva("inline-block select-none", {
   variants: {
     variant: {
       /** Mono micro-label. Uppercase, tracked. The only sanctioned use of --dim. */
-      micro: "font-num text-label uppercase text-dim",
+      micro: "font-num text-label uppercase text-dim-2",
       /** Row sub-label: the smaller mono caption over a field in a dense row or a filter bar. */
       sub: "font-sans text-caption font-medium text-dim-2",
       /** Sentence-length helper text. Must be --dim-2. */

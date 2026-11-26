@@ -148,43 +148,50 @@
   /* ── type scale · 12 rungs ──────────────────────────────────────────
      The two load-bearing rungs are --type-figure-1 (the Headline
      number, the emotional centre of the product) and --type-body. */
-  --type-micro: 9.5px; /* mono, uppercase, --tracking-micro · row sub-labels */
-  --type-label: 10px; /* mono, uppercase, --tracking-label · section labels  */
-  --type-meta: 11px; /* mono · section numbers, timestamps                  */
-  --type-caption: 13.5px; /* ui · notice body, helper copy                       */
-  --type-body-s: 14.5px; /* ui · row names, nav labels                          */
-  --type-body: 15px; /* ui · default paragraph                              */
-  --type-input: 16px; /* ui · form fields. Never below 16: iOS zooms.        */
-  --type-h3: 22px; /* disp · panel titles                                 */
-  --type-h2: 26px; /* disp · dashboard date, module headings              */
-  --type-h1: 40px; /* disp · page titles, wordmark at small lockup        */
-  --type-figure-2: 52px; /* num  · the second figure on a screen.            */
-  --type-figure-1: 108px; /* num  · Headline Money. The number that changes    */
-  /*        behaviour. One per screen, never two.        */
-  --type-wordmark: 180px; /* disp · cover / brand-book lockup only               */
+  --type-xs: 12px; /* ui · the smallest text anywhere: counts, units, timestamps  */
+  --type-micro: 12px; /* ui · uppercase badge and chip text, --tracking-micro    */
+  --type-label: 12px; /* ui · uppercase section labels, --tracking-label         */
+  --type-meta: 12px; /* ui · timestamps and numbers beside a name               */
+  --type-caption: 13px; /* ui · helper copy, notice body, buttons                */
+  --type-body-s: 14px; /* ui · row names, nav labels                              */
+  --type-body: 15px; /* ui · default paragraph                                    */
+  --type-input: 16px; /* ui · form fields                                         */
+  --type-h4: 20px; /* disp · panel titles                                         */
+  --type-h3: 24px; /* disp · section titles                                       */
+  --type-h2: 28px; /* serif · empty state and dialog titles                       */
+  --type-h1: 40px; /* serif · the one page title                                  */
+  --type-figure-2: 52px; /* num  · the second figure on a screen.                 */
+  --type-figure-1: 108px; /* num  · the one big number                             */
+  --type-wordmark: 180px; /* disp · cover lockup only                              */
 
   --leading-tight: 1.05;
   --leading-snug: 1.25;
   --leading-body: 1.55;
 
-  /* ── spacing · 2px base, 14 rungs ───────────────────────────────────
-     Two rungs are structural and should be treated as fixed:
-       --sp-14  the row grid gap
-       --sp-22  the panel inner padding */
+  /* ── spacing · one 4px scale ──────────────────────────────────────
+     The Tailwind preset mirrors this: the class number is the pixel value (p-16 = 16px). Nothing between rungs. */
+  --sp-1: 1px;
   --sp-2: 2px;
   --sp-4: 4px;
-  --sp-6: 6px;
   --sp-8: 8px;
-  --sp-10: 10px;
   --sp-12: 12px;
-  --sp-14: 14px;
-  --sp-18: 18px;
-  --sp-22: 22px;
-  --sp-26: 26px;
+  --sp-16: 16px;
+  --sp-20: 20px;
+  --sp-24: 24px;
   --sp-32: 32px;
-  --sp-44: 44px;
+  --sp-40: 40px;
+  --sp-48: 48px;
   --sp-64: 64px;
   --sp-96: 96px;
+  /* page frame */
+  --page-gutter: 40px; /* side padding of every page                           */
+  --page-top: 32px; /* space above the page header                             */
+  --page-dock: 104px; /* room left clear at the bottom for the agent button    */
+  --page-gap: 24px; /* vertical rhythm between header, sections and panels     */
+  --panel-pad: 24px; /* inside every Panel                                     */
+  --control-sm: 32px; /* chips, icon buttons, small buttons                    */
+  --control-md: 40px; /* buttons and fields                                    */
+  --control-lg: 48px; /* the primary call to action, the ask bar               */
 
   /* ── stroke ─────────────────────────────────────────────────────────
      Niramaya has no shadows (one documented exception, below). Every edge
@@ -207,12 +214,11 @@
      Everything interactive is a pill. Everything containing is 22.
      There is no sharp corner anywhere in Niramaya. */
   --r-xs: 4px; /* focus-ring corner on inline text                */
-  --r-sm: 14px; /* small inline blocks                            */
-  --r-otp: 16px; /* the six OTP boxes                              */
-  --r-notice: 18px; /* notices                                        */
-  --r-panel: 22px; /* THE container radius: panels, modules, cards   */
-  --r-card: 26px; /* outer frames that wrap panels                  */
-  --r-pill: 999px; /* buttons, fields, chips, bars, nav rows   */
+  --r-sm: 8px; /* small blocks inside a panel                      */
+  --r-md: 12px; /* fields and wells inside a panel                  */
+  --r-lg: 16px; /* inner cards, bubbles, notices                    */
+  --r-panel: 24px; /* THE container radius: panels, modules, cards     */
+  --r-pill: 999px; /* buttons, chips, bars, nav rows                   */
 
   /* ── shadow · the single exception ──────────────────────────────────
      There are no shadows in Niramaya. No blur, no spread, no elevation,
@@ -221,6 +227,7 @@
      permitted ONLY on the primary pill CTA. It is not a lift. It is a
      stamp: the button sits on the paper and can be pressed into it.
      Read --dur-press and the press rule below before you use it. */
+  --shadow-overlay: 0 16px 40px -16px color-mix(in srgb, var(--scrim) 38%, transparent); /* menus, palette, dialogs, agent panel, toasts: the only elevation */
   --stamp: 0 2px 0 var(--ink);
   --stamp-pressed: 0 0 0 var(--ink);
   --stamp-offset: 2px; /* MUST equal the translateY of the press state. */
@@ -250,25 +257,6 @@
   --dur-drawer: 320ms; /* with --ease-drawer                           */
   --dur-modal: 400ms; /* with --ease-out, origin centre               */
   --dur-skeleton: 1150ms; /* the chip-rhythm loading pulse                */
-}
-
-/* ── the phone floor for the two smallest rungs ─────────────────────────
-   9.5px and 10px mono caps are fine on a desktop monitor at arm's length
-   and too small to read on a phone held at 30cm. Below 640px the two
-   smallest rungs step up (they are read through `var()`, so every
-   `text-micro` and `text-label` follows without a class changing):
-     --type-micro  9.5px -> 12px   row sub-labels are information (a date, an
-                                   account, a status), so they take the
-                                   12px floor for anything a person reads
-     --type-label  10px  -> 11px   section labels are furniture, and 11px is
-                                   the floor for a decorative mono caps label
-   The desktop scale above is unchanged. The phone audit in e2e/visual
-   fails any text under these floors. */
-@media (max-width: 639px) {
-  :root {
-    --type-micro: 12px;
-    --type-label: 11px;
-  }
 }
 
 /* ══════════════════════════════════════════════════════════════════════

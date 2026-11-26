@@ -52,7 +52,7 @@ export function Bar({
         )}
         style={{ transform: `translateX(${clamped - 100}%)` }}
       />
-      {over ? <span aria-hidden className="absolute inset-y-0 right-0 w-[7px] bg-ink" /> : null}
+      {over ? <span aria-hidden className="absolute inset-y-0 right-0 w-8 bg-ink" /> : null}
     </div>
   );
 }
@@ -100,7 +100,7 @@ export function Sparkline({
       preserveAspectRatio="none"
       role="img"
       aria-label={label}
-      className={cn("h-[28px] w-full", className)}
+      className={cn("h-28 w-full", className)}
     >
       <polyline
         points={points}

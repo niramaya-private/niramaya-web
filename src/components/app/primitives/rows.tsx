@@ -20,7 +20,7 @@ export function Row({ className, children, ...props }: React.HTMLAttributes<HTML
   return (
     <div
       className={cn(
-        "grid grid-cols-row items-center gap-x-14 gap-y-8 border-b border-rule py-12",
+        "grid grid-cols-row items-center gap-x-16 gap-y-8 border-b border-rule py-12",
         "last:border-b-0",
         className
       )}
@@ -65,19 +65,19 @@ export function RowName({
 }) {
   const nameText = (
     <span
-      className="block break-words max-sm:line-clamp-2 sm:truncate"
+      className="block break-words sm:truncate"
       title={typeof name === "string" && !href ? name : undefined}
     >
       {name}
     </span>
   );
   return (
-    <span className={cn("min-w-0 pr-14 text-body-s", className)}>
+    <span className={cn("min-w-0 pr-16 text-body-s", className)}>
       {href ? (
         <Link
           href={href}
           title={hrefTitle}
-          className="tap block rounded-xs text-ink no-underline decoration-dim underline-offset-[3px] hover:underline"
+          className="tap block rounded-xs text-ink no-underline decoration-dim underline-offset-4 hover:underline"
         >
           {nameText}
         </Link>
@@ -86,7 +86,7 @@ export function RowName({
       )}
       {sub ? (
         <span
-          className="mt-2 block break-words font-sans text-caption text-dim-2 max-sm:line-clamp-2 sm:truncate"
+          className="mt-2 block break-words font-sans text-caption text-dim-2 sm:truncate"
           title={typeof sub === "string" ? sub : undefined}
         >
           {sub}
