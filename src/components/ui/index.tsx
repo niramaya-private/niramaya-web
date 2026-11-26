@@ -30,8 +30,8 @@ export function Card({ title, meta, children, className, id }: { title?: string;
 
 const tones = {
   // Draft is dashed and hollow, Confirmed is a solid fill: the two states differ in shape as well as in word.
-  draft: "border-panel border-dashed border-dim bg-transparent text-ink",
-  confirmed: "border-panel border-ink bg-ink text-bg",
+  draft: "border-panel border-dashed border-dim bg-transparent text-dim-2",
+  confirmed: "border-panel border-pine-2 bg-ink-wash text-pine",
   unknown: "border-panel border-rule bg-transparent text-dim-2",
   danger: "border-panel border-alert bg-alert text-bg",
   check: "border-panel border-ink bg-bucket-fixed text-ink",
@@ -80,7 +80,7 @@ export function ConsentRequired({ patientId, onOpened }: { patientId?: string; o
   return (
     <Panel role="alert" className="mx-auto max-w-[560px] items-center p-32 text-center">
       <Nirmaya state="concerned" size={104} />
-      <h1 className="m-0 mt-14 font-disp text-h2 leading-[1.05] tracking-disp">{t("chart.consent.title")}</h1>
+      <h1 className="m-0 mt-14 font-serif text-h2">{t("chart.consent.title")}</h1>
       <Helper className="mt-8 max-w-[46ch]">{t("chart.consent.body")}</Helper>
       {patientId && !ask && (
         <button onClick={() => setAsk(true)} className="mt-22 rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-alert underline underline-offset-[3px]">{t("bg.open")}</button>
@@ -188,8 +188,8 @@ export function HoldButton({ children, onConfirm, disabled, ms = 1000, className
   return (
     <button type="button" disabled={disabled} onPointerDown={begin} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
       onKeyDown={(e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); begin(); } }} onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") stop(); }}
-      className={cn("relative inline-flex select-none items-center justify-center gap-8 overflow-hidden whitespace-nowrap rounded-pill border-panel border-ink bg-ink px-22 py-10 font-sans text-caption font-semibold text-bg shadow-stamp transition-[transform,box-shadow] duration-press ease-out",
-        "active:translate-y-2 active:shadow-stamp-pressed disabled:opacity-[.55] disabled:cursor-default motion-reduce:transition-none", className)}>
+      className={cn("relative inline-flex select-none items-center justify-center gap-8 overflow-hidden whitespace-nowrap rounded-pill border-panel border-ink bg-ink px-22 py-10 font-sans text-caption font-semibold text-bg transition-[transform] duration-press ease-out",
+        "active:translate-y-px disabled:opacity-[.55] disabled:cursor-default motion-reduce:transition-none", className)}>
       <span aria-hidden className="absolute inset-y-0 left-0" style={{ width: `${p * 100}%`, background: "color-mix(in srgb, var(--bg) 38%, var(--ink))" }} />
       <span className="relative">{children}</span>
     </button>

@@ -119,7 +119,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={t.id}
             className={cn(
               "ink-stage pointer-events-auto flex w-full max-w-[420px] items-start gap-12",
-              "rounded-notice p-14 pr-10 shadow-[0_14px_36px_-16px_rgb(26_26_26/0.5)]",
+              "rounded-notice p-14 pr-10 shadow-[0_14px_36px_-16px_rgb(4_33_29/0.5)]",
               "animate-[toast-in_240ms_cubic-bezier(.23,1,.32,1)_both] motion-reduce:animate-none"
             )}
           >

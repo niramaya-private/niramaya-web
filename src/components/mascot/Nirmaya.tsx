@@ -147,8 +147,9 @@ function step(e: Engine, now: number, still: boolean) {
 }
 
 // colours
-const BODY = ["#D9708F", "#F0A3A8", "#FCE4CA"];
-const EYES = "#1A1A1A";
+// The mascot is drawn on a canvas, so its palette is named here: the landing page greens, mint and paper.
+const BODY = ["#1E9C84", "#62EBB3", "#E6F2EC"];
+const EYES = "#04211D";
 
 function bodyPts(cx: number, cy: number, R: number, sq: number, t: number) {
   const out: [number, number][] = [];
@@ -214,8 +215,8 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
   const cx = S / 2, cy = S / 2 + (e.float + e.lift.v * 0.9) * u - R * 0.05;
   const sq = e.squash.v * 0.06;
   const tiltDeg = e.tilt.v;
-  const mark = light ? "#2F4B63" : "#E9EBEF";
-  const ringCol = light ? "#2F4B63" : "#E6E0D1";
+  const mark = light ? "#0C4A41" : "#E9F6F0";
+  const ringCol = light ? "#0C4A41" : "#B9F5DB";
 
   const pts = bodyPts(cx, cy, R, sq, e.t);
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
@@ -290,7 +291,7 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
   ctx.globalAlpha = 1;
   // blush when happy, soft brows when focused
   if (e.expr === "happy") {
-    ctx.fillStyle = "rgba(255,143,163,0.5)";
+    ctx.fillStyle = "rgba(255,138,101,0.45)";
     for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(cx + ex + s * spacing * 1.25, eyeY + eh * 0.75, ew * 0.9, ew * 0.4, 0, 0, Math.PI * 2); ctx.fill(); }
   }
   if (P.focus > 0.05 && !["happy", "sleepy"].includes(e.expr)) {
@@ -325,7 +326,7 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
   // sparkles after done
   for (const s of e.sparks) {
     const d = R * 1.1 + s.d * u;
-    ctx.fillStyle = light ? `rgba(217,112,143,${s.life})` : `rgba(255,255,255,${s.life})`;
+    ctx.fillStyle = light ? `rgba(30,156,132,${s.life})` : `rgba(255,255,255,${s.life})`;
     ctx.beginPath(); ctx.arc(cx + Math.cos(s.a) * d, cy + Math.sin(s.a) * d, R * 0.05 * s.life + 0.4, 0, Math.PI * 2); ctx.fill();
   }
 }

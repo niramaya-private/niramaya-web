@@ -22,7 +22,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
             <span className="block font-num text-label uppercase text-dim">§ {en["error.global_kicker"]}</span>
             <h1 className="m-0 text-h3 font-semibold leading-[1.25]">{en["error.global_title"]}</h1>
             <p className="m-0 font-sans text-caption leading-[1.45] text-dim-2">{en["error.global_body"]}</p>
-            <button type="button" onClick={reset} className="rounded-pill border-panel border-ink bg-ink px-22 py-10 font-sans text-caption font-semibold text-bg shadow-stamp">
+            <button type="button" onClick={reset} className="rounded-pill border-panel border-ink bg-ink px-22 py-10 font-sans text-caption font-semibold text-bg">
               {en["common.retry"]}
             </button>
           </div>

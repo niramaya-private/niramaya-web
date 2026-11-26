@@ -1,16 +1,4 @@
-/* @moodforge
-schema: 1.0
-round: 4
-phase: brand-kit
-worker: moodforge-brand-architect
-theme: niramaya
-version: v1
-created_at: 2026-08-30T00:00:00Z
-sha256: fee2229964bd28a0f9ce2fc77b816f1af18aa86fd34d6851e6742db06e1e1281
-artifact_role: tokens
-exports: [theme.extend, plugin:stamp, plugin:chip-vars]
-summary: Tailwind 3.4 preset wiring the Niramaya tokens into theme.extend so tailwind.config.ts consumes the kit directly instead of duplicating hex values. Ships the stamp-press utility and the shadcn CSS-variable bridge.
-*/
+/* Tailwind preset for the Niramaya app: wires the tokens in src/app/tokens.css into theme.extend. No hex here. */
 
 /**
  * Tailwind preset
@@ -43,12 +31,16 @@ module.exports = {
         rule: "var(--rule)",
         "ink-wash": "var(--ink-wash)",
         "hero-field": "var(--hero-field)",
+        pine: { DEFAULT: "var(--pine)", 2: "var(--pine-2)" },
+        mint: { DEFAULT: "var(--mint)", soft: "var(--mint-soft)" },
         surface: "var(--surface)",
         line: "var(--line)",
         rail: "var(--rail)",
         "rail-ink": "var(--rail-ink)",
         "rail-dim": "var(--rail-dim)",
         "rail-wash": "var(--rail-wash)",
+        "rail-pill": "var(--rail-pill)",
+        "rail-pill-ink": "var(--rail-pill-ink)",
         /** 4.37:1, mono micro-labels ONLY. text-dim on a sentence is a bug. */
         dim: "var(--dim)",
         /** 5.71:1, required for readable secondary prose. */
@@ -88,6 +80,7 @@ module.exports = {
 
       fontFamily: {
         disp: ["var(--disp)"],
+        serif: ["var(--serif)"],
         sans: ["var(--ui)"],
         num: ["var(--num)"],
       },
@@ -103,17 +96,17 @@ module.exports = {
         "body-s": ["14.5px", { lineHeight: "1.25" }],
         body: ["15px", { lineHeight: "1.55" }],
         input: ["16px", { lineHeight: "1.4" }],
-        h4: ["20px", { lineHeight: "1.15", letterSpacing: "-0.03em", fontWeight: "800" }],
-        h3: ["22px", { lineHeight: "1.05", letterSpacing: "-0.035em", fontWeight: "800" }],
-        h2: ["26px", { lineHeight: "1.05", letterSpacing: "-0.035em", fontWeight: "800" }],
-        h1: ["40px", { lineHeight: "1.05", letterSpacing: "-0.035em", fontWeight: "800" }],
+        h4: ["20px", { lineHeight: "1.2", letterSpacing: "-0.015em", fontWeight: "600" }],
+        h3: ["22px", { lineHeight: "1.15", letterSpacing: "-0.02em", fontWeight: "600" }],
+        h2: ["28px", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "500" }],
+        h1: ["42px", { lineHeight: "1.05", letterSpacing: "-0.025em", fontWeight: "500" }],
         "figure-2": ["52px", { lineHeight: "1", letterSpacing: "-0.02em", fontWeight: "500" }],
         "figure-1": ["108px", { lineHeight: "0.95", letterSpacing: "-0.02em", fontWeight: "500" }],
-        wordmark: ["180px", { lineHeight: "0.9", letterSpacing: "-0.035em", fontWeight: "800" }],
+        wordmark: ["180px", { lineHeight: "0.9", letterSpacing: "-0.03em", fontWeight: "500" }],
       },
 
       letterSpacing: {
-        disp: "-0.035em",
+        disp: "-0.02em",
         num: "-0.02em",
         label: "0.16em",
         micro: "0.13em",
@@ -225,7 +218,7 @@ module.exports = {
           outlineOffset: "3px",
           borderRadius: "4px",
         },
-        "::selection": { background: "var(--bucket-guiltfree)", color: "var(--ink)" },
+        "::selection": { background: "var(--mint-soft)", color: "var(--ink)" },
       });
 
       addComponents({

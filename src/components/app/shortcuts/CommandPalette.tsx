@@ -280,7 +280,7 @@ function PaletteDialog({
           "reveal-in fixed inset-0 flex flex-col bg-surface",
           OVERLAY_Z.palettePanel,
           "sm:inset-x-18 sm:bottom-auto sm:top-[12vh] sm:mx-auto sm:max-h-[76vh] sm:max-w-[600px]",
-          "sm:rounded-panel sm:border-hair sm:border-rule sm:shadow-[0_24px_60px_-28px_rgb(26_26_26/0.45)]"
+          "sm:rounded-panel sm:border-hair sm:border-rule sm:shadow-[0_24px_60px_-28px_rgb(4_33_29/0.45)]"
         )}
       >
         <div className="flex flex-none items-center gap-12 border-b border-rule px-18 py-14">

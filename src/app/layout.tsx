@@ -5,12 +5,14 @@ import { GeistMono } from "geist/font/mono";
 
 import "./globals.css";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
+import { serif } from "@/components/landing/fonts";
 import { Providers } from "./providers";
 
 /**
  * The typefaces, self-hosted at build time: no runtime request, no layout shift, display swap.
- * Geist comes from Vercel's own `geist` package. The Noto families carry the Indic scripts Geist does not have.
+ * Geist comes from Vercel's own `geist` package, the serif (Fraunces) is shared with the landing page. The Noto families carry the Indic scripts Geist does not have.
  */
+/** Bricolage is only the landing page's phone mock, which imitates the patient app. */
 const display = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-display", display: "swap" });
 const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-devanagari", display: "swap" });
 const malayalam = Noto_Sans_Malayalam({ subsets: ["malayalam"], variable: "--font-malayalam", display: "swap" });
@@ -27,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // on purpose: suppress that one warning.
     <html
       lang="en"
-      className={`${display.variable} ${GeistSans.variable} ${GeistMono.variable} ${devanagari.variable} ${malayalam.variable} ${tamil.variable}`}
+      className={`${display.variable} ${serif.variable} ${GeistSans.variable} ${GeistMono.variable} ${devanagari.variable} ${malayalam.variable} ${tamil.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -55,7 +55,7 @@ export default function ConsultScreen() {
         <Link href={`/patients/${c.patient_id}`} className="inline-flex items-center gap-6 rounded-xs font-sans text-caption text-dim-2 underline underline-offset-[3px] transition-colors duration-hover ease-out hover:text-ink"><Icon name="chevronLeft" size={13} />{t("chart.back")}</Link>
         <div className="mt-10 flex flex-wrap items-end justify-between gap-18">
           <div className="min-w-0">
-            <h1 className="m-0 font-disp text-h2 leading-[1.05] tracking-disp sm:text-h1">{t("consult.title")}</h1>
+            <h1 className="m-0 font-serif text-h2 sm:text-h1">{t("consult.title")}</h1>
             <div className="mt-10 flex flex-wrap items-center gap-8">
               <Badge tone={c.status === "active" ? "confirmed" : "neutral"}>{t(`consult.status.${c.status}`)}</Badge>
               <Badge>{t(`consult.source.${c.source}`)}</Badge>

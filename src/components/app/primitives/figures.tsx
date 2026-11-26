@@ -90,76 +90,49 @@ export function StatRow({
 
 
 /**
- * Estimated width of `text` in em, for the poster figure's face (Bricolage 800, tight
- * tracking, lining numerals): digits 0.6, comma 0.3, number sign 0.66, minus 0.5, anything
- * else 0.6. Never below 1 so an empty or one-character value still gets a sane size.
+ * Estimated width of `text` in em, for the figure's face (Geist at weight 500, lining tabular
+ * digits): digits 0.6, comma 0.3, minus 0.5, anything else 0.6. Never below 1.
  */
 export function figureEm(text: string): number {
   let em = 0;
   for (const ch of Array.from(text)) {
     if (ch === ",") em += 0.3;
-    else if (ch === "-" || ch === "−") em += 0.5;
+    else if (ch === "-" || ch === "\u2212") em += 0.5;
     else em += 0.6;
   }
   return Math.max(1, em);
 }
 
-const SWASH_CLASS = {
-  guiltfree: "bg-bucket-guiltfree",
-  invest: "bg-bucket-invest",
-  savings: "bg-bucket-savings",
-  fixed: "bg-bucket-fixed",
-  // Ink on ink would hide the figure, so the "ink" stroke is a pale ink tint.
-  ink: "bg-[color-mix(in_srgb,var(--ink)_14%,transparent)]",
-} as const;
-
-export type DisplayFigureSwash = keyof typeof SWASH_CLASS;
-
 /**
- * The poster figure: ONE per page, in a Poster top. `value` is already formatted
- * ("95"). It is sized to its container with a container query (`cqi`) from an
- * estimate of its width, between `minPx` and `maxPx`, and never wraps. `swash` draws a
- * highlighter stroke behind the lower part of the figure. `unknown` shows a dash,
- * never a zero. It never counts up.
+ * A big figure: Geist, upright, lining and tabular, sized to its container with a container query
+ * between `minPx` and `maxPx` so it never wraps or overflows. `unknown` shows a dash, never a zero.
+ * It never counts up.
  */
 export function DisplayFigure({
   value,
-  swash,
   unknown = false,
-  maxPx = 168,
-  minPx = 48,
+  maxPx = 72,
+  minPx = 32,
   className,
   "aria-label": ariaLabel,
 }: {
   value: string;
-  swash?: DisplayFigureSwash;
   unknown?: boolean;
   maxPx?: number;
   minPx?: number;
   className?: string;
   "aria-label"?: string;
 }) {
-  const text = unknown ? "–" : value;
+  const text = unknown ? "\u2013" : value;
   const em = figureEm(text);
   return (
     <div className={cn("block min-w-0 [container-type:inline-size]", className)}>
       <p
         aria-label={ariaLabel}
-        className="rise-in m-0 whitespace-nowrap font-disp font-extrabold leading-[1.02] tracking-[-0.04em] text-ink"
+        className="m-0 whitespace-nowrap font-sans font-medium leading-[1.05] tracking-[-0.035em] text-ink"
         style={{ fontSize: `clamp(${minPx}px, ${(96 / em).toFixed(2)}cqi, ${maxPx}px)` }}
       >
-        <span className="relative isolate inline-block">
-          {swash ? (
-            <span
-              aria-hidden="true"
-              className={cn(
-                "absolute -bottom-[0.02em] -left-[0.04em] -right-[0.04em] -z-10 h-[30%] rounded-pill",
-                SWASH_CLASS[swash]
-              )}
-            />
-          ) : null}
-          {text}
-        </span>
+        {text}
       </p>
     </div>
   );

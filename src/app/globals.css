@@ -38,10 +38,13 @@
      product renders in system fallbacks. Declared after the @import so these
      win, and the kit stays the source of truth for everything else. */
   :root {
-    --disp: var(--font-display), "Geist", system-ui, sans-serif;
+    --disp: var(--font-geist-sans), var(--font-devanagari), var(--font-malayalam), var(--font-tamil), system-ui, sans-serif;
+    /* Page titles and the wordmark: the landing page's serif. Fraunces has no Indic glyphs, so they fall through. */
+    --serif: var(--font-fraunces), var(--font-devanagari), var(--font-malayalam), var(--font-tamil), Georgia, "Times New Roman", serif;
     /* Geist has no Indic glyphs: Devanagari, Malayalam and Tamil fall through to the Noto families. */
     --ui: var(--font-geist-sans), var(--font-devanagari), var(--font-malayalam), var(--font-tamil), system-ui, -apple-system, "Segoe UI", sans-serif;
-    --num: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* Figures are upright, lining and tabular, in the body face: no mono, no old-style digits. */
+    --num: var(--font-geist-sans), system-ui, sans-serif;
   }
 
   html {
@@ -63,274 +66,21 @@
     line-height: var(--leading-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-variant-numeric: lining-nums tabular-nums;
   }
 
-  /* LOCKED · focus rings are always drawn OUTWARD onto cream.
-     --focus on --ink measures 1.37:1, so an inset ring on a filled control is
-     invisible. Never `outline:none` without an equivalent replacement in the
-     same rule, and never box-shadow-as-ring on anything with an ink fill. */
+  /* LOCKED · focus rings are always drawn OUTWARD onto the paper, in pine (mint inside the rail).
+     An inset ring on a filled control would vanish. Never `outline:none` without an equivalent
+     replacement in the same rule. */
   :focus-visible {
     outline: var(--focus-ring);
     outline-offset: var(--focus-offset);
   }
 
-  /* Tabular figures everywhere a number can appear. */
-  .tabular {
-    font-family: var(--num);
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   LANDING PAGE ONLY · the ink-ground kit
-   ══════════════════════════════════════════════════════════════════════════
-   The public landing page inverts the ground: it opens on full-bleed ink
-   instead of cream. Three things in the locked system are measured against
-   cream and stop working when the ground flips, so each gets an explicit,
-   scoped, documented inversion here. None of this applies behind the login.
-   ══════════════════════════════════════════════════════════════════════════ */
-@layer components {
-  .on-ink {
-    /* Readable secondary text ON INK, derived rather than guessed.
-       `--dim` (4.37:1) and `--dim-2` (5.71:1) are both measured against CREAM
-       and mean nothing on a black ground, so reusing them here would be a
-       silent accessibility regression.
-         --on-ink-prose  68% cream over ink → 7.99:1  · body-size sentences
-         --on-ink-micro  52% cream over ink → 5.20:1  · mono micro-labels
-         --on-ink-hair   22% cream over ink           · decorative rules only
-       The plain fallbacks come first, so a browser without color-mix() gets
-       full-contrast cream rather than nothing. */
-    --on-ink-prose: var(--bg);
-    --on-ink-micro: var(--bg);
-    --on-ink-hair: var(--bg);
-    --on-ink-prose: color-mix(in srgb, var(--bg) 68%, var(--ink));
-    --on-ink-micro: color-mix(in srgb, var(--bg) 52%, var(--ink));
-    --on-ink-hair: color-mix(in srgb, var(--bg) 22%, var(--ink));
-  }
-
-  /* THE FOCUS RING INVERTS. `--focus` measures 1.37:1 against ink,
-     so the global 2.5px ring is effectively invisible on these sections. It is
-     RECOLOURED to cream (16.08:1), never removed, never `outline: none`. The
-     width, the offset and the "always outward, never inset" rule are all
-     unchanged. */
-  .on-ink :focus-visible,
-  .on-ink:focus-visible {
-    outline-color: var(--bg);
-  }
-
-  .ink-prose {
-    color: var(--on-ink-prose, var(--bg));
-  }
-  .ink-micro {
-    color: var(--on-ink-micro, var(--bg));
-  }
-  .ink-hair {
-    border-color: var(--on-ink-hair, var(--bg));
-  }
-
-  /* THE STAMP INVERTS. The single permitted shadow in Niramaya is
-     `0 2px 0 var(--ink)`, a stamp, not a lift, and an ink shadow on an ink
-     ground is nothing at all. On these sections the CTA is a cream pill and
-     the stamp is drawn in `--bucket-guiltfree`.
-
-     THE PRESS RULE IS UNCHANGED AND IS NOT NEGOTIABLE:
-       · translateY exactly the 2px shadow offset
-       · shadow collapsed to 0 0 0
-       · BOTH properties transitioned together, one duration (110ms), one curve
-       · NEVER scale()
-     translateY and the shadow's y-offset are complementary: on a shared curve
-     they sum to 2px at every frame, so the shadow's lower edge stays pinned
-     where it started and the button descends into it. Transition transform
-     alone and the shadow snaps to zero on frame one: the silhouette jumps 2px
-     shorter and then drifts down to meet nothing. That is the flicker. Add a
-     scale() and the composited scale desyncs from the shadow repaint, so the
-     1.5px hard border visibly glitches. Both were real reported bugs. */
-  .stamp-on-ink {
-    box-shadow: none;
-    transition: transform var(--dur-press) var(--ease-out);
-  }
-  .stamp-on-ink:active:not([disabled]) {
-    transform: translateY(1px);
-  }
-
-  /* THE HERO PLATE'S GROUND.
-     The wordmark sits over a grid of 480 flickering characters and needs
-     separation from it. The obvious move is a soft `text-shadow` glow, and
-     the shadow policy forbids exactly that: no blur anywhere except the stamp.
-     So the separation is a GROUND rather than an effect. An ink radial is laid
-     between the board and the plate, opaque through the middle and falling off
-     to nothing at the edges, so the type stands on ink at the full 16.08:1
-     instead of on a half-lit grid. A glow could not have promised that ratio;
-     this can, because where the type sits the backdrop is simply --ink.
-     Non-interactive, no blur filter, one paint. */
-  .l-vignette {
-    background: radial-gradient(
-      ellipse 66% 52% at 50% 46%,
-      var(--ink) 0%,
-      var(--ink) 42%,
-      transparent 78%
-    );
-    /* Promoted to its own layer. Without this the gradient is re-rasterised
-       every time a cell underneath it changes opacity: a full-viewport
-       radial, repainted several times a second, for a static backdrop. */
-    transform: translateZ(0);
-  }
-
-  /* The board: 260 cells that flip a few at a time.
-     `contain` is the important line. It tells the browser a cell's paint can
-     never affect anything outside it, so a flip invalidates one 52px tile
-     instead of walking up to the section. The fade is a plain CSS transition
-     rather than a tween per flip: see the note in hero.tsx.
-     The container is promoted too, so the whole grid rasterises once. */
-  .l-board {
-    transform: translateZ(0);
-  }
-  .l-cell {
-    opacity: 0.3;
-    contain: layout paint style;
-    transition: opacity 620ms var(--ease-out);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .l-cell {
-      transition-duration: 1ms;
-    }
-  }
-
-  /* The legend sits at the foot of the board, outside the radial's reach, so
-     on a phone the four bucket names landed directly on grid characters and
-     became unreadable. Same answer as the plate: a ground, not an effect,
-     ink rising from the bottom edge, opaque under the type. */
-  .l-legend-ground {
-    background: linear-gradient(to top, var(--ink) 0%, var(--ink) 62%, transparent 100%);
-  }
-
-  /* THE BIG-LIST HOVER. A full-width capability row floods with its bucket
-     colour on hover AND on keyboard focus: focus is not an afterthought here,
-     it is the same state. The flood is a scaleX on a colour layer from the
-     left edge: transform only, never a width. The description NEVER animates
-     opacity, so it is legible before, during and after, and to a reader that
-     never triggers the state at all. */
-  /* SIX ROWS, SIX FLOODS, NO REPEATS.
-     Colouring by bucket gave two rows the same hue (four buckets, six rows).
-     Flooding everything ink removed the repeat by removing the colour. Both
-     were wrong in the same way: treating six capabilities as if they had to
-     be derived from four buckets. They don't: nothing in this section IS a
-     bucket. Each row carries its own `--cap-fill` and its own `--cap-on` from
-     data.ts, four from the bucket hues and two from the retired chips. */
-  .cap-row {
-    isolation: isolate;
-  }
-  .cap-fill {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--cap-fill, var(--ink));
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 420ms var(--ease-out);
-  }
-  .cap-row:hover .cap-fill,
-  .cap-row:focus-visible .cap-fill {
-    transform: scaleX(1);
-  }
-  /* The colour arrives first and the type follows it. Equal timing made the
-     row and its contents move as one slab; a 70ms lead lets the flood read as
-     something sweeping THROUGH the row rather than the row sliding sideways. */
-  /* The colour arrives first and the type follows it. Equal timing made the
-     row and its contents move as one slab; a 70ms lead lets the flood read as
-     something sweeping THROUGH the row rather than the row sliding sideways.
-
-     TRANSFORM OWNERSHIP: the travel is on `.cap-title-mask`, never on
-     `.cap-title`. GSAP writes an inline transform on the title for the reveal,
-     and no stylesheet rule can override an inline transform: a hover
-     translate written onto the title would silently do nothing. The mask also
-     happens to be the right element to move: shifting the clip carries the
-     type without letting a long title slide out through its own edge. */
-  .cap-row .cap-title-mask,
-  .cap-row .cap-detail,
-  .cap-row .cap-arrow {
-    transition:
-      transform 420ms var(--ease-out) 70ms,
-      color 200ms var(--ease-out) 70ms;
-  }
-  .cap-row .cap-title {
-    transition: color 200ms var(--ease-out) 70ms;
-  }
-  /* The dot is the row's colour, so on hover it is sitting on its own colour
-     and vanishes. It flips to the row's type colour, which is the one value
-     guaranteed to be legible against that flood. */
-  /* The dot is the row's own colour, so on hover it sits on that colour and
-     disappears. It flips to the row's type colour, which is the one value
-     guaranteed to be legible against that flood.
-     Both values come from the row's custom properties rather than an inline
-     `background` on the dot: an inline style would need `!important` to
-     override, and reaching for `!important` to beat markup you control is a
-     sign the value is declared in the wrong place. */
-  .cap-row .cap-dot {
-    background: var(--cap-fill, var(--ink));
-    transition:
-      transform 420ms var(--ease-out) 70ms,
-      background-color 200ms var(--ease-out) 70ms;
-  }
-  .cap-row:hover .cap-dot,
-  .cap-row:focus-visible .cap-dot {
-    background: var(--cap-on, var(--ink));
-  }
-  .cap-row:hover .cap-title-mask,
-  .cap-row:focus-visible .cap-title-mask,
-  .cap-row:hover .cap-detail,
-  .cap-row:focus-visible .cap-detail {
-    transform: translateX(16px);
-  }
-  /* `--cap-on` is per row because these six do not share a text colour: four
-     floods take ink, the two retired chips take cream. */
-  .cap-row:hover .cap-title,
-  .cap-row:focus-visible .cap-title,
-  .cap-row:hover .cap-detail,
-  .cap-row:focus-visible .cap-detail,
-  .cap-row:hover .cap-arrow,
-  .cap-row:focus-visible .cap-arrow {
-    color: var(--cap-on, var(--ink));
-  }
-  .cap-row:hover .cap-dot,
-  .cap-row:focus-visible .cap-dot {
-    transform: translateX(16px) scale(1.3);
-  }
-  .cap-row:hover .cap-arrow,
-  .cap-row:focus-visible .cap-arrow {
-    transform: translateX(14px);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .cap-fill,
-    .cap-row .cap-title,
-    .cap-row .cap-title-mask,
-    .cap-row .cap-detail,
-    .cap-row .cap-dot,
-    .cap-row .cap-arrow {
-      transition-duration: 1ms;
-      transition-delay: 0ms;
-    }
-    /* The colour change is kept: it is the state, not the motion. Only the
-       travel is dropped, and the dot keeps its scale so the row still reads as
-       active without anything sliding. */
-    .cap-row:hover .cap-title-mask,
-    .cap-row:focus-visible .cap-title-mask,
-    .cap-row:hover .cap-detail,
-    .cap-row:focus-visible .cap-detail,
-    .cap-row:hover .cap-arrow,
-    .cap-row:focus-visible .cap-arrow {
-      transform: none;
-    }
-    .cap-row:hover .cap-dot,
-    .cap-row:focus-visible .cap-dot {
-      transform: scale(1.3);
-    }
-    .stamp-on-ink {
-      transition-duration: 1ms;
-    }
-    .stamp-on-ink:active:not([disabled]) {
-      transform: none;
-    }
+  /* Titles in the serif keep upright lining figures too. */
+  .font-serif {
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "lnum", "tnum";
   }
 }
 
@@ -506,8 +256,8 @@
     --ink-wash: var(--rail-wash);
     --dim: var(--rail-dim);
     --dim-2: var(--rail-dim);
-    --focus: var(--rail-ink);
-    background: var(--rail);
+    --focus: var(--mint);
+    background: linear-gradient(180deg, var(--rail) 0%, var(--rail-2) 100%);
     color: var(--rail-ink);
     scrollbar-width: none;
     overscroll-behavior: contain;
@@ -528,29 +278,91 @@
     --ink-wash: var(--rail-wash);
     --dim: var(--rail-dim);
     --dim-2: var(--rail-dim);
-    --focus: var(--rail-ink);
+    --focus: var(--mint);
     background: var(--rail);
     color: var(--rail-ink);
   }
 
-  /* rise-in: the gentle one-shot entrance for a poster figure (opacity and a small lift).
-     Not for lists, not for anything re-triggered, never for a count-up. */
-  @keyframes rise-in {
+  /* Clinical severity, drawn the same everywhere a finding or a risk chip appears. Colour is never the only
+     signal: callers pair these with a glyph and a word. Not checked is a dashed outline, never a colour. */
+  .sev-stop {
+    background: var(--stop-bg);
+    border-color: var(--alert);
+    color: var(--ink);
+  }
+  .sev-check {
+    background: var(--check-bg);
+    border-color: var(--caution);
+    color: var(--ink);
+  }
+  .sev-info {
+    background: var(--info-bg);
+    border-color: var(--info);
+    color: var(--ink);
+  }
+  .sev-not-checked {
+    background: transparent;
+    border-color: var(--dim);
+    border-style: dashed;
+    color: var(--dim-2);
+  }
+
+  /* A card arriving where the eye already is (a patient scanning in). A short fade and a rise of 10px, each
+     section 45ms behind the one before (`--d`), transform and opacity only. Reduced motion keeps the fade only. */
+  @keyframes arrive-in {
     from {
       opacity: 0;
-      transform: translateY(0.18em);
+      transform: translateY(10px);
     }
     to {
       opacity: 1;
       transform: none;
     }
   }
-  .rise-in {
-    animation: rise-in 520ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both;
+  .arrive-in {
+    animation: arrive-in 280ms var(--ease-out) both;
+    animation-delay: calc(var(--d, 0) * 45ms);
   }
   @media (prefers-reduced-motion: reduce) {
-    .rise-in {
+    .arrive-in {
+      animation-name: row-in;
+      animation-duration: 160ms;
+    }
+  }
+
+  /* The quiet pulse on the idle check in panel when the desk device is connected: two rings widening and fading. */
+  @keyframes pulse-ring {
+    0% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.9);
+    }
+  }
+  .pulse-ring::before,
+  .pulse-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    border: 1.5px solid var(--pine-2);
+    animation: pulse-ring 3.2s var(--ease-out) infinite;
+  }
+  .pulse-ring::after {
+    animation-delay: 1.6s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-ring::before,
+    .pulse-ring::after {
       animation: none;
+      opacity: 0.25;
+      transform: scale(1.3);
+    }
+    .pulse-ring::after {
+      transform: scale(1.7);
+      opacity: 0.12;
     }
   }
 
@@ -561,7 +373,7 @@
     right: 0;
     top: 0;
     border-radius: 999px;
-    background: var(--rail-ink);
+    background: var(--rail-pill);
     pointer-events: none;
     z-index: 0;
     opacity: 0;
@@ -600,12 +412,12 @@
   }
   .rail-link[aria-current="page"] {
     background: transparent;
-    color: var(--on-bucket);
+    color: var(--rail-pill-ink);
     font-weight: 600;
     transition: color 140ms ease-out 200ms;
   }
   .rail-link[data-pill="off"][aria-current="page"] {
-    background: var(--rail-ink);
+    background: var(--rail-pill);
     transition: none;
   }
   @media (max-width: 1023px) {

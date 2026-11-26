@@ -108,7 +108,7 @@ export function ProtectedLayout({ children }: { children: React.ReactNode }) {
 
           {/* ── mobile top bar: sticky, so the only route out of the page is never carried off the top ── */}
           <header className="sticky top-0 z-30 flex h-[var(--app-bar-h)] flex-none items-center justify-between gap-12 border-b-panel border-ink bg-bg px-18 lg:hidden">
-            <p className="m-0 font-disp text-h3 leading-none tracking-disp">{t("app.name")}</p>
+            <p className="m-0 font-serif text-h3 font-medium leading-none">{t("app.name")}</p>
             <div className="flex items-center gap-10">
               {user.role === "doctor" ? <NotificationsBell /> : null}
               <OpenPaletteButton />

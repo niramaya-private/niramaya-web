@@ -27,7 +27,7 @@ export const TRIGGER_ON = "bg-ink-wash !border-ink";
 /** The floating panel under a trigger: a menu, a picker. Hairline, soft lift, no offset shadow. */
 export const MENU_PANEL =
   "rounded-panel border-hair border-rule bg-surface p-8 " +
-  "shadow-[0_14px_36px_-18px_rgb(26_26_26/0.34)]";
+  "shadow-[0_14px_36px_-18px_rgb(4_33_29/0.34)]";
 
 /** One choice in a menu: a full-width row, 40px (44px on a phone), washes on hover. */
 export const MENU_ROW =

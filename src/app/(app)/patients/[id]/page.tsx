@@ -183,7 +183,7 @@ export default function PatientPage() {
       <Link href="/desk" className="inline-flex items-center gap-6 rounded-xs font-sans text-caption text-dim-2 underline underline-offset-[3px] transition-colors duration-hover ease-out hover:text-ink"><Icon name="chevronLeft" size={13} />{t("chart.back")}</Link>
       <div className="mb-22 mt-10 flex flex-wrap items-start justify-between gap-14">
         <div>
-          <h1 className="m-0 font-disp text-h2 leading-[1.05] tracking-disp sm:text-h1">{p.name ?? "?"}</h1>
+          <h1 className="m-0 font-serif text-h2 sm:text-h1">{p.name ?? "?"}</h1>
           <p className="m-0 mt-8 font-num text-micro uppercase tracking-micro text-dim">{[a !== null ? t("chart.age", { age: a }) : null, p.sex, p.blood_group].filter(Boolean).join(" · ")}</p>
         </div>
         <div className="flex flex-wrap gap-10"><Button variant="ghost" onClick={() => setSending(true)}>{t("update.action")}</Button>

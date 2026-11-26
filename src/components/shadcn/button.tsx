@@ -9,27 +9,12 @@ import { cn } from "@/lib/utils";
 /**
  * Button
  *
- * shadcn/ui Button, retokenised onto the Niramaya system. Three locked rules
- * live here and must not be edited away:
- *
- * 1. THE STAMP PRESS. The primary button carries `shadow-stamp`
- *    (`0 2px 0 var(--ink)`): the single permitted shadow in the whole
- *    system. Pressing translates it down by exactly the shadow offset and
- *    collapses the shadow to zero, with BOTH properties transitioned over one
- *    duration and one curve so the shadow's lower edge stays pinned and the
- *    button descends into it.
- *
- *    NEVER add `scale()`. A composited scale and a shadow repaint run on
- *    different pipelines, so a 1.5px hard border visibly glitches on press.
- *    This was a real reported bug, not a preference.
- *
- * 2. FOCUS RINGS ARE DRAWN OUTWARD. `--focus` on `--ink` measures 1.37:1, so
- *    an inset ring on the ink-filled primary is invisible. The ring is an
- *    `outline` with `outline-offset`, landing on cream at 11.77:1. Note that
- *    stock shadcn uses `ring-offset-background`, which assumes a white page:
- *    that is why this component does not use it.
- *
- * 3. THE BUSY STATE NEVER DIMS. See `busy` below.
+ * shadcn/ui Button on the Niramaya tokens: deep pine fill, paper text, a lighter pine on hover, a pine focus ring
+ * drawn outside the control. Three rules live here:
+ * 1. The busy state never dims. A busy button keeps its full contrast and shows the lighter pine, so the label can
+ *    still be read while it is in flight.
+ * 2. Focus is an outline with an offset, never an inset ring.
+ * 3. Colour comes only from tokens.
  */
 const buttonVariants = cva(
   [
@@ -40,7 +25,7 @@ const buttonVariants = cva(
     // A thumb needs 44px. The sm size is 42px tall, so on a phone it grows to meet it; from `sm`
     // up the desktop proportions are unchanged.
     "max-sm:min-h-44",
-    "transition-[transform,box-shadow,background-color,color] duration-press ease-out",
+    "transition-[transform,background-color,color,border-color] duration-hover ease-out",
     "disabled:cursor-default",
     // Reduced motion: the press still reads, it just stops moving.
     "motion-reduce:transition-none",
@@ -48,13 +33,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        /** Ink fill, cream text, the stamp. The only shadow in the system. */
-        primary: "bg-ink text-bg shadow-stamp active:translate-y-2 active:shadow-stamp-pressed",
-        /** Transparent fill, ink text, same stamp and same press. */
-        ghost:
-          "bg-transparent text-ink shadow-stamp active:translate-y-2 active:shadow-stamp-pressed",
-        /** No border, no stamp, no press. For anything that must not look pressable. */
-        bare: "border-transparent shadow-none bg-transparent text-dim-2 hover:text-ink",
+        /** Pine fill, paper text. */
+        primary: "bg-ink text-bg hover:bg-pine active:translate-y-px",
+        /** Transparent fill, hairline, a mint wash on hover. */
+        ghost: "bg-transparent text-ink hover:bg-ink-wash active:translate-y-px",
+        /** No border, no press. For anything that must not look pressable. */
+        bare: "border-transparent bg-transparent text-dim-2 hover:text-ink",
       },
       size: {
         default: "text-body px-32 py-14",
@@ -69,18 +53,7 @@ const buttonVariants = cva(
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
-  /**
-   * In flight. LOCKED: a busy button is NOT dimmed.
-   *
-   * The house `opacity:.55` would drop cream-on-ink from 16.08:1 to roughly
-   * 4:1 at the exact moment the user most needs to read the label. Instead the
-   * button holds itself pressed (translated down by the full stamp offset
-   * with the shadow collapsed), reusing the press vocabulary the user just
-   * triggered. It reads as "still held", which is what is actually happening.
-   *
-   * It is also `aria-busy` and `disabled`, so the double-submit guard is
-   * enforced by the DOM and not only by React state.
-   */
+  /** In flight: disabled and aria-busy, but never dimmed, so the label stays readable. */
   busy?: boolean;
 }
 
@@ -103,11 +76,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         data-busy={busy ? "" : undefined}
         className={cn(
           buttonVariants({ variant, size }),
-          // Held-pressed, not dimmed. Contrast is preserved at 16.08:1.
-          busy && "translate-y-2 shadow-stamp-pressed",
-          // A genuinely disabled control (not busy) may dim: nothing is
-          // being read from it.
-          !busy && "disabled:opacity-[.55] disabled:shadow-stamp-pressed disabled:translate-y-2",
+          busy && "cursor-progress bg-pine",
+          // A genuinely disabled control (not busy) may dim: nothing is being read from it.
+          !busy && "disabled:opacity-[.55]",
           className
         )}
         {...props}

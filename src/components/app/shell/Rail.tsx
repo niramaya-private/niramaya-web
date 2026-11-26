@@ -7,6 +7,7 @@ import type { User } from "@/lib/types";
 import { type AppRoute, ShortcutHint } from "@/components/app/shortcuts";
 import { NotificationsBell } from "@/components/app/NotificationsBell";
 import { Icon } from "@/components/app/icons";
+import { Mark } from "@/components/art/mark";
 import { RailLink } from "./RailLink";
 
 /**
@@ -123,16 +124,8 @@ export function Rail({
       />
 
       <div className="flex items-center justify-between gap-12 px-12">
-        <p className="m-0 flex items-center gap-8 font-disp text-[clamp(20px,3vh,23px)] font-extrabold leading-none tracking-disp">
-          <span
-            aria-hidden="true"
-            className="grid h-[16px] w-[16px] flex-none grid-cols-2 gap-2 max-[700px]:hidden"
-          >
-            <b className="rounded-full bg-bucket-fixed" />
-            <b className="rounded-full bg-bucket-invest" />
-            <b className="rounded-full bg-bucket-savings" />
-            <b className="rounded-full bg-bucket-guiltfree" />
-          </span>
+        <p className="m-0 flex items-center gap-8 font-serif text-[clamp(20px,2.7vh,23px)] font-medium leading-none tracking-[-0.02em]">
+          <Mark size={26} className="flex-none" />
           Niramaya
         </p>
         {showBell ? <NotificationsBell /> : null}
@@ -174,12 +167,12 @@ export function Rail({
           <div className="flex items-center gap-12">
             <span
               aria-hidden="true"
-              className="grid h-[40px] w-[40px] flex-none place-items-center rounded-full bg-bucket-guiltfree font-disp text-body font-extrabold text-on-bucket"
+              className="grid h-[40px] w-[40px] flex-none place-items-center rounded-full bg-mint font-sans text-body font-semibold text-on-bucket"
             >
               {initial}
             </span>
             <p
-              className="m-0 min-w-0 flex-1 break-words font-disp text-body font-extrabold leading-[1.1] tracking-disp text-ink"
+              className="m-0 min-w-0 flex-1 break-words font-sans text-body font-semibold leading-[1.2] text-ink"
               title={user.identifier}
             >
               {who}
