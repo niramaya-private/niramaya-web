@@ -33,7 +33,7 @@
   /* One page container, used by the header, every section, the closing block and the footer, so every left and right
      edge lines up from the top to the bottom. Sections may have full-bleed backgrounds; content never leaves the container. */
   --gut: 40px;
-  --wrap: 1320px;
+  --wrap: 1360px;
   --sec: 112px;
   --serif: var(--font-fraunces), var(--font-devanagari), Georgia, "Times New Roman", serif;
   --sans: var(--font-geist-sans), var(--font-devanagari), system-ui, -apple-system, "Segoe UI", sans-serif;

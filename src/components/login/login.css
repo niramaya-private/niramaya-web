@@ -221,7 +221,7 @@
 /* brand panel */
 .nl-lp {
   position: relative;
-  margin: 12px 0 12px 12px;
+  margin: clamp(8px, 1.2vw, 24px) 0 clamp(8px, 1.2vw, 24px) clamp(8px, 1.2vw, 24px);
   border-radius: 36px;
   overflow: clip;
   padding: 44px 48px;

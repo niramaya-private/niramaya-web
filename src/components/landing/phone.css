@@ -17,7 +17,7 @@
   font-family: var(--sans);
   text-align: left;
 }
-.nl-iphone i {
+.nl-iphone > i {
   position: absolute;
   width: 0.28em;
   border-radius: 0.14em;
@@ -56,9 +56,9 @@
   z-index: 3;
   top: 0.9em;
   left: 50%;
-  width: 7.7em;
-  height: 2.25em;
-  margin-left: -3.85em;
+  width: 6.9em;
+  height: 2.1em;
+  margin-left: -3.45em;
   border-radius: 1.2em;
   background: #000;
 }
@@ -68,7 +68,7 @@
   justify-content: space-between;
   flex: none;
   height: 3.7em;
-  padding: 0.2em 2em 0;
+  padding: 0.2em 2.1em 0;
 }
 .nl-ip-time {
   font-weight: 600;

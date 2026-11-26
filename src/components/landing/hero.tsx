@@ -27,7 +27,7 @@ export function Hero() {
   return (
     <section ref={root} className="nl-hero nl-dark">
       <div className="nl-hero-photo">
-        <Art name="hero-doctor" width={1200} height={900} eager position="36% 18%" alt={t("site.art.hero")} />
+        <Art name="hero-doctor" width={1200} height={900} eager position="30% 6%" alt={t("site.art.hero")} />
       </div>
       <div className="nl-hero-body">
         <p className="nl-hero-pill" data-in>
