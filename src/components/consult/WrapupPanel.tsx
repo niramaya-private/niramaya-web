@@ -90,7 +90,6 @@ export function WrapupPanel({ consultId, patientId }: { consultId: string; patie
           {sent && <p className="m-0 text-body-s font-semibold">{t("wrapup.sent")}</p>}
           {skipped && <Helper>{t("wrapup.skipped")}</Helper>}
           {!w.draft_message && !sent && <Helper>{t("wrapup.after_sign")}</Helper>}
-          {!w.summary && !w.draft_message && !w.case_memory_saved && <Helper>{t("wrapup.nothing")}</Helper>}
         </div>)}
     </Panel>
   );

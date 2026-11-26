@@ -20,7 +20,7 @@ export function Transcript({ consultId, segments, active, onAdd }: { consultId: 
   const [speaker, setSpeaker] = useState("doctor");
   const [hint, setHint] = useState<string>("auto");
   const [busy, setBusy] = useState(false);
-  const rec = useRecorder(consultId, segments.length, hint);
+  const rec = useRecorder(consultId, segments.reduce((m, s) => Math.max(m, s.seq + 1), 0), hint);
   const seen = useRef<Set<number> | null>(null);
   const fresh = useRef<Set<number>>(new Set());
   // Lines that arrive after the first paint get a short entrance; the ones already there do not move.
@@ -40,7 +40,7 @@ export function Transcript({ consultId, segments, active, onAdd }: { consultId: 
             <Button type="button" variant={listening ? "danger" : "primary"} onClick={() => (listening ? rec.stop() : rec.start())} disabled={rec.status === "starting"}>
               <Icon name="mic" size={15} />{listening ? t("mic.stop") : t("mic.start")}
             </Button>
-            <Select aria-label={t("mic.language")} value={hint} onChange={(e) => setHint(e.target.value)} disabled={listening} className="py-8 pl-12 pr-30 text-caption">
+            <Select aria-label={t("mic.language")} value={hint} onChange={(e) => setHint(e.target.value)} disabled={listening} className="min-w-[10rem] py-8 pl-12 pr-30 text-caption">
               {HINTS.map((h) => <option key={h} value={h}>{h === "auto" ? t("mic.lang.auto") : t(`lang.${HINT_KEY[h]}`)}</option>)}
             </Select>
             {listening && <span role="status" className="inline-flex items-center gap-8 font-sans text-caption font-semibold text-ink"><span aria-hidden className="block h-10 w-10 animate-pulse rounded-pill bg-ink motion-reduce:animate-none" />{t("mic.listening")}</span>}

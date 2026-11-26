@@ -54,7 +54,7 @@ export function useRecorder(consultId: string, startSeq: number, language: strin
     const buf = new Uint8Array(analyser.fftSize);
     const s = { stream, ctx, raf: 0, timer: null as ReturnType<typeof setTimeout> | null, rec: null as MediaRecorder | null, stopped: false };
     live.current = s;
-    seq.current = startSeqRef.current;
+    seq.current = Math.max(startSeqRef.current, seq.current); // never reuse a seq the server may already have
     const tick = () => {
       analyser.getByteTimeDomainData(buf);
       let peak = 0;
@@ -74,8 +74,7 @@ export function useRecorder(consultId: string, startSeq: number, language: strin
         const blob = new Blob(parts, { type: rec.mimeType || MIME });
         if (blob.size > 800) {
           const n = seq.current++;
-          const rate = Math.round(ctx.sampleRate);
-          uploadRaw(`/api/consults/${consultId}/audio?seq=${n}&rate=${rate}${langRef.current !== "auto" ? `&lang=${encodeURIComponent(langRef.current)}` : ""}`, blob).catch((x) => {
+          uploadRaw(`/api/consults/${consultId}/audio?seq=${n}${langRef.current !== "auto" ? `&lang=${encodeURIComponent(langRef.current)}` : ""}`, blob).catch((x) => {
             if (!(x instanceof ApiError)) return;
             if (x.code === "CONSENT_REQUIRED") { stopRef.current(); setStatus("norecord"); } // the patient has not allowed recording
             else if (x.code !== "AUDIO_INVALID") setFailed(x.message); // a broken chunk is dropped quietly, the next one carries on
