@@ -189,8 +189,8 @@ function Assistant() {
                     <p className="m-0 whitespace-pre-wrap break-words leading-[1.5]">{x.text}</p>
                     {x.steps && x.steps.length > 0 && (
                       <details className="mt-10"><summary className="cursor-pointer font-sans text-caption text-dim-2">{t("assistant.steps_n", { n: x.steps.length })}</summary><div className="mt-8"><StepList steps={x.steps} live={false} /></div></details>)}
-                    {x.reply && x.reply.sources.length > 0 && <div className="mt-10 flex flex-wrap gap-6">{x.reply.sources.map((s, n) => <SourceBadge key={`${n}-${s.type}${s.id ?? ""}`} s={s} />)}</div>}
-                    {x.reply?.notes?.map((n, k) => <Helper key={k} className="mt-6">{n}</Helper>)}
+                    {x.reply && x.reply.sources.length > 0 && <div className="mt-10 flex flex-wrap gap-6">{x.reply.sources.filter((s, n, all) => all.findIndex((o) => (o.kind ?? o.type) === (s.kind ?? s.type) && o.label === s.label && (o.url ?? "") === (s.url ?? "")) === n).map((s, n) => <SourceBadge key={`${n}-${s.type}${s.id ?? ""}`} s={s} />)}</div>}
+                    {x.reply?.notes?.filter((n) => !x.text.includes(n.replace(/^Not checked: /, "").replace(/\.$/, ""))).map((n, k) => <Helper key={k} className="mt-6">{n}</Helper>)}
                     {x.reply?.provider && <p className="m-0 mt-6 font-sans text-micro text-dim-2">{t("assistant.provider", { name: x.reply.provider })}</p>}
                     {x.reply?.sources.some((s) => (s.kind ?? s.type) === "web") && <Helper className="mt-6">{t("assistant.web_note")}</Helper>}
                     {x.role === "assistant" && x.reply && <button type="button" onClick={() => copy(x.text)} className="mt-10 rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-[3px]">{t("common.copy")}</button>}
