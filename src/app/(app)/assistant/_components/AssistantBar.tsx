@@ -44,7 +44,7 @@ export function AssistantBar({ value, onChange, onSend, busy, voice, onMic, onSt
           <textarea data-bare ref={field} rows={1} value={value} maxLength={500} id="assistant-input" data-primary-search
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); onSend(); } }}
-            aria-label={t("assistant.input")} placeholder={t("desk.ask.placeholder")}
+            aria-label={t("assistant.input")} placeholder={t("assistant.placeholder")}
             className="min-h-[44px] min-w-0 flex-1 resize-none bg-transparent py-10 font-sans text-[17px] leading-[1.4] text-ink placeholder:text-dim focus-visible:outline-none" />
         )}
 

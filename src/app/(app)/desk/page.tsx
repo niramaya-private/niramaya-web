@@ -9,9 +9,7 @@ import type { Appt, LiveEvent } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { ErrorNote } from "@/components/ui";
-import { Nirmaya } from "@/components/mascot/Nirmaya";
 import { type Arrival } from "./_components/Arrival";
-import { AskBar } from "./_components/AskBar";
 import { CheckIn, type DeviceState } from "./_components/CheckIn";
 import { FigureCards } from "./_components/FigureCards";
 import { InProgressList, TodayList, WaitingList, type ActiveConsult, type Waiter } from "./_components/Lists";
@@ -78,13 +76,11 @@ export default function Desk() {
   const hour = new Date(now).getHours();
   const greet = t(hour < 12 ? "desk.greet.morning" : hour < 17 ? "desk.greet.afternoon" : "desk.greet.evening");
   const today = new Date(now).toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" });
-  const mood = busy ? "working" : waiters.length > 0 ? "listening" : device === "connected" ? "idle" : "sleeping";
 
   return (
-    <div className="mx-auto w-full max-w-[1360px] pb-[150px]">
-      <header className="mb-32 flex items-end justify-between gap-22">
+    <div className="mx-auto w-full max-w-[1360px] pb-0">
+      <header className="mb-14 flex items-end justify-between gap-22">
         <div className="flex min-w-0 items-center gap-18">
-          <Nirmaya state={mood} size={72} className="flex-none" />
           <div className="min-w-0">
             <h1 className="m-0 break-words font-serif text-h1 text-ink">{greet}{user?.name ? `, ${user.name}` : ""}</h1>
             <p className="m-0 mt-4 font-sans text-body-s text-dim-2">{today}</p>
@@ -98,7 +94,7 @@ export default function Desk() {
 
       {(error || startError) && <div className="mb-22"><ErrorNote message={(error ?? startError)!} onRetry={error ? loadQueue : undefined} /></div>}
 
-      <div className="grid gap-22 lg:grid-cols-12">
+      <div className="grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <CheckIn arrival={arrival} next={first ?? null} minutes={first ? Math.max(0, Math.round((now - first.since) / 60000)) : 0} onStartNext={startConsult} device={device} busy={busy} onStart={() => arrival && startConsult(arrival.patient_id)} onDismiss={() => setArrival(null)} onScanned={scanned} />
         </div>
@@ -108,20 +104,16 @@ export default function Desk() {
             device={device} deviceLabel={deviceLabel}
             labels={{ today: t("desk.appointments_today"), waiting: t("desk.waiting_now"), device: t("desk.device") }} />
         </div>
-      </div>
-
-      <div className="mt-22 grid items-start gap-22 lg:grid-cols-12">
-        <div className="flex flex-col gap-22 lg:col-span-8">
+        <div className="flex flex-col gap-14 lg:col-span-8">
           <WaitingList waiters={waiters} ready={queue !== null} now={now} busy={busy} onStart={startConsult} />
           <InProgressList rows={active} onEnded={loadActive} />
         </div>
         <div className="lg:col-span-4">
-          <TodayList queue={queue} />
+          <TodayList queue={queue} now={now} />
         </div>
       </div>
 
       {dialog}
-      <AskBar />
     </div>
   );
 }

@@ -8,7 +8,7 @@ import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/utils";
 import type { Appt } from "@/lib/types";
 import { Button } from "@/components/ui";
-import { Avatar, Helper, Modal, Panel, PanelHeader, Row, RowName, Skeleton } from "@/components/app/primitives";
+import { Avatar, Helper, Modal, Panel, PanelHeader, Row, RowName, SidePanel, Skeleton } from "@/components/app/primitives";
 
 export interface Waiter { patient_id: string; name: string; since: number; reason?: string | null; age?: number | null; live: boolean }
 export interface ActiveConsult { id: string; patient_id: string; patient_name: string | null; started_at: string }
@@ -37,12 +37,12 @@ function Loading() {
 export function WaitingList({ waiters, ready, now, busy, onStart }: { waiters: Waiter[]; ready: boolean; now: number; busy: boolean; onStart: (id: string) => void }) {
   const { t } = useT();
   return (
-    <Panel aria-label={t("desk.waiting")}>
+    <Panel aria-label={t("desk.waiting")} className="p-18">
       <PanelHeader title={t("desk.waiting")} meta={ready ? waiters.length : undefined} />
       {!ready ? <Loading /> : waiters.length === 0 ? <Helper>{t("desk.waiting_empty")}</Helper> : (
         <div>
           {waiters.map((w) => (
-            <Row key={w.patient_id} className={cn(rowHover, w.live && "reveal-in")}>
+            <Row key={w.patient_id} className={cn(rowHover, "py-[6px]", w.live && "reveal-in")}>
               <Avatar name={w.name} />
               <RowName name={w.name} href={`/patients/${w.patient_id}`}
                 sub={[w.age ? t("desk.age", { age: w.age }) : null, w.reason].filter(Boolean).join(" · ")} />
@@ -77,7 +77,7 @@ export function InProgressList({ rows, onEnded }: { rows: ActiveConsult[] | null
   }
 
   return (
-    <Panel aria-label={t("desk.inprogress")}>
+    <Panel aria-label={t("desk.inprogress")} className="p-18 lg:flex-1">
       <PanelHeader title={t("desk.inprogress")} meta={newest ? newest.length : undefined} />
       {!newest ? <Loading /> : newest.length === 0 ? <Helper>{t("desk.inprogress_empty")}</Helper> : (
         <>
@@ -85,7 +85,7 @@ export function InProgressList({ rows, onEnded }: { rows: ActiveConsult[] | null
             {newest.slice(0, SHOWN).map((c) => {
               const minutes = Math.round((Date.now() - new Date(c.started_at).getTime()) / 60000);
               return (
-                <Row key={c.id} className={rowHover}>
+                <Row key={c.id} className={cn(rowHover, "py-[6px]")}>
                   <Avatar name={c.patient_name ?? "?"} />
                   <RowName name={c.patient_name ?? "?"} href={`/consults/${c.id}`} sub={t("desk.started_at", { time: hhmm(c.started_at, lang) })} />
                   <span className="flex items-center gap-8">
@@ -115,23 +115,40 @@ const STATUS_STYLE: Record<string, string> = {
   cancelled: "border-dashed border-dim text-dim-2",
 };
 
-export function TodayList({ queue }: { queue: Appt[] | null }) {
-  const { t, lang } = useT();
+const SHOWN_TODAY = 10;
+const PAST = new Set(["done", "no_show", "cancelled"]);
+
+/** Next appointments first (still to come), then the ones already over. */
+function inOrder(queue: Appt[]): Appt[] {
+  const byTime = (x: Appt, y: Appt) => x.starts_at.localeCompare(y.starts_at);
+  return [...queue.filter((a) => !PAST.has(a.status)).sort(byTime), ...queue.filter((a) => PAST.has(a.status)).sort(byTime)];
+}
+
+function ApptRow({ a, lang, t }: { a: Appt; lang: string; t: (k: string) => string }) {
   return (
-    <Panel aria-label={t("desk.queue")} className="h-full">
+    <li className={cn("flex items-center gap-10 border-b border-rule py-[6px] last:border-b-0", rowHover)}>
+      <span className="w-[4rem] flex-none font-sans text-caption font-medium text-dim-2">{hhmm(a.starts_at, lang)}</span>
+      <Link href={`/patients/${a.patient_id}`} className="min-w-0 flex-1 truncate font-sans text-body-s font-semibold text-ink no-underline hover:underline" title={[a.patient_name, a.reason].filter(Boolean).join(" · ")}>{a.patient_name ?? "?"}</Link>
+      <span className={cn("inline-flex flex-none items-center whitespace-nowrap rounded-pill border-hair px-10 py-2 font-sans text-[12px] font-medium", STATUS_STYLE[a.status] ?? STATUS_STYLE.booked)}>{t(`desk.appt.status.${a.status}`)}</span>
+    </li>
+  );
+}
+
+export function TodayList({ queue }: { queue: Appt[] | null; now?: number }) {
+  const { t, lang } = useT();
+  const [all, setAll] = useState(false);
+  const ordered = queue ? inOrder(queue) : null;
+  return (
+    <Panel aria-label={t("desk.queue")} className="h-full p-18">
       <PanelHeader title={t("desk.queue")} meta={queue?.length ?? undefined} />
-      {queue === null ? <Loading /> : queue.length === 0 ? <Helper>{t("desk.queue_empty")}</Helper> : (
-        <ul className="m-0 flex list-none flex-col p-0">
-          {queue.map((a) => (
-            <li key={a.id} className={cn("flex items-center gap-12 border-b border-rule py-12 last:border-b-0", rowHover)}>
-              <span className="w-[4.1rem] flex-none font-sans text-caption font-medium text-dim-2">{hhmm(a.starts_at, lang)}</span>
-              <span className="min-w-0 flex-1">
-                <Link href={`/patients/${a.patient_id}`} className="block truncate font-sans text-body-s font-semibold text-ink no-underline hover:underline" title={a.patient_name ?? undefined}>{a.patient_name ?? "?"}</Link>
-                {a.reason && <span className="block truncate font-sans text-caption text-dim-2" title={a.reason}>{a.reason}</span>}
-              </span>
-              <span className={cn("inline-flex flex-none items-center whitespace-nowrap rounded-pill border-hair px-10 py-2 font-sans text-[12px] font-medium", STATUS_STYLE[a.status] ?? STATUS_STYLE.booked)}>{t(`desk.appt.status.${a.status}`)}</span>
-            </li>))}
-        </ul>)}
+      {ordered === null ? <Loading /> : ordered.length === 0 ? <Helper>{t("desk.queue_empty")}</Helper> : (
+        <>
+          <ul className="m-0 flex list-none flex-col p-0">{ordered.slice(0, SHOWN_TODAY).map((a) => <ApptRow key={a.id} a={a} lang={lang} t={t} />)}</ul>
+          {ordered.length > SHOWN_TODAY && <button type="button" onClick={() => setAll(true)} className="mt-10 self-start rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-[3px]">{t("desk.see_all", { n: ordered.length })}</button>}
+        </>)}
+      <SidePanel open={all} onClose={() => setAll(false)} side="right" width={440} title={t("desk.queue")}>
+        <ul className="m-0 list-none px-22 pb-22 pt-4">{(ordered ?? []).map((a) => <ApptRow key={a.id} a={a} lang={lang} t={t} />)}</ul>
+      </SidePanel>
     </Panel>
   );
 }
