@@ -77,7 +77,7 @@ export default function Assistant() {
                     x.role === "user" ? "bg-ink text-bg" : x.reply?.state === "emergency" ? "sev-stop border-panel" : x.reply?.state === "refused" ? "border-panel border-dashed border-dim" : "border-hair border-rule bg-ink-wash")}>
                     {x.reply?.state === "emergency" && <p className="m-0 mb-6 font-num text-micro uppercase tracking-micro text-alert">{t("assistant.emergency")}</p>}
                     <p className="m-0 whitespace-pre-wrap leading-[1.5]">{x.text}</p>
-                    {x.reply && x.reply.sources.length > 0 && <div className="mt-10 flex flex-wrap gap-6">{x.reply.sources.map((s) => <SourceChip key={`${s.type}${s.id}`} label={`${s.type}: ${s.label}`} />)}</div>}
+                    {x.reply && x.reply.sources.length > 0 && <div className="mt-10 flex flex-wrap gap-6">{x.reply.sources.map((s, n) => <SourceChip key={`${n}-${s.type}${s.id}`} label={`${s.type}: ${s.label}`} />)}</div>}
                     {x.reply?.state === "refused" && <p className="m-0 mt-10"><Badge tone="draft">{t("assistant.refused")}</Badge></p>}
                     {x.reply?.confirm && (
                       <div className="mt-14 rounded-notice border-panel border-ink bg-bg p-14 text-ink">
