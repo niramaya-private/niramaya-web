@@ -8,6 +8,7 @@ import { Icon, type IconName } from "@/components/app/icons";
 import { EmptyState as EmptyBlock, Helper, Notice as NoticeBlock, Panel, PanelHeader, TitleBar } from "@/components/app/primitives";
 import {} from "@/components/app/form";
 import { Textarea } from "@/components/shadcn/textarea";
+import { Nirmaya } from "@/components/mascot/Nirmaya";
 
 /**
  * The Niramaya vocabulary, built on the shared surfaces in components/app and the shadcn primitives.
@@ -78,7 +79,7 @@ export function ConsentRequired({ patientId, onOpened }: { patientId?: string; o
   }
   return (
     <Panel role="alert" className="mx-auto max-w-[560px] items-center p-32 text-center">
-      <Mascot state="concerned" size={88} />
+      <Nirmaya state="concerned" size={104} />
       <h1 className="m-0 mt-14 font-disp text-h2 leading-[1.05] tracking-disp">{t("chart.consent.title")}</h1>
       <Helper className="mt-8 max-w-[46ch]">{t("chart.consent.body")}</Helper>
       {patientId && !ask && (
@@ -161,11 +162,6 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "check"; c
       {children}
     </div>
   );
-}
-
-export function Mascot({ state = "idle", size = 40 }: { state?: string; size?: number }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/nirmaya/nirmaya-${state}.svg`} alt="" width={size} height={size} />;
 }
 
 /** Hold to confirm: a one second press with a progress fill, so a signature cannot happen by accident. Space or Enter held works too. */
