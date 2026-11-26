@@ -798,5 +798,6 @@
   "dictate.start": "बोलकर लिखें",
   "dictate.use": "इसे इस्तेमाल करें",
   "desk.see_all": "सभी {n} देखें",
-  "assistant.placeholder": "निर्मया से कुछ भी पूछें"
+  "assistant.placeholder": "निर्मया से कुछ भी पूछें",
+  "patients.nothing": "कुछ चिह्नित नहीं"
 }

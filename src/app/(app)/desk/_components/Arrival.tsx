@@ -8,7 +8,7 @@ import type { Allergy, Medication } from "@/lib/types";
 import { Button } from "@/components/ui";
 import { Icon } from "@/components/app/icons";
 import { isBloodThinner } from "@/components/RiskStrip";
-import { Skeleton } from "@/components/app/primitives";
+import { Avatar, Skeleton } from "@/components/app/primitives";
 
 /** What the desk knows about a patient who has just checked in: the scan event or the scan response. */
 export interface Arrival {
@@ -67,7 +67,7 @@ export function ArrivalCard({ a, busy, onStart, onDismiss }: { a: Arrival; busy:
       </button>
 
       <div className="arrive-in flex items-center gap-18 pr-44" style={{ ["--d" as string]: 0 }}>
-        <span aria-hidden className="grid h-[56px] w-[56px] flex-none place-items-center rounded-pill bg-ink font-serif text-h3 font-medium uppercase text-mint">{(a.name.trim()[0] ?? "?")}</span>
+        <Avatar name={a.name} seed={a.patient_id} age={a.age} size={64} />
         <div className="min-w-0">
           <h2 className="m-0 break-words font-serif text-[clamp(28px,2.6vw,38px)] font-medium leading-[1.1] tracking-[-0.02em] text-ink">{a.name}</h2>
           <p className="m-0 mt-8 flex flex-wrap items-center gap-x-10 gap-y-4 font-sans text-body-s text-dim-2">

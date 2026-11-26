@@ -74,20 +74,18 @@ function Roster() {
   const stat = (n: number, label: string) => <span className="flex items-baseline gap-8"><span className="font-sans text-h4 font-semibold text-ink">{n}</span><span className="font-sans text-caption text-dim-2">{label}</span></span>;
 
   return (
-    <div className="mx-auto w-full max-w-[1500px]">
+    <div className="mx-auto w-full max-w-[1360px]">
       <header className="mb-22">
         <h1 className="m-0 font-serif text-h1 text-ink">{t("nav.patients_short")}</h1>
         <p className="m-0 mt-6 font-sans text-body text-dim-2">{t("patients.purpose")}</p>
       </header>
-      <div className="mb-26 flex flex-wrap items-center gap-x-32 gap-y-8 border-y border-rule py-14">
-        {stat(counts.patients, t("patients.stat.patients"))}
-        {stat(counts.attention, t("patients.stat.attention"))}
-        {stat(counts.stale, t("patients.stat.stale"))}
-        {stat(counts.questions, t("patients.stat.questions"))}
+      <div className="mb-22 grid grid-cols-4 divide-x divide-[var(--rule)] rounded-panel border-hair border-rule bg-surface">
+        {([[counts.patients, "patients.stat.patients"], [counts.attention, "patients.stat.attention"], [counts.stale, "patients.stat.stale"], [counts.questions, "patients.stat.questions"]] as const).map(([n, k]) => (
+          <div key={k} className="flex items-baseline gap-10 px-22 py-14"><span className="font-sans text-[28px] font-semibold leading-none tracking-[-0.02em] text-ink">{n}</span><span className="font-sans text-caption text-dim-2">{t(k)}</span></div>))}
       </div>
 
       <div className="mb-22 flex flex-wrap items-center gap-14">
-        <label className="relative block w-[min(320px,100%)]">
+        <label className="relative block w-[min(240px,100%)]">
           <span className="sr-only">{t("patients.search")}</span>
           <Icon name="search" size={15} className="pointer-events-none absolute left-14 top-1/2 -translate-y-1/2 text-dim-2" />
           <input type="search" data-primary-search value={q} onChange={(e) => setParam("q", e.target.value || null)} placeholder={t("patients.search")}
@@ -97,9 +95,9 @@ function Roster() {
         <ul className="m-0 flex list-none flex-wrap gap-6 p-0" aria-label={t("patients.filters")}>
           {FILTERS.map((f) => (
             <li key={f}><button type="button" aria-pressed={filter === f} onClick={() => setParam("filter", f === "all" ? null : f)}
-              className={cn("rounded-pill border-hair px-14 py-6 font-sans text-caption font-medium transition-colors duration-hover ease-out", filter === f ? "border-transparent bg-ink text-bg" : "border-rule bg-surface text-ink hover:border-pine-2 hover:bg-ink-wash")}>{t(`patients.filter.${f}`)}</button></li>))}
+              className={cn("rounded-pill border-hair px-12 py-6 font-sans text-caption font-medium transition-colors duration-hover ease-out", filter === f ? "border-transparent bg-ink text-bg" : "border-rule bg-surface text-ink hover:border-pine-2 hover:bg-ink-wash")}>{t(`patients.filter.${f}`)}</button></li>))}
         </ul>
-        <div className="ml-auto w-[200px]">
+        <div className="ml-auto w-[170px]">
           <Select aria-label={t("roster.sort")} value={sort} onChange={(e) => setParam("sort", e.target.value === "synced" ? null : e.target.value)} className="py-8 pl-14 pr-32 text-body-s">
             {SORTS.map((s) => <option key={s} value={s}>{t(`roster.sort.${s}`)}</option>)}
           </Select>
@@ -107,12 +105,12 @@ function Roster() {
       </div>
 
       {error && <div className="mb-22"><ErrorNote message={error} onRetry={load} /></div>}
-      {!rows && !error && <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-18 p-0" aria-busy="true">{[0, 1, 2].map((i) => <li key={i}><Skeleton className="h-[420px] w-full rounded-panel" /></li>)}</ul>}
+      {!rows && !error && <ul className="m-0 grid list-none grid-cols-2 gap-18 min-[1200px]:grid-cols-3 min-[1400px]:grid-cols-4 p-0" aria-busy="true">{[0, 1, 2].map((i) => <li key={i}><Skeleton className="h-[420px] w-full rounded-panel" /></li>)}</ul>}
       {rows && shown.length === 0 && (
         <div className="flex flex-col items-center rounded-card border-hair border-dashed border-line px-22 py-44 text-center"><Nirmaya state="idle" size={96} /><p className="m-0 mt-14 font-serif text-h3 font-medium text-ink">{t("patients.empty")}</p></div>)}
       {shown.length > 0 && (
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-18 p-0">
-          {shown.map((r) => <li key={r.patient_id}><PatientCard r={r} onPeek={() => setPeek(r)} onUpdate={() => setUpdate(r)} /></li>)}
+        <ul className="m-0 grid list-none grid-cols-2 gap-18 min-[1200px]:grid-cols-3 min-[1400px]:grid-cols-4 p-0">
+          {shown.map((r) => <li key={r.patient_id}><PatientCard r={r} onPeek={() => setPeek(r)} /></li>)}
         </ul>)}
 
       <Peek r={peek} onClose={() => setPeek(null)} onStart={(id) => void start(id)} onUpdate={(r) => setUpdate(r)} busy={busy} />

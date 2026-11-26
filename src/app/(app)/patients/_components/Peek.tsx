@@ -6,7 +6,7 @@ import { useT } from "@/i18n";
 import { timeAgo } from "@/lib/format";
 import type { Lab, MonitoringSeries, PatientMessage, RosterRow } from "@/lib/types";
 import { Button } from "@/components/ui";
-import { Helper, SidePanel, Skeleton } from "@/components/app/primitives";
+import { Avatar, Helper, SidePanel, Skeleton } from "@/components/app/primitives";
 import { Spark } from "./Spark";
 import { loadSeries } from "./series";
 
@@ -39,7 +39,8 @@ export function Peek({ r, onClose, onStart, onUpdate, busy }: { r: RosterRow | n
     <SidePanel open={!!r} onClose={onClose} side="right" width={480} title={r?.name ?? ""}>
       {r && (
         <div className="flex flex-col gap-22 px-22 pb-22 pt-4">
-          <div className="flex items-center gap-12">
+          <div className="flex items-center gap-14">
+            <Avatar name={r.name ?? "?"} seed={r.patient_id} age={r.age} size={56} />
             <div className="flex flex-wrap gap-8">
               <Link href={`/patients/${r.patient_id}`} className="inline-flex items-center rounded-pill bg-ink px-18 py-8 font-sans text-caption font-semibold text-bg no-underline transition-colors duration-hover ease-out hover:bg-pine">{t("peek.open_chart")}</Link>
               {active && <Button variant="ghost" disabled={busy} onClick={() => onStart(r.patient_id)}>{t("desk.start_consult")}</Button>}

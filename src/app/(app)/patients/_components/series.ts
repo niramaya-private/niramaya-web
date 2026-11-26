@@ -19,6 +19,7 @@ export function loadSeries(patientId: string): Promise<MonitoringSeries[]> {
 export function useSeriesWhenVisible(patientId: string, enabled: boolean) {
   const ref = useRef<HTMLElement | null>(null);
   const [series, setSeries] = useState<MonitoringSeries[] | null>(null);
+  const [conditions, setConditions] = useState<string[] | null>(null);
   useEffect(() => {
     const el = ref.current;
     if (!enabled || !el) return;
@@ -27,12 +28,25 @@ export function useSeriesWhenVisible(patientId: string, enabled: boolean) {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
       loadSeries(patientId).then((s) => { if (live) setSeries(s); }).catch(() => { if (live) setSeries([]); });
+      loadConditions(patientId).then((c) => { if (live) setConditions(c); }).catch(() => { if (live) setConditions([]); });
     }, { rootMargin: "200px" });
     io.observe(el);
     return () => { live = false; io.disconnect(); };
   }, [patientId, enabled]);
-  return { ref, series };
+  return { ref, series, conditions };
 }
 
 /** The roster names glucose two ways; the series uses blood_glucose. */
 export const seriesFor = (series: MonitoringSeries[] | null, key: string) => series?.find((s) => s.type === key || (key === "glucose" && s.type === "blood_glucose")) ?? null;
+
+/** Active conditions per patient, fetched once. The first one is the line that matters on a card. */
+const condCache = new Map<string, Promise<string[]>>();
+export function loadConditions(patientId: string): Promise<string[]> {
+  let p = condCache.get(patientId);
+  if (!p) {
+    p = api<{ name: string; status: string }[]>(`/api/patients/${patientId}/conditions`).then((r) => r.data.filter((c) => c.status === "active").map((c) => c.name));
+    p.catch(() => condCache.delete(patientId));
+    condCache.set(patientId, p);
+  }
+  return p;
+}

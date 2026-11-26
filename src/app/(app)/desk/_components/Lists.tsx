@@ -43,7 +43,7 @@ export function WaitingList({ waiters, ready, now, busy, onStart }: { waiters: W
         <div>
           {waiters.map((w) => (
             <Row key={w.patient_id} className={cn(rowHover, "py-[6px]", w.live && "reveal-in")}>
-              <Avatar name={w.name} />
+              <Avatar name={w.name} seed={w.patient_id} age={w.age} size={36} />
               <RowName name={w.name} href={`/patients/${w.patient_id}`}
                 sub={[w.age ? t("desk.age", { age: w.age }) : null, w.reason].filter(Boolean).join(" · ")} />
               <span className="flex items-center gap-8">
@@ -86,7 +86,7 @@ export function InProgressList({ rows, onEnded }: { rows: ActiveConsult[] | null
               const minutes = Math.round((Date.now() - new Date(c.started_at).getTime()) / 60000);
               return (
                 <Row key={c.id} className={cn(rowHover, "py-[6px]")}>
-                  <Avatar name={c.patient_name ?? "?"} />
+                  <Avatar name={c.patient_name ?? "?"} seed={c.patient_id} size={36} />
                   <RowName name={c.patient_name ?? "?"} href={`/consults/${c.id}`} sub={t("desk.started_at", { time: hhmm(c.started_at, lang) })} />
                   <span className="flex items-center gap-8">
                     <span className={cn("whitespace-nowrap rounded-pill border-hair px-10 py-2 font-sans text-caption font-medium", minutes > LONG_OPEN_MINUTES ? "sev-check" : "border-rule bg-ink-wash text-dim-2")}>{openFor(c.started_at)}</span>

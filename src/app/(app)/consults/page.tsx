@@ -38,7 +38,7 @@ function List() {
           <div data-stagger>
             {rows.map((r, i) => (
               <Row key={r.id} className="row-stagger" style={{ ["--i" as string]: i }}>
-                <Avatar name={r.patient_name ?? "?"} />
+                <Avatar name={r.patient_name ?? "?"} seed={r.patient_id} size={34} />
                 <RowName name={r.patient_name ?? "?"} href={`/consults/${r.id}`} sub={`${new Date(r.started_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} · ${t(`consult.source.${r.source}`)}${r.language ? ` · ${r.language}` : ""}`} />
                 <Badge tone={r.status === "active" ? "confirmed" : "neutral"}>{t(`consult.status.${r.status}`)}</Badge>
               </Row>))}

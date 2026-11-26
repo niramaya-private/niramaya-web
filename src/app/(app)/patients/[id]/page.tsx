@@ -11,7 +11,7 @@ import { AskPanel } from "@/components/AskPanel";
 import { BriefCard } from "@/components/BriefCard";
 import { Badge, Button, Card, ConsentRequired, EmptyState, ErrorNote, FlagBadge, Loading, Notice, StateBadge } from "@/components/ui";
 import { Icon } from "@/components/app/icons";
-import { Helper } from "@/components/app/primitives";
+import { Avatar, Helper } from "@/components/app/primitives";
 import { cn } from "@/lib/utils";
 import { RiskStrip } from "@/components/RiskStrip";
 import { MessagesList, MonitoringTab } from "@/components/MonitoringTab";
@@ -184,9 +184,12 @@ export default function PatientPage() {
       <RiskStrip allergies={chart.allergies} meds={chart.meds} conditions={chart.conditions} areas={chart.areas} allergiesKnown />
       <Link href="/desk" className="inline-flex items-center gap-6 rounded-xs font-sans text-caption text-dim-2 underline underline-offset-[3px] transition-colors duration-hover ease-out hover:text-ink"><Icon name="chevronLeft" size={13} />{t("chart.back")}</Link>
       <div className="mb-22 mt-10 flex flex-wrap items-start justify-between gap-14">
-        <div>
+        <div className="flex items-center gap-14">
+          <Avatar name={p.name ?? "?"} seed={id} age={a} size={64} />
+          <div>
           <h1 className="m-0 font-serif text-h2 sm:text-h1">{p.name ?? "?"}</h1>
           <p className="m-0 mt-8 font-num text-micro uppercase tracking-micro text-dim">{[a !== null ? t("chart.age", { age: a }) : null, p.sex, p.blood_group].filter(Boolean).join(" · ")}</p>
+          </div>
         </div>
         <div className="flex flex-wrap gap-10"><Button variant="ghost" onClick={() => setSending(true)}>{t("update.action")}</Button>
         <Button disabled={starting} onClick={() => void startConsult(id)}>{t("chart.start_consult")}</Button></div>

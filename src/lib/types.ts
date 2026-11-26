@@ -23,7 +23,7 @@ export interface DraftMed {
 }
 export interface DraftData { complaints: string[]; diagnosis: string[]; medicines: DraftMed[]; advice: string[]; tests?: string[]; follow_up_days: number | null; engine?: string }
 export interface Draft { status: "draft" | "confirmed"; version: number; edited: boolean; data: DraftData }
-export interface Consult { id: string; patient_id: string; status: "active" | "ended"; source: string; language: string | null; segments: Segment[]; draft: Draft | null }
+export interface Consult { id: string; patient_id: string; patient_name?: string | null; status: "active" | "ended"; source: string; language: string | null; segments: Segment[]; draft: Draft | null }
 export interface Alert { key: string; code: string; severity: "info" | "warning" | "critical"; drug: string; other: string | null; message: string; requires_ack: boolean; blocks_signing: boolean }
 export interface Coverage { drug: string; level: "full" | "partial" | "none"; via: string | null; ingredients: string[] }
 export interface Safety { alerts: Alert[]; engine: string; disclaimer?: string; coverage?: Coverage[]; sources?: { name: string; licence: string; status: string; url: string }[] }

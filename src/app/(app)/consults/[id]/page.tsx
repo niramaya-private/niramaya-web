@@ -9,7 +9,7 @@ import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Badge, Button, ConsentRequired, ErrorNote, Loading } from "@/components/ui";
 import { Icon } from "@/components/app/icons";
-import { Helper, Panel } from "@/components/app/primitives";
+import { Avatar, Helper, Panel } from "@/components/app/primitives";
 import { DraftPanel } from "@/components/consult/DraftPanel";
 import { RxPanel } from "@/components/consult/RxPanel";
 import { Transcript } from "@/components/consult/Transcript";
@@ -54,12 +54,15 @@ export default function ConsultScreen() {
       <div>
         <Link href={`/patients/${c.patient_id}`} className="inline-flex items-center gap-6 rounded-xs font-sans text-caption text-dim-2 underline underline-offset-[3px] transition-colors duration-hover ease-out hover:text-ink"><Icon name="chevronLeft" size={13} />{t("chart.back")}</Link>
         <div className="mt-10 flex flex-wrap items-end justify-between gap-18">
-          <div className="min-w-0">
-            <h1 className="m-0 font-serif text-h2 sm:text-h1">{t("consult.title")}</h1>
+          <div className="flex min-w-0 items-center gap-14">
+            <Avatar name={c.patient_name ?? "?"} seed={c.patient_id} size={64} />
+            <div className="min-w-0">
+            <h1 className="m-0 font-serif text-h2 sm:text-h1">{c.patient_name ?? t("consult.title")}</h1>
             <div className="mt-10 flex flex-wrap items-center gap-8">
               <Badge tone={c.status === "active" ? "confirmed" : "neutral"}>{t(`consult.status.${c.status}`)}</Badge>
               <Badge>{t(`consult.source.${c.source}`)}</Badge>
               {c.language && <Badge tone="neutral">{c.language}</Badge>}
+            </div>
             </div>
           </div>
           {c.status === "active" && <Button variant="ghost" disabled={busy} onClick={() => act(() => api(`/api/consults/${id}/end`, { method: "POST" }))}>{t("consult.end")}</Button>}

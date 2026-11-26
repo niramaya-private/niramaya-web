@@ -40,7 +40,7 @@ export function CheckIn({ arrival, next, minutes, device, busy, onStart, onStart
           <p className="m-0 mt-6 max-w-[54ch] font-sans text-body-s text-dim-2">{idleText}</p>
           {next && (
             <div className="mt-14 flex w-full max-w-[560px] items-center gap-14 rounded-notice border-hair border-rule bg-surface px-18 py-12 text-left">
-              <Avatar name={next.name} size={40} />
+              <Avatar name={next.name} seed={next.patient_id} age={next.age} size={44} />
               <div className="min-w-0 flex-1">
                 <p className="m-0 font-sans text-caption text-dim-2">{t("desk.next_up")}</p>
                 <p className="m-0 truncate font-sans text-body font-semibold text-ink">{next.name}</p>
