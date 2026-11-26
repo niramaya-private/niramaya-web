@@ -21,8 +21,8 @@ function Chart({ s, label }: { s: MonitoringSeries; label: string }) {
   return (
     <svg viewBox={`0 0 ${w} ${h}`} role="img" className="h-auto w-full" aria-label={`${label}: ${vals.length} readings, from ${min} to ${max} ${s.unit}`}>
       <line x1={pad} x2={w - pad} y1={h - pad} y2={h - pad} stroke="var(--rule)" strokeWidth="1" />
-      {xy.length > 1 && <polyline points={xy.map((p) => p.join(",")).join(" ")} fill="none" stroke="var(--ink)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
-      {xy.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={i === xy.length - 1 ? 4 : 2.2} fill="var(--ink)" />)}
+      {xy.length > 1 && <polyline points={xy.map((p) => p.join(",")).join(" ")} fill="none" stroke="var(--pine-2)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
+      {xy.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={i === xy.length - 1 ? 4 : 2.2} fill="var(--pine-2)" />)}
       <title>{last ? `${last.value}${last.value2 != null ? `/${last.value2}` : ""} ${s.unit}` : ""}</title>
     </svg>
   );

@@ -61,7 +61,7 @@ export function Transcript({ consultId, segments, active, onAdd }: { consultId: 
                 <span className="mt-4 flex flex-wrap items-center gap-6">
                   {s.source === "audio" && <><Badge tone="draft">{t("chart.state.draft")}</Badge><Badge><Icon name="mic" size={10} />{t("consult.mic")}</Badge></>}
                   {s.text.startsWith("[simulated") && <Badge tone="unknown"><Icon name="unknown" size={10} />{t("mic.simulated")}</Badge>}
-                  {s.lang && <Badge tone="info">{s.lang}</Badge>}
+                  {s.lang && <Badge tone="neutral">{s.lang}</Badge>}
                 </span>
               </span>
             </li>))}

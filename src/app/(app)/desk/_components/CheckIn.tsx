@@ -5,7 +5,8 @@ import { Button } from "@/components/shadcn/button";
 import { Icon } from "@/components/app/icons";
 import { Mark } from "@/components/art/mark";
 import { ArrivalCard, type Arrival } from "./Arrival";
-import { Avatar, WaitPill, type Waiter } from "./Lists";
+import { Avatar } from "@/components/app/primitives";
+import { WaitPill, type Waiter } from "./Lists";
 import { ScanDialog } from "./ScanDialog";
 
 export type DeviceState = "none" | "offline" | "connected" | null;

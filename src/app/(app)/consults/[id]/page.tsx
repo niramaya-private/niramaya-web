@@ -59,7 +59,7 @@ export default function ConsultScreen() {
             <div className="mt-10 flex flex-wrap items-center gap-8">
               <Badge tone={c.status === "active" ? "confirmed" : "neutral"}>{t(`consult.status.${c.status}`)}</Badge>
               <Badge>{t(`consult.source.${c.source}`)}</Badge>
-              {c.language && <Badge tone="info">{c.language}</Badge>}
+              {c.language && <Badge tone="neutral">{c.language}</Badge>}
             </div>
           </div>
           {c.status === "active" && <Button variant="ghost" disabled={busy} onClick={() => act(() => api(`/api/consults/${id}/end`, { method: "POST" }))}>{t("consult.end")}</Button>}

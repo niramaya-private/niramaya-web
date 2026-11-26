@@ -12,21 +12,19 @@ import { Nirmaya } from "@/components/mascot/Nirmaya";
 import { Input } from "@/components/shadcn/input";
 import { Select } from "@/components/app/form";
 import { Icon } from "@/components/app/icons";
-import { Bar, Helper, Panel, Skeleton } from "@/components/app/primitives";
+import { Avatar, Bar, Helper, Panel, Skeleton } from "@/components/app/primitives";
 
 const VITALS = [["heart_rate", "roster.vital.heart_rate"], ["blood_pressure", "roster.vital.blood_pressure"], ["glucose", "roster.vital.glucose"], ["steps", "roster.vital.steps"]] as const;
 
 function VitalChip({ label, v, lang }: { label: string; v: RosterVital | null | undefined; lang: string }) {
   const val = v ? `${v.value}${v.value2 != null ? `/${v.value2}` : ""}` : null;
+  const flagged = v?.flag && v.flag !== "normal" && v.flag !== "unknown";
   return (
-    <span className="inline-flex min-w-0 flex-col rounded-notice border-hair border-rule px-10 py-4 [overflow-wrap:anywhere]" title={v ? `${label}: ${val} ${v.unit}, ${timeAgo(v.measured_at, lang)}` : label}>
-      <span className="font-sans text-micro text-dim-2">{label}</span>
+    <span className="flex min-w-0 flex-col rounded-notice bg-[color-mix(in_srgb,var(--ink-wash)_60%,transparent)] px-12 py-8" title={v ? `${label}: ${val} ${v.unit}, ${timeAgo(v.measured_at, lang)}, ${fmtTime(v.measured_at, lang)}` : label}>
+      <span className="truncate font-sans text-caption text-dim-2">{label}</span>
       {v ? (
-        <>
-          <span className="font-num text-caption font-semibold text-ink">{val} <span className="font-normal text-dim-2">{v.unit}</span></span>
-          <span className="font-sans text-micro text-dim-2">{fmtTime(v.measured_at, lang)}{v.flag && v.flag !== "normal" && v.flag !== "unknown" ? ` · ${v.flag}` : ""}</span>
-        </>
-      ) : <span className="font-num text-caption text-dim-2" aria-label="unknown">{"–"}</span>}
+        <span className="whitespace-nowrap font-sans text-body-s font-semibold text-ink">{val} <span className="text-caption font-normal text-dim-2">{v.unit}</span>{flagged ? <span className="ml-6 text-caption font-medium text-caution">{v.flag}</span> : null}</span>
+      ) : <span className="font-sans text-body-s text-dim-2" aria-label="unknown">{"\u2013"}</span>}
     </span>
   );
 }
@@ -74,7 +72,7 @@ function Roster() {
           <option value="synced">{t("roster.sort.synced")}</option><option value="flags">{t("roster.sort.flags")}</option>
         </Select>
         <label className="flex items-center gap-8 font-sans text-body-s text-ink max-sm:min-h-44">
-          <input type="checkbox" checked={flagged} onChange={(e) => setParam("flagged", e.target.checked ? "1" : null)} className="h-18 w-18 accent-[var(--ink)]" />{t("roster.only_flagged")}
+          <input type="checkbox" checked={flagged} onChange={(e) => setParam("flagged", e.target.checked ? "1" : null)} className="h-18 w-18 accent-[var(--pine-2)]" />{t("roster.only_flagged")}
         </label>
       </div>
       {error && <ErrorNote message={error} onRetry={load} />}
@@ -98,8 +96,8 @@ function Roster() {
                     <tr key={r.patient_id} className="row-stagger border-b border-rule align-top last:border-b-0" style={{ ["--i" as string]: i }}>
                       <td className="px-10 py-14">
                         <span className="flex items-center gap-12">
-                          <span aria-hidden className="grid h-chip w-chip flex-none place-items-center rounded-pill border-panel border-ink font-num text-caption uppercase">{(r.name ?? "?").slice(0, 1)}</span>
-                          <span className="min-w-[120px] max-w-[190px] [overflow-wrap:anywhere]"><Link href={`/patients/${r.patient_id}`} className="font-sans text-body-s font-semibold text-ink no-underline hover:underline">{r.name ?? r.patient_id.slice(0, 8)}</Link>
+                          <Avatar name={r.name ?? "?"} />
+                          <span className="min-w-[110px] max-w-[200px] [overflow-wrap:anywhere]"><Link href={`/patients/${r.patient_id}`} className="font-sans text-body-s font-semibold text-ink no-underline hover:underline">{r.name ?? r.patient_id.slice(0, 8)}</Link>
                             {active && r.age != null && <span className="block font-sans text-caption text-dim-2">{t("desk.age", { age: r.age })}</span>}</span>
                         </span>
                       </td>
@@ -113,11 +111,11 @@ function Roster() {
                               </span>
                             ) : <Badge tone="unknown">{t("roster.never")}</Badge>}
                           </td>
-                          <td className="px-10 py-14"><span className="grid w-[210px] grid-cols-2 gap-8">{VITALS.map(([k, lk]) => <VitalChip key={k} label={t(lk)} v={r.vitals?.[k]} lang={lang} />)}</span></td>
+                          <td className="px-10 py-14"><span className="grid w-[252px] grid-cols-2 gap-6">{VITALS.map(([k, lk]) => <VitalChip key={k} label={t(lk)} v={r.vitals?.[k]} lang={lang} />)}</span></td>
                           <td className="w-[110px] px-10 py-14">
                             {r.adherence_7d == null ? <span className="font-num text-caption text-dim-2" aria-label="unknown">{"–"}</span> : (
                               <div><span className="font-num text-caption font-semibold">{Math.round(r.adherence_7d)}%</span>
-                                <Bar className="mt-4" percent={r.adherence_7d} fill="bg-ink" label={t("roster.adherence_label", { n: Math.round(r.adherence_7d) })} /></div>)}
+                                <Bar className="mt-4" percent={r.adherence_7d} fill="bg-pine-2" label={t("roster.adherence_label", { n: Math.round(r.adherence_7d) })} /></div>)}
                           </td>
                           <td className="px-10 py-14">{r.open_flags == null ? <span className="font-num text-caption text-dim-2" aria-label="unknown">{"\u2013"}</span> : r.open_flags > 0 ? <Badge tone="check">{t("roster.flags_n", { n: r.open_flags })}</Badge> : <span className="font-sans text-caption text-dim-2">{t("roster.flags_none")}</span>}</td>
                           <td className="whitespace-nowrap px-10 py-14 font-sans text-caption text-ink">{r.access.until ? t("roster.access_until", { time: (new Date(r.access.until).toDateString() === new Date().toDateString() ? fmtTime(r.access.until, lang) : fmtDate(r.access.until, lang)) }) : t("roster.access_active")}</td>
@@ -146,7 +144,7 @@ function Roster() {
               <li key={r.patient_id}>
                 <Panel>
                   <div className="flex items-center gap-12">
-                    <span aria-hidden className="grid h-chip w-chip flex-none place-items-center rounded-pill border-panel border-ink font-num text-caption uppercase">{(r.name ?? "?").slice(0, 1)}</span>
+                    <Avatar name={r.name ?? "?"} />
                     <Link href={`/patients/${r.patient_id}`} className="min-w-0 [overflow-wrap:anywhere] font-sans text-body font-semibold text-ink no-underline">{r.name ?? r.patient_id.slice(0, 8)}{active && r.age != null && <span className="ml-8 font-normal text-dim-2">{t("desk.age", { age: r.age })}</span>}</Link>
                   </div>
                   {active ? (

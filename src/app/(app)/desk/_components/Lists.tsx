@@ -4,25 +4,13 @@ import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import type { Appt } from "@/lib/types";
 import { Button } from "@/components/ui";
-import { Helper, Panel, PanelHeader, Row, RowName, Skeleton } from "@/components/app/primitives";
+import { Avatar, Helper, Panel, PanelHeader, Row, RowName, Skeleton } from "@/components/app/primitives";
 
 export interface Waiter { patient_id: string; name: string; since: number; reason?: string | null; age?: number | null; live: boolean }
 export interface ActiveConsult { id: string; patient_id: string; patient_name: string | null; started_at: string }
 
 const hhmm = (iso: string | number, lang: string) => new Date(iso).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" });
-const TINTS = ["bg-hero-field", "bg-mint-soft", "bg-ink-wash"] as const;
 const LATE_MINUTES = 15;
-
-/** A round initial on one of three soft green tints, the same tint for the same name every time. */
-export function Avatar({ name, size = 30 }: { name: string; size?: number }) {
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.codePointAt(0)!) % 997;
-  return (
-    <span aria-hidden style={{ width: size, height: size }} className={cn("grid flex-none place-items-center rounded-pill font-sans text-caption font-semibold uppercase text-pine", TINTS[h % TINTS.length])}>
-      {name.trim()[0] ?? "?"}
-    </span>
-  );
-}
 
 /** How long someone has waited. Past 15 minutes it turns amber so a long wait is seen at a glance. */
 export function WaitPill({ minutes }: { minutes: number }) {

@@ -86,10 +86,10 @@ function Rules() {
                 <div className="flex flex-wrap items-start justify-between gap-12">
                   <div className="min-w-0 flex-1">
                     <h3 className="m-0 break-words font-disp text-h4 text-ink">{r.title}</h3>
-                    <div className="mt-6 flex flex-wrap items-center gap-6"><Badge tone="info">{t(`kb.kind.${r.kind}`)}</Badge>{!r.enabled && <Badge tone="unknown">{t("kb.off")}</Badge>}{r.tags.map((x) => <Badge key={x}>{x}</Badge>)}</div>
+                    <div className="mt-6 flex flex-wrap items-center gap-6"><Badge tone="confirmed">{t(`kb.kind.${r.kind}`)}</Badge>{!r.enabled && <Badge tone="unknown">{t("kb.off")}</Badge>}{r.tags.map((x) => <Badge key={x}>{x}</Badge>)}</div>
                   </div>
                   <div className="flex flex-wrap items-center gap-8">
-                    <label className="flex items-center gap-8 font-sans text-caption text-ink max-sm:min-h-44"><input type="checkbox" checked={r.enabled} onChange={() => toggle(r)} className="h-18 w-18 accent-[var(--ink)]" />{t("kb.enabled")}</label>
+                    <label className="flex items-center gap-8 font-sans text-caption text-ink max-sm:min-h-44"><input type="checkbox" checked={r.enabled} onChange={() => toggle(r)} className="h-18 w-18 accent-[var(--pine-2)]" />{t("kb.enabled")}</label>
                     <Button variant="ghost" onClick={() => { setSaveError(null); setDraft({ id: r.id, title: r.title, body: r.body, kind: r.kind, tags: r.tags.join(", "), enabled: r.enabled }); }}>{t("kb.edit")}</Button>
                     <Button variant="ghost" onClick={() => remove(r)}>{t("kb.delete")}</Button>
                   </div>
@@ -109,7 +109,7 @@ function Rules() {
                 <option value="rule">{t("kb.kind.rule")}</option><option value="protocol">{t("kb.kind.protocol")}</option><option value="note">{t("kb.kind.note")}</option></Select></Field>
               <Field id="kb-tags" label={t("kb.field.tags")} helper={t("kb.tags_help")}><Input id="kb-tags" value={draft.tags} onChange={(e) => setDraft({ ...draft, tags: e.target.value })} /></Field>
             </div>
-            <label className="flex items-center gap-10 font-sans text-body-s"><input type="checkbox" checked={draft.enabled} onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })} className="h-18 w-18 accent-[var(--ink)]" />{t("kb.enabled")}</label>
+            <label className="flex items-center gap-10 font-sans text-body-s"><input type="checkbox" checked={draft.enabled} onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })} className="h-18 w-18 accent-[var(--pine-2)]" />{t("kb.enabled")}</label>
             {saveError && <Notice title={saveError} />}
           </form>)}
       </Modal>

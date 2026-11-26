@@ -159,3 +159,16 @@ export function ScrollableTable({
     </div>
   );
 }
+
+const TINTS = ["bg-hero-field", "bg-mint-soft", "bg-ink-wash"] as const;
+
+/** A round initial on one of three soft green tints, the same tint for the same name every time. */
+export function Avatar({ name, size = 30, className }: { name: string; size?: number; className?: string }) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + (ch.codePointAt(0) ?? 0)) % 997;
+  return (
+    <span aria-hidden style={{ width: size, height: size }} className={cn("grid flex-none place-items-center rounded-pill font-sans text-caption font-semibold uppercase text-pine", TINTS[h % TINTS.length], className)}>
+      {name.trim()[0] ?? "?"}
+    </span>
+  );
+}

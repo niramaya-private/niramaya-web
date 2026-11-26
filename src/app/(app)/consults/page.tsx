@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { useT } from "@/i18n";
 import { Badge, EmptyState, ErrorNote, PageHeader } from "@/components/ui";
 import { Segmented } from "@/components/app/form";
-import { Panel, Row, RowName, Skeleton } from "@/components/app/primitives";
+import { Avatar, Panel, Row, RowName, Skeleton } from "@/components/app/primitives";
 
 interface Row { id: string; patient_id: string; patient_name: string | null; status: "active" | "ended"; source: string; language: string | null; started_at: string; ended_at: string | null }
 const FILTERS = ["all", "active", "ended"] as const;
@@ -38,7 +38,7 @@ function List() {
           <div data-stagger>
             {rows.map((r, i) => (
               <Row key={r.id} className="row-stagger" style={{ ["--i" as string]: i }}>
-                <span aria-hidden className="grid h-chip w-chip place-items-center rounded-pill border-panel border-ink font-num text-caption uppercase">{(r.patient_name ?? "?").slice(0, 1)}</span>
+                <Avatar name={r.patient_name ?? "?"} />
                 <RowName name={r.patient_name ?? "?"} href={`/consults/${r.id}`} sub={`${new Date(r.started_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} · ${t(`consult.source.${r.source}`)}${r.language ? ` · ${r.language}` : ""}`} />
                 <Badge tone={r.status === "active" ? "confirmed" : "neutral"}>{t(`consult.status.${r.status}`)}</Badge>
               </Row>))}
