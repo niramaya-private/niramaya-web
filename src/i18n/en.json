@@ -694,5 +694,9 @@
   "wrapup.problem": "Problem",
   "wrapup.diagnosis": "Diagnosis",
   "wrapup.medicines": "Medicines",
-  "desk.device.note": "Shows the live connection to the clinic. The desk device will report itself here once it is paired."
+  "desk.device.note": "Shows the live connection to the clinic. The desk device will report itself here once it is paired.",
+  "desk.device.none": "Not paired",
+  "desk.device.note_none": "No desk device is paired to you yet. An admin pairs one in the admin console.",
+  "desk.device.note_on": "Your desk device was heard from in the last 5 minutes.",
+  "desk.device.note_off": "Your desk device has not been heard from in 5 minutes. Check its power and Wi-Fi."
 }

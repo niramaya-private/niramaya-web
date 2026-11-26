@@ -27,21 +27,26 @@ export default function Desk() {
   const [error, setError] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [dev, setDev] = useState<{ paired: number; connected: boolean } | null>(null);
 
   const loadQueue = useCallback(async () => {
     try { setQueue((await api<Appt[]>("/api/appointments")).data); setError(null); } catch (x) { setError(err(x)); setQueue((q) => q ?? []); }
   }, [err]);
 
+  const loadDevice = useCallback(async () => {
+    try { setDev((await api<{ paired: number; connected: boolean }>("/api/doctor/devices")).data); } catch { setDev((d) => d ?? { paired: 0, connected: false }); }
+  }, []);
+
   useEffect(() => {
-    loadQueue();
+    loadQueue(); loadDevice();
     const feed = new LiveFeed((e) => {
       if (e.type === "hello") return;
       if (e.type === "qr_scan") { setEvents((prev) => [e, ...prev].slice(0, 50)); loadQueue(); }
     }, setStatus);
     feed.start();
-    const tick = setInterval(() => setNow(Date.now()), 30000);
+    const tick = setInterval(() => { setNow(Date.now()); loadDevice(); }, 30000);
     return () => { feed.stop(); clearInterval(tick); };
-  }, [loadQueue]);
+  }, [loadQueue, loadDevice]);
 
   const open = useCallback(async (code: string) => {
     setBusy(true); setScanError(null);
@@ -74,8 +79,10 @@ export default function Desk() {
   waiters.sort((a, b) => a.since - b.since);
   const first = waiters[0];
   const minutes = first ? Math.max(0, Math.round((now - first.since) / 60000)) : 0;
-  const online = status === "open";
-  const statusLabel = online ? t("desk.device.connected") : t("desk.device.offline");
+  // The real desk device: heard from in the last 5 minutes. The browser's own live link says nothing about it.
+  const online = !!dev?.connected;
+  const statusLabel = dev === null ? "-" : dev.paired === 0 ? t("desk.device.none") : online ? t("desk.device.connected") : t("desk.device.offline");
+  const deviceNote = dev === null ? "" : dev.paired === 0 ? t("desk.device.note_none") : online ? t("desk.device.note_on") : t("desk.device.note_off");
   const hour = new Date(now).getHours();
   const greet = t(hour < 12 ? "desk.greet.morning" : hour < 17 ? "desk.greet.afternoon" : "desk.greet.evening");
   const today = new Date(now).toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" });
@@ -100,7 +107,7 @@ export default function Desk() {
         <Panel aria-label={t("desk.device")}>
           <PanelHeader title={t("desk.device")} />
           <DisplayFigure value={statusLabel} swash={online ? "guiltfree" : undefined} unknown={false} maxPx={52} minPx={24} />
-          <Helper className="mt-8">{t("desk.device.note")}</Helper>
+          <Helper className="mt-8">{deviceNote}</Helper>
         </Panel>
         <Panel aria-label={t("desk.appointments_today")}>
           <PanelHeader title={t("desk.appointments_today")} />
