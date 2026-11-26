@@ -24,7 +24,7 @@ function VitalChip({ label, v, lang }: { label: string; v: RosterVital | null | 
       {v ? (
         <>
           <span className="font-num text-caption font-semibold text-ink">{val} <span className="font-normal text-dim-2">{v.unit}</span></span>
-          <span className="font-sans text-micro text-dim-2">{fmtTime(v.measured_at, lang)}</span>
+          <span className="font-sans text-micro text-dim-2">{fmtTime(v.measured_at, lang)}{v.flag && v.flag !== "normal" && v.flag !== "unknown" ? ` · ${v.flag}` : ""}</span>
         </>
       ) : <span className="font-num text-caption text-dim-2" aria-label="unknown">{"–"}</span>}
     </span>
@@ -56,9 +56,9 @@ function Roster() {
   };
 
   const shown = useMemo(() => {
-    const list = (rows ?? []).filter((r) => (r.name ?? "").toLowerCase().includes(q.toLowerCase()) && (!flagged || r.open_flags > 0));
+    const list = (rows ?? []).filter((r) => (r.name ?? "").toLowerCase().includes(q.toLowerCase()) && (!flagged || (r.open_flags ?? 0) > 0));
     const ts = (r: RosterRow) => (r.last_synced_at ? new Date(r.last_synced_at).getTime() : 0);
-    return list.sort((a, b) => (sort === "flags" ? b.open_flags - a.open_flags || ts(b) - ts(a) : ts(b) - ts(a)));
+    return list.sort((a, b) => (sort === "flags" ? (b.open_flags ?? 0) - (a.open_flags ?? 0) || ts(b) - ts(a) : ts(b) - ts(a)));
   }, [rows, q, sort, flagged]);
 
   const th = "whitespace-nowrap px-12 py-10 text-left font-sans text-caption font-medium text-dim-2";
@@ -119,7 +119,7 @@ function Roster() {
                               <div><span className="font-num text-caption font-semibold">{Math.round(r.adherence_7d)}%</span>
                                 <Bar className="mt-4" percent={r.adherence_7d} fill="bg-ink" label={t("roster.adherence_label", { n: Math.round(r.adherence_7d) })} /></div>)}
                           </td>
-                          <td className="px-12 py-14">{r.open_flags > 0 ? <Badge tone="check">{t("roster.flags_n", { n: r.open_flags })}</Badge> : <span className="font-sans text-caption text-dim-2">{t("roster.flags_none")}</span>}</td>
+                          <td className="px-12 py-14">{r.open_flags == null ? <span className="font-num text-caption text-dim-2" aria-label="unknown">{"\u2013"}</span> : r.open_flags > 0 ? <Badge tone="check">{t("roster.flags_n", { n: r.open_flags })}</Badge> : <span className="font-sans text-caption text-dim-2">{t("roster.flags_none")}</span>}</td>
                           <td className="px-12 py-14 font-sans text-caption text-ink">{r.access.until ? t("roster.access_until", { time: fmtDate(r.access.until, lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }) : t("roster.access_active")}</td>
                         </>
                       ) : (

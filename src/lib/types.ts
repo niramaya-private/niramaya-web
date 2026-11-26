@@ -48,13 +48,13 @@ export interface ProcedureCheck {
 }
 export interface ProcedureInfo { id: string; name: string; category: string; aliases: string[]; laterality: boolean; bleeding_risk: string }
 
-export interface RosterVital { value: number; value2?: number | null; unit: string; measured_at: string }
+export interface RosterVital { value: number; value2?: number | null; unit: string; measured_at: string; flag?: string; source?: string }
 export interface RosterRow {
   patient_id: string; name: string | null; age: number | null; language: string | null;
   access: { active: boolean; until: string | null };
   last_synced_at: string | null;
   vitals: Record<string, RosterVital | null | undefined>;
-  adherence_7d: number | null; open_flags: number; last_consult_at: string | null;
+  adherence_7d: number | null; open_flags: number | null; last_consult_at: string | null;
 }
 export interface MonitoringPoint { t?: string; day?: string; value: number; value2?: number | null }
 export interface MonitoringSeries { type: string; unit: string; source: string | null; last_synced_at: string | null; points: MonitoringPoint[] }
