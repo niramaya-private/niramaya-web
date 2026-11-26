@@ -10,6 +10,7 @@ import { PageShell } from "@/components/app/primitives";
 import { useAgentScope } from "@/components/agent/scope";
 import { ConsultTopBar } from "@/components/consult/ConsultTopBar";
 import { NotesColumn } from "@/components/consult/NotesColumn";
+import { PILL_LANE, RecorderPill } from "@/components/consult/RecorderPill";
 import { ReviewModal } from "@/components/consult/ReviewModal";
 import { RxColumn } from "@/components/consult/RxColumn";
 import { SentSummary } from "@/components/consult/SentSummary";
@@ -61,7 +62,34 @@ export default function ConsultScreen() {
   const confirmed = c?.draft?.status === "confirmed";
   const draft = useDraft(id, c?.draft ?? null, confirmed, loadRisk);
   const rec = useRecorder(id, (c?.segments ?? []).reduce((m, s) => Math.max(m, s.seq + 1), 0), hint);
-  useEffect(() => { if (c && !active) rec.stop(); }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (c && !active) rec.finish(); }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Read the conversation so far into notes and a prescription draft. Waits for the audio already sent, asks the model once
+  // (the server falls back to the rules and says so), then reloads. One at a time; a request made meanwhile runs right after.
+  const [updating, setUpdating] = useState(false);
+  const running = useRef(false);
+  const again = useRef(false);
+  const process = useCallback(async () => {
+    if (running.current) { again.current = true; return; }
+    running.current = true; setUpdating(true);
+    try {
+      await rec.drain();
+      await draft.flush();
+      await api(`/api/consults/${id}/process`, { body: { model: true } });
+      await load();
+    } catch (x) { setError(err(x)); }
+    finally { running.current = false; setUpdating(false); if (again.current) { again.current = false; void process(); } }
+  }, [id, load, err]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onPause = () => { rec.pause(); void process(); };
+  const onTick = () => { rec.finish(); void process(); };
+  // the recorder opens by itself when a live consult opens (the browser asks for the microphone once)
+  const auto = useRef(false);
+  useEffect(() => { if (c && active && !confirmed && !auto.current && rec.status === "idle") { auto.current = true; void rec.start(); } }, [c, active, confirmed, rec.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { // every 20 seconds while listening
+    if (rec.status !== "listening") return;
+    const i = setInterval(() => { void process(); }, 20000);
+    return () => clearInterval(i);
+  }, [rec.status, process]);
 
   const act = async (fn: () => Promise<unknown>) => { setBusy(true); setError(null); try { await fn(); await load(); } catch (x) { setError(err(x)); } finally { setBusy(false); } };
   const reason = (key: string, text: string) => act(async () => { const r = await api<RiskReport>(`/api/consults/${id}/risk/override`, { body: { key, reason: text } }); setRisk(r.data); });
@@ -72,7 +100,7 @@ export default function ConsultScreen() {
       await draft.flush();
       await api<FinalizeResult>(`/api/consults/${id}/finalize`, { body: { reasons: {} } });
       setReview(false);
-      rec.stop();
+      rec.finish();
       await load();
     } catch (x) {
       if (x instanceof ApiError && x.code === "FLAGS_UNRESOLVED") { loadRisk(); setReview(true); setError(((x.details as UnresolvedFlag[] | undefined) ?? []).some((d) => d.waiting_review) ? t("lc.review_waiting") : null); }
@@ -89,22 +117,24 @@ export default function ConsultScreen() {
   const done = c.status === "ended" && confirmed;
   return (
     <PageShell fill className="gap-24">
-      <ConsultTopBar c={c} risk={risk} status={rec.status} busy={busy} ending={busy}
-        onRecord={() => rec.start()} onPause={() => rec.stop()} onEnd={() => act(async () => { await draft.flush(); await api(`/api/consults/${id}/end`, { method: "POST" }); })} />
+      <ConsultTopBar c={c} risk={risk} busy={busy} ending={busy}
+        onEnd={() => act(async () => { rec.finish(); await rec.drain(); await draft.flush(); await api(`/api/consults/${id}/end`, { method: "POST" }); })} />
       {error && <ErrorNote message={error} />}
       {done ? <SentSummary c={c} data={draft.data} /> : (
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.05fr)_minmax(0,1.2fr)_minmax(0,0.95fr)] gap-24">
           <RxColumn data={draft.data} edit={draft.edit} locked={confirmed} confirmed={confirmed} flags={risk?.flags ?? []} busy={busy} sending={sending} saving={draft.saving}
             onReason={reason} onFocus={setFocusSeq} onSend={onSend} />
           <div className="min-h-0 overflow-y-auto rounded-panel border-hair border-rule bg-surface">
-            <NotesColumn data={draft.data} edit={draft.edit} locked={confirmed} confirmed={confirmed} flags={risk?.flags ?? []} history={risk?.history ?? null} busy={busy} saving={draft.saving}
+            <NotesColumn data={draft.data} edit={draft.edit} locked={confirmed} confirmed={confirmed} flags={risk?.flags ?? []} history={risk?.history ?? null} busy={busy} saving={draft.saving} updating={updating}
               onFocus={(s) => { setFocusSeq(s); setTimeout(() => setFocusSeq(null), 3500); }}
               onRefresh={() => act(async () => { await draft.flush(); await api(`/api/consults/${id}/draft/extract`, { method: "POST" }); })} />
           </div>
-          <TranscriptColumn segments={c.segments} active={active} locked={confirmed} focusSeq={focusSeq} status={rec.status} meter={rec.meter} failed={rec.failed} hint={hint} onHint={setHint}
+          <TranscriptColumn segments={c.segments} active={active} locked={confirmed} focusSeq={focusSeq} listening={rec.status === "listening"} failed={rec.failed} hint={hint} onHint={setHint}
             onAdd={async (text, speaker) => { await act(() => api(`/api/consults/${id}/segments`, { body: { text, speaker } })); }}
             onFlip={(seq, speaker) => act(() => api(`/api/consults/${id}/segments/${seq}`, { method: "PATCH", body: { speaker } }))} />
         </div>)}
+      {active && !confirmed && <RecorderPill status={rec.status} elapsed={rec.elapsed} updating={updating} bar={rec.bar} onStart={() => void rec.start()} onPause={onPause} onTick={onTick} onDiscard={() => rec.discard()} />}
+      {active && !confirmed && <div aria-hidden className="flex-none" style={{ height: PILL_LANE - 24 }} />}
       <ReviewModal open={review} onClose={() => setReview(false)} flags={risk?.flags ?? []} open_={risk?.open ?? []} busy={busy || sending} onReason={reason} onSend={send} />
     </PageShell>
   );

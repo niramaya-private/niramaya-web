@@ -24,7 +24,7 @@ export interface DraftMed {
 export interface DraftProc { name: string; procedure_id: string | null; matched: boolean }
 export interface DraftData {
   complaints: string[]; diagnosis: string[]; medicines: DraftMed[]; advice: string[]; tests?: string[]; follow_up_days: number | null; engine?: string;
-  history?: string[]; examination?: string[]; procedures?: DraftProc[];
+  history?: string[]; examination?: string[]; procedures?: DraftProc[]; notices?: string[];
   /** section, then item key, then the transcript line numbers it came from. Server owned, never sent back. */
   sources?: Record<string, Record<string, number[]>>; owned?: string[]; dismissed?: string[];
 }

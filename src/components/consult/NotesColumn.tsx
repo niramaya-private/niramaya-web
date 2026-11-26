@@ -55,9 +55,9 @@ function AddRow({ label, onAdd }: { label: string; onAdd: (v: string) => void })
   );
 }
 
-export function NotesColumn({ data, edit, locked, confirmed, flags, history, busy, saving, onFocus, onRefresh }: {
+export function NotesColumn({ data, edit, locked, confirmed, flags, history, busy, saving, updating, onFocus, onRefresh }: {
   data: DraftData; edit: (fn: (d: DraftData) => DraftData) => void; locked: boolean; confirmed: boolean; flags: RiskFlag[]; history: HistoryGlanceData | null;
-  busy: boolean; saving: boolean; onFocus: (s: number) => void; onRefresh: () => void;
+  busy: boolean; saving: boolean; updating: boolean; onFocus: (s: number) => void; onRefresh: () => void;
 }) {
   const { t } = useT();
   const owned = new Set(data.owned ?? []);
@@ -71,12 +71,16 @@ export function NotesColumn({ data, edit, locked, confirmed, flags, history, bus
         <div className="mb-12 flex flex-wrap items-center justify-between gap-8">
           <h2 className="m-0 font-disp text-h4">{t("lc.notes")}</h2>
           <span className="flex flex-wrap items-center gap-8">
-            <span className="font-sans text-caption text-dim-2" aria-live="polite">{saving ? t("lc.saving") : ""}</span>
+            <span className="font-sans text-caption text-dim-2" aria-live="polite">{updating ? t("lc.updating") : saving ? t("lc.saving") : ""}</span>
             {data.engine && <Badge>{t("consult.engine", { engine: data.engine })}</Badge>}
             <StateBadge state={confirmed ? "confirmed" : "draft"} />
             {!locked && <Button variant="ghost" disabled={busy} onClick={onRefresh}><Icon name="refresh" size={13} />{t("lc.refresh")}</Button>}
           </span>
         </div>
+        {(data.notices ?? []).length > 0 && (
+          <ul className="m-0 mb-12 flex list-none flex-col gap-4 p-0">
+            {(data.notices ?? []).map((n) => <li key={n} className="flex items-start gap-6 font-sans text-caption text-dim-2"><Icon name="info" size={12} className="mt-2" />{t(`lc.notice.${n}`)}</li>)}
+          </ul>)}
         {empty && <p className="m-0 mb-12 font-sans text-caption text-dim-2">{t("lc.notes_empty")}</p>}
         <div className="flex flex-col gap-16">
           {SECTIONS.map((s) => (
