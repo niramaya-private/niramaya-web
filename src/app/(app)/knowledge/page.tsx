@@ -9,32 +9,20 @@ import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Button, ErrorNote } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
-import { Nirmaya } from "@/components/mascot/Nirmaya";
 import { Icon } from "@/components/app/icons";
-import { appendText, DictateButton } from "@/components/app/DictateButton";
-import { Helper, Skeleton } from "@/components/app/primitives";
+import { EmptyBox, FilterChip, PageHeader, PageShell, PillTabs, SearchField, Skeleton, Stack } from "@/components/app/primitives";
 import { CaseCard } from "./_components/CaseCard";
 import { BLANK, RuleEditor, type Draft } from "./_components/RuleEditor";
 import { RuleCard } from "./_components/RuleCard";
 import { DescribeRule } from "./_components/DescribeRule";
 
-const GRID = "m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-18 p-0";
-const chip = (on: boolean) => cn("rounded-pill border-hair px-14 py-6 font-sans text-caption font-medium transition-colors duration-hover ease-out", on ? "border-transparent bg-ink text-bg" : "border-rule bg-surface text-ink hover:border-pine-2 hover:bg-ink-wash");
+const GRID = "m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-24 p-0";
 
 function CardSkeletons() {
-  return <ul className={GRID} aria-busy="true">{[0, 1, 2].map((i) => <li key={i}><Skeleton className="h-[236px] w-full rounded-panel" /></li>)}</ul>;
+  return <ul className={GRID} aria-busy="true">{[0, 1, 2].map((i) => <li key={i}><Skeleton className="h-card w-full rounded-panel" /></li>)}</ul>;
 }
 
-function Empty({ title, body, action }: { title: string; body?: string; action?: React.ReactNode }) {
-  return (
-    <div className="flex flex-col items-center rounded-card border-hair border-dashed border-line px-22 py-44 text-center">
-      <Nirmaya state="idle" size={96} />
-      <p className="m-0 mt-14 font-serif text-h3 font-medium text-ink">{title}</p>
-      {body && <Helper className="mt-6 max-w-[52ch]">{body}</Helper>}
-      {action && <div className="mt-18">{action}</div>}
-    </div>
-  );
-}
+const Empty = EmptyBox;
 
 function Knowledge() {
   const { t, err, lang } = useT();
@@ -122,52 +110,33 @@ function Knowledge() {
   }, [liveRules]);
   const lastEdit = liveRules.reduce<string | null>((m, r) => (r.updated_at && (!m || r.updated_at > m) ? r.updated_at : m), null);
 
-  const stat = (n: React.ReactNode, label: string) => <span className="flex items-baseline gap-8"><span className="font-sans text-h4 font-semibold text-ink">{n}</span><span className="font-sans text-caption text-dim-2">{label}</span></span>;
+  const statsLine = [`${liveRules.filter((r) => r.enabled).length} ${t("kb.stat.active")}`, `${liveCases.length} ${t("kb.stat.cases")}`, `${lastEdit ? timeAgo(lastEdit, lang) : "–"} ${t("kb.stat.edited")}`].join(" · ");
 
   return (
-    <div className="mx-auto w-full max-w-[1360px]">
-      <header className="mb-22 flex flex-wrap items-end justify-between gap-x-22 gap-y-14">
-        <div className="min-w-0">
-          <h1 className="m-0 font-serif text-h1 text-ink">{t("nav.knowledge")}</h1>
-          <p className="m-0 mt-6 max-w-[60ch] font-sans text-body text-dim-2">{t("kb.purpose")}</p>
+    <PageShell width="reading">
+      <PageHeader title={t("nav.knowledge")} meta={<>{t("kb.purpose")}<span className="mt-4 block">{statsLine}</span></>}
+        actions={<Button ref={addRef} size="default" onClick={() => openEditor(BLANK)}><Icon name="plus" size={16} />{t("kb.add")}</Button>} />
+      <Stack>
+        {tab === "rules" && <DescribeRule onSaved={loadRules} />}
+
+        <div className="flex flex-col gap-12">
+          <div className="flex flex-wrap items-center gap-16">
+            <PillTabs label={t("nav.knowledge")} value={tab} onChange={(x) => setParam("tab", x === "rules" ? null : x)} items={(["rules", "cases"] as const).map((x) => ({ value: x, label: t(`kb.tab.${x}`) }))} />
+            <SearchField label={t("kb.search")} value={q} onChange={(v) => setParam("q", v || null)} />
+            {tab === "rules" && (
+              <ul className="m-0 flex list-none flex-wrap gap-8 p-0" aria-label={t("kb.field.kind")}>
+                {([null, "rule", "protocol", "note"] as const).map((k) => <li key={k ?? "all"}><FilterChip active={kind === k} onClick={() => setParam("kind", k)}>{k ? t(`kb.kind.${k}`) : t("kb.tags_all")}</FilterChip></li>)}
+                {([["1", "kb.enabled"], ["0", "kb.off"]] as const).map(([v, k]) => <li key={v}><FilterChip active={sp.get("on") === v} onClick={() => setParam("on", sp.get("on") === v ? null : v)}>{t(k)}</FilterChip></li>)}
+              </ul>)}
+          </div>
+          {tab === "rules" && topTags.length > 0 && (
+            <ul className="m-0 flex list-none flex-wrap gap-8 p-0" aria-label={t("kb.field.tags")}>
+              <li><FilterChip active={!tag} onClick={() => setParam("tag", null)}>{t("kb.tags_all")}</FilterChip></li>
+              {topTags.map((x) => <li key={x}><FilterChip active={tag === x} onClick={() => setParam("tag", tag === x ? null : x)}>{x}</FilterChip></li>)}
+            </ul>)}
         </div>
-        <Button ref={addRef} size="default" onClick={() => openEditor(BLANK)}><Icon name="plus" size={15} />{t("kb.add")}</Button>
-      </header>
 
-      {tab === "rules" && <DescribeRule onSaved={loadRules} />}
-
-      <div className="mb-26 flex flex-wrap items-center gap-x-32 gap-y-8 border-y border-rule py-14">
-        {stat(liveRules.filter((r) => r.enabled).length, t("kb.stat.active"))}
-        {stat(liveCases.length, t("kb.stat.cases"))}
-        {stat(lastEdit ? timeAgo(lastEdit, lang) : "–", t("kb.stat.edited"))}
-      </div>
-
-      <div className="mb-22 flex flex-wrap items-center gap-14">
-        <div role="tablist" aria-label={t("nav.knowledge")} className="inline-flex gap-4 rounded-pill border-hair border-line bg-surface p-4">
-          {(["rules", "cases"] as const).map((x) => (
-            <button key={x} role="tab" aria-selected={tab === x} onClick={() => setParam("tab", x === "rules" ? null : x)}
-              className={cn("whitespace-nowrap rounded-pill px-18 py-8 font-sans text-body-s transition-colors duration-hover ease-out", tab === x ? "bg-ink font-semibold text-bg" : "text-dim-2 hover:text-ink")}>{t(`kb.tab.${x}`)}</button>))}
-        </div>
-        <label className="relative block w-[min(320px,100%)]">
-          <span className="sr-only">{t("kb.search")}</span>
-          <Icon name="search" size={15} className="pointer-events-none absolute left-14 top-1/2 -translate-y-1/2 text-dim-2" />
-          <input type="search" data-primary-search value={q} onChange={(e) => setParam("q", e.target.value || null)} placeholder={t("kb.search")}
-            className="w-full rounded-pill border-hair border-line bg-surface py-8 pl-[40px] pr-[44px] font-sans text-body-s text-ink placeholder:text-dim focus-visible:border-pine-2" />
-          <DictateButton className="absolute right-6 top-1/2 -translate-y-1/2" onText={(x) => setParam("q", appendText(q, x))} />
-        </label>
-        {tab === "rules" && (
-          <ul className="m-0 flex list-none flex-wrap gap-6 p-0" aria-label={t("kb.field.kind")}>
-            {([null, "rule", "protocol", "note"] as const).map((k) => <li key={k ?? "all"}><button type="button" aria-pressed={kind === k} onClick={() => setParam("kind", k)} className={chip(kind === k)}>{k ? t(`kb.kind.${k}`) : t("kb.tags_all")}</button></li>)}
-            {([["1", "kb.enabled"], ["0", "kb.off"]] as const).map(([v, k]) => <li key={v}><button type="button" aria-pressed={sp.get("on") === v} onClick={() => setParam("on", sp.get("on") === v ? null : v)} className={chip(sp.get("on") === v)}>{t(k)}</button></li>)}
-          </ul>)}
-        {tab === "rules" && topTags.length > 0 && (
-          <ul className="m-0 flex list-none flex-wrap gap-6 p-0" aria-label={t("kb.field.tags")}>
-            <li><button type="button" aria-pressed={!tag} onClick={() => setParam("tag", null)} className={chip(!tag)}>{t("kb.tags_all")}</button></li>
-            {topTags.map((x) => <li key={x}><button type="button" aria-pressed={tag === x} onClick={() => setParam("tag", tag === x ? null : x)} className={chip(tag === x)}>{x}</button></li>)}
-          </ul>)}
-      </div>
-
-      {error && <div className="mb-22"><ErrorNote message={error} onRetry={() => { loadRules(); loadCases(); }} /></div>}
+        {error && <ErrorNote message={error} onRetry={() => { loadRules(); loadCases(); }} />}
 
       {tab === "rules" ? (
         rules === null && !error ? <CardSkeletons /> : liveRules.length === 0 ? (
@@ -177,9 +146,9 @@ function Knowledge() {
         ) : (
           <ul className={GRID}>
             <li>
-              <button type="button" onClick={() => openEditor(BLANK)} className="flex h-full min-h-[236px] w-full flex-col items-center justify-center gap-10 rounded-panel border-hair border-dashed border-pine-2 bg-[color-mix(in_srgb,var(--hero-field)_50%,transparent)] p-22 text-center transition-colors duration-hover ease-out hover:bg-hero-field">
-                <span className="grid h-[44px] w-[44px] place-items-center rounded-pill bg-surface text-pine"><Icon name="plus" size={18} /></span>
-                <span className="font-serif text-[22px] font-medium text-ink">{t("kb.add")}</span>
+              <button type="button" onClick={() => openEditor(BLANK)} className="flex h-full min-h-card w-full flex-col items-center justify-center gap-8 rounded-panel border-hair border-dashed border-pine-2 bg-[color-mix(in_srgb,var(--hero-field)_50%,transparent)] p-24 text-center transition-colors duration-hover ease-out hover:bg-hero-field">
+                <span className="grid h-44 w-44 place-items-center rounded-pill bg-surface text-pine"><Icon name="plus" size={18} /></span>
+                <span className="font-serif text-h3 font-medium text-ink">{t("kb.add")}</span>
                 <span className="max-w-[26ch] font-sans text-caption text-dim-2">{t("kb.add_card_body")}</span>
               </button>
             </li>
@@ -190,12 +159,15 @@ function Knowledge() {
       ) : (
         <>
           {cases === null && !error ? <CardSkeletons /> : liveCases.length === 0 ? <Empty title={t("kb.cases_empty")} body={t("kb.cases_empty_body")} /> : shownCases.length === 0 ? <Empty title={t("kb.no_match")} /> : (
-            <ul className={GRID}>{shownCases.map((c) => <li key={c.id} id={`case-${c.id}`} className={cn("rounded-panel transition-shadow duration-modal ease-out", flash === c.id && "shadow-[0_0_0_3px_var(--mint)]")}><CaseCard c={c} onDelete={() => removeCase(c)} /></li>)}</ul>)}
+            <ul className={GRID}>{shownCases.map((c) => <li key={c.id} id={`case-${c.id}`} className={cn("rounded-panel transition-shadow duration-modal ease-out", flash === c.id && "shadow-overlay")}><CaseCard c={c} onDelete={() => removeCase(c)} /></li>)}</ul>)}
         </>)}
 
+      </Stack>
+
       <RuleEditor draft={draft} onChange={setDraft} onClose={() => setDraft(null)} onSave={() => void save()} busy={busy} error={saveError} triggerRef={addRef} />
-    </div>
+    </PageShell>
   );
 }
+
 
 export default function KnowledgePage() { return <Suspense fallback={null}><Knowledge /></Suspense>; }

@@ -22,16 +22,16 @@ export function DictateButton({ onText, lang = "auto", className }: { onText: (t
   return (
     <span ref={(el) => { box.current = el; voice.meter.current = el; }} className={cn("inline-flex items-center", className)}>
       {recording ? (
-        <span className="inline-flex items-center gap-6 rounded-pill bg-ink-wash py-2 pl-10 pr-2">
-          <span aria-hidden className="block h-[7px] w-[7px] rounded-pill bg-alert" />
-          <span aria-hidden className="h-[6px] w-[44px] overflow-hidden rounded-pill bg-surface"><span className="block h-full w-full origin-left rounded-pill bg-pine-2 [transform:scaleX(var(--lvl,0))]" /></span>
-          <button type="button" onClick={voice.stop} aria-label={t("dictate.use")} title={t("dictate.use")} className="grid h-[24px] w-[24px] place-items-center rounded-pill bg-ink text-bg hover:bg-pine"><Icon name="check" size={13} /></button>
-          <button type="button" onClick={voice.cancel} aria-label={t("assistant.mic_cancel")} title={t("assistant.mic_cancel")} className="grid h-[24px] w-[24px] place-items-center rounded-pill bg-transparent text-dim-2 hover:text-ink"><Icon name="close" size={12} /></button>
+        <span className="inline-flex items-center gap-8 rounded-pill bg-ink-wash py-2 pl-12 pr-2">
+          <span aria-hidden className="block h-8 w-8 rounded-pill bg-alert" />
+          <span aria-hidden className="h-8 w-44 overflow-hidden rounded-pill bg-surface"><span className="block h-full w-full origin-left rounded-pill bg-pine-2 [transform:scaleX(var(--lvl,0))]" /></span>
+          <button type="button" onClick={voice.stop} aria-label={t("dictate.use")} title={t("dictate.use")} className="grid h-24 w-24 place-items-center rounded-pill bg-ink text-bg hover:bg-pine"><Icon name="check" size={13} /></button>
+          <button type="button" onClick={voice.cancel} aria-label={t("assistant.mic_cancel")} title={t("assistant.mic_cancel")} className="grid h-24 w-24 place-items-center rounded-pill bg-transparent text-dim-2 hover:text-ink"><Icon name="close" size={12} /></button>
         </span>
       ) : voice.status === "idle" ? (
-        <button type="button" onClick={() => void voice.start()} aria-label={t("dictate.start")} title={t("dictate.start")} className="grid h-[28px] w-[28px] place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"><Icon name="mic" size={15} /></button>
+        <button type="button" onClick={() => void voice.start()} aria-label={t("dictate.start")} title={t("dictate.start")} className="grid h-28 w-28 place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"><Icon name="mic" size={15} /></button>
       ) : (
-        <span role="status" aria-label={t("assistant.transcribing")} className="grid h-[28px] w-[28px] place-items-center"><span className="block h-[14px] w-[14px] animate-spin rounded-pill border-[2px] border-pine-2 border-t-transparent motion-reduce:animate-none" /></span>
+        <span role="status" aria-label={t("assistant.transcribing")} className="grid h-28 w-28 place-items-center"><span className="block h-16 w-16 animate-spin rounded-pill border-[2px] border-pine-2 border-t-transparent motion-reduce:animate-none" /></span>
       )}
     </span>
   );
@@ -42,7 +42,7 @@ export function WithDictate({ onText, lang, children, className }: { onText: (te
   return (
     <div className={cn("relative", className)}>
       {children}
-      <DictateButton onText={onText} lang={lang} className="absolute right-8 top-6" />
+      <DictateButton onText={onText} lang={lang} className="absolute right-8 top-8" />
     </div>
   );
 }

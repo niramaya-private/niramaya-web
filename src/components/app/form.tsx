@@ -76,12 +76,12 @@ export function Field({
         <p
           id={errorId}
           role="alert"
-          className="m-0 font-sans text-caption leading-[1.45] text-alert"
+          className="m-0 font-sans text-caption leading-normal text-alert"
         >
           {error}
         </p>
       ) : helper ? (
-        <p className="m-0 font-sans text-caption leading-[1.45] text-dim-2">{helper}</p>
+        <p className="m-0 font-sans text-caption leading-normal text-dim-2">{helper}</p>
       ) : null}
     </div>
   );
@@ -118,7 +118,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function 
           FIELD,
           "appearance-none pr-44",
           FOCUS_RING,
-          "disabled:cursor-default disabled:opacity-[.55]",
+          "disabled:cursor-default disabled:opacity-60",
           invalid && "border-alert",
           className
         )}
@@ -129,7 +129,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function 
       <Icon
         name="chevronDown"
         size={16}
-        className="pointer-events-none absolute right-14 top-1/2 -translate-y-1/2 text-ink"
+        className="pointer-events-none absolute right-16 top-1/2 -translate-y-1/2 text-ink"
       />
     </span>
   );
@@ -185,14 +185,14 @@ export function Segmented<T extends string>({
               value={option.value}
               checked={active}
               onChange={() => onChange(option.value)}
-              className="peer absolute -inset-y-[3px] inset-x-0 h-[calc(100%+6px)] w-full cursor-pointer appearance-none rounded-pill"
+              className="peer absolute -inset-y-4 inset-x-0 h-[calc(100%+6px)] w-full cursor-pointer appearance-none rounded-pill"
             />
             <label
               htmlFor={id}
               className={cn(
                 // 3px of border and 2px of padding a side: 40px tall, 45px on a phone so that the radio
                 // input, which reaches 3px past the label each way, is a full 44px.
-                "pointer-events-none flex min-h-[33px] cursor-pointer select-none items-center rounded-pill px-14 max-sm:min-h-[38px] max-sm:min-w-[44px] max-sm:justify-center",
+                "pointer-events-none flex min-h-32 cursor-pointer select-none items-center rounded-pill px-16",
                 "font-sans text-body-s font-medium transition-colors duration-hover ease-out",
                 active ? "bg-ink text-bg" : "text-dim-2 hover:text-ink",
                 "peer-focus-visible:outline-focus peer-focus-visible:outline-[2.5px] peer-focus-visible:outline-offset-[3px]"

@@ -14,7 +14,7 @@ const FREQ = [
   { key: "four", times: ["07:00", "12:00", "17:00", "22:00"] }, { key: "night", times: ["21:00"] },
 ] as const;
 const QUICK_DAYS = [3, 5, 7, 10, 14, 30];
-const cell = "py-8 pl-14 pr-14 text-body-s";
+const cell = "py-8 pl-16 pr-16 text-body-s";
 
 export const blankMed = (): DraftMed => ({ name: "", dose_text: "", times: ["08:00"], duration_days: 5, food: null, action: "start" });
 
@@ -22,7 +22,7 @@ export const blankMed = (): DraftMed => ({ name: "", dose_text: "", times: ["08:
 function Chip({ on, disabled, onClick, children }: { on: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" disabled={disabled} aria-pressed={on} onClick={onClick}
-      className={cn("rounded-pill border-panel border-ink px-14 py-6 font-sans text-caption font-semibold transition-colors duration-hover ease-out disabled:cursor-default disabled:opacity-[.55]",
+      className={cn("rounded-pill border-panel border-ink px-16 py-8 font-sans text-caption font-semibold transition-colors duration-hover ease-out disabled:cursor-default disabled:opacity-60",
         on ? "bg-ink text-bg" : "bg-transparent text-ink hover:bg-ink-wash")}>
       {children}
     </button>
@@ -36,11 +36,11 @@ export function MedicineEditor({ meds, onChange, disabled, hideAdd }: { meds: Dr
   const { t } = useT();
   const set = (i: number, patch: Partial<DraftMed>) => onChange(meds.map((m, j) => (j === i ? { ...m, ...patch } : m)));
   return (
-    <div className="flex flex-col gap-14">
+    <div className="flex flex-col gap-16">
       {meds.map((m, i) => {
         const stop = m.action === "stop";
         return (
-          <div key={i} className={cn("rounded-panel border-hair p-14", stop ? "border-dim bg-ink-wash" : "border-rule")}>
+          <div key={i} className={cn("rounded-panel border-hair p-16", stop ? "border-dim bg-ink-wash" : "border-rule")}>
             <div className="flex flex-wrap items-end gap-12">
               <Field id={`med-name-${i}`} label={t("rx.name")} className="min-w-[10rem] flex-1">
                 <Input id={`med-name-${i}`} className={cell} value={m.name} disabled={disabled} onChange={(e) => set(i, { name: e.target.value })} />
@@ -48,33 +48,33 @@ export function MedicineEditor({ meds, onChange, disabled, hideAdd }: { meds: Dr
               <Field id={`med-dose-${i}`} label={t("rx.dose")} className="w-[8rem]">
                 <Input id={`med-dose-${i}`} className={cell} value={m.dose_text ?? ""} disabled={disabled} placeholder="500 mg" onChange={(e) => set(i, { dose_text: e.target.value })} />
               </Field>
-              <div className="flex gap-6 pb-2" role="group" aria-label={t("rx.action")}>
+              <div className="flex gap-8 pb-2" role="group" aria-label={t("rx.action")}>
                 <Chip on={!stop} disabled={disabled} onClick={() => set(i, { action: "start" })}>{t("rx.action.start")}</Chip>
                 <Chip on={stop} disabled={disabled} onClick={() => set(i, { action: "stop" })}>{t("rx.action.stop")}</Chip>
               </div>
               <button type="button" disabled={disabled} aria-label={t("rx.remove")} title={t("rx.remove")} onClick={() => onChange(meds.filter((_, j) => j !== i))}
-                className="mb-2 grid h-32 w-32 flex-none place-items-center rounded-pill border-panel border-ink bg-transparent text-ink transition-colors duration-hover ease-out hover:bg-ink-wash disabled:cursor-default disabled:opacity-[.55]">
+                className="mb-2 grid h-32 w-32 flex-none place-items-center rounded-pill border-panel border-ink bg-transparent text-ink transition-colors duration-hover ease-out hover:bg-ink-wash disabled:cursor-default disabled:opacity-60">
                 <Icon name="close" size={14} />
               </button>
             </div>
             {!stop && (
-              <div className="mt-14 flex flex-col gap-14">
-                <div><SectionLabel className="mb-6">{t("rx.how_often")}</SectionLabel>
-                  <div className="flex flex-wrap gap-6">{FREQ.map((f) => <Chip key={f.key} on={same(m.times, f.times)} disabled={disabled} onClick={() => set(i, { times: [...f.times] })}>{t(`rx.freq.${f.key}`)}</Chip>)}</div></div>
+              <div className="mt-16 flex flex-col gap-16">
+                <div><SectionLabel className="mb-8">{t("rx.how_often")}</SectionLabel>
+                  <div className="flex flex-wrap gap-8">{FREQ.map((f) => <Chip key={f.key} on={same(m.times, f.times)} disabled={disabled} onClick={() => set(i, { times: [...f.times] })}>{t(`rx.freq.${f.key}`)}</Chip>)}</div></div>
                 <Field id={`med-times-${i}`} label={t("rx.custom_times")} className="max-w-[20rem]">
                   <Input id={`med-times-${i}`} className={cell} value={m.times.join(", ")} disabled={disabled} placeholder="08:00, 20:00"
                     onChange={(e) => set(i, { times: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} />
                 </Field>
-                <div><SectionLabel className="mb-6">{t("rx.how_long")}</SectionLabel>
-                  <div className="flex flex-wrap items-center gap-6">
+                <div><SectionLabel className="mb-8">{t("rx.how_long")}</SectionLabel>
+                  <div className="flex flex-wrap items-center gap-8">
                     {QUICK_DAYS.map((n) => <Chip key={n} on={m.duration_days === n} disabled={disabled} onClick={() => set(i, { duration_days: n })}>{t("rx.days_short", { n })}</Chip>)}
-                    <Input aria-label={t("rx.days")} className={cn(cell, "ml-6 w-[5.5rem]")} type="number" min={1} max={365} value={m.duration_days ?? ""} disabled={disabled}
+                    <Input aria-label={t("rx.days")} className={cn(cell, "ml-8 w-[5.5rem]")} type="number" min={1} max={365} value={m.duration_days ?? ""} disabled={disabled}
                       onChange={(e) => set(i, { duration_days: e.target.value ? Number(e.target.value) : null })} />
                   </div></div>
-                <div><SectionLabel className="mb-6">{t("rx.food")}</SectionLabel>
-                  <div className="flex flex-wrap gap-6">{FOODS.map((f) => <Chip key={f} on={m.food === f} disabled={disabled} onClick={() => set(i, { food: m.food === f ? null : f })}>{t(`rx.food.${f}`)}</Chip>)}</div></div>
+                <div><SectionLabel className="mb-8">{t("rx.food")}</SectionLabel>
+                  <div className="flex flex-wrap gap-8">{FOODS.map((f) => <Chip key={f} on={m.food === f} disabled={disabled} onClick={() => set(i, { food: m.food === f ? null : f })}>{t(`rx.food.${f}`)}</Chip>)}</div></div>
               </div>)}
-            {(m.needs_review?.length ?? 0) > 0 && <p className="m-0 mt-12 font-sans text-caption text-ink"><span className="mr-6 inline-block rounded-pill border-panel border-dashed border-dim px-8 py-2 font-num text-micro uppercase tracking-micro">{t("rx.needs_review")}</span>{m.needs_review!.join(", ")}</p>}
+            {(m.needs_review?.length ?? 0) > 0 && <p className="m-0 mt-12 font-sans text-caption text-ink"><span className="mr-8 inline-block rounded-pill border-panel border-dashed border-dim px-8 py-2 font-num text-micro uppercase tracking-micro">{t("rx.needs_review")}</span>{m.needs_review!.join(", ")}</p>}
           </div>
         );
       })}

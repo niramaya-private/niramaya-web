@@ -34,14 +34,14 @@ function ItemRow({ value, seqs, owned, locked, label, onChange, onRemove, onFocu
   return (
     <li className="flex items-start gap-8">
       <textarea aria-label={label} rows={1} disabled={locked} value={value} onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))}
-        className="min-h-[2.25rem] min-w-0 flex-1 resize-none rounded-notice border-hair border-dashed border-dim bg-transparent px-12 py-8 font-sans text-body-s leading-[1.4] text-ink [field-sizing:content] focus:border-solid focus:border-ink disabled:border-solid disabled:border-rule disabled:bg-ink-wash disabled:opacity-100" />
-      <span className="mt-8 flex flex-none items-center gap-6">
+        className="min-h-[2.25rem] min-w-0 flex-1 resize-none rounded-lg border-hair border-dashed border-dim bg-transparent px-12 py-8 font-sans text-body-s leading-snug text-ink [field-sizing:content] focus:border-solid focus:border-ink disabled:border-solid disabled:border-rule disabled:bg-ink-wash disabled:opacity-100" />
+      <span className="mt-8 flex flex-none items-center gap-8">
         {owned && <Badge tone="neutral">{t("lc.yours")}</Badge>}
         <SourceChip seqs={seqs} onFocus={onFocus} />
       </span>
       {!locked && (
         <button type="button" aria-label={t("lc.remove")} title={t("lc.remove")} onClick={onRemove}
-          className="mt-4 grid h-26 w-26 flex-none place-items-center rounded-pill border-panel border-rule text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"><Icon name="close" size={12} /></button>)}
+          className="mt-4 grid h-24 w-24 flex-none place-items-center rounded-pill border-panel border-rule text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"><Icon name="close" size={12} /></button>)}
     </li>
   );
 }
@@ -50,7 +50,7 @@ function AddRow({ label, onAdd }: { label: string; onAdd: (v: string) => void })
   const { t } = useT();
   return (
     <form onSubmit={(e) => { e.preventDefault(); const el = e.currentTarget.elements.namedItem("v") as HTMLInputElement; if (el.value.trim()) { onAdd(el.value.trim()); el.value = ""; } }}>
-      <Input name="v" aria-label={`${t("lc.add")}: ${label}`} placeholder={`${t("lc.add")} …`} className="py-6 text-caption" />
+      <Input name="v" aria-label={`${t("lc.add")}: ${label}`} placeholder={`${t("lc.add")} …`} className="py-8 text-caption" />
     </form>
   );
 }
@@ -67,8 +67,8 @@ export function NotesColumn({ data, edit, locked, confirmed, flags, history, bus
   return (
     <div className="flex min-h-0 flex-col">
       <HistoryGlance h={history} />
-      <section className="p-18">
-        <div className="mb-12 flex flex-wrap items-center justify-between gap-10">
+      <section className="p-panel">
+        <div className="mb-12 flex flex-wrap items-center justify-between gap-8">
           <h2 className="m-0 font-disp text-h4">{t("lc.notes")}</h2>
           <span className="flex flex-wrap items-center gap-8">
             <span className="font-sans text-caption text-dim-2" aria-live="polite">{saving ? t("lc.saving") : ""}</span>
@@ -78,25 +78,25 @@ export function NotesColumn({ data, edit, locked, confirmed, flags, history, bus
           </span>
         </div>
         {empty && <p className="m-0 mb-12 font-sans text-caption text-dim-2">{t("lc.notes_empty")}</p>}
-        <div className="flex flex-col gap-18">
+        <div className="flex flex-col gap-16">
           {SECTIONS.map((s) => (
             <div key={s}>
-              <SectionLabel className="mb-6">{t(`lc.sec.${s}`)}</SectionLabel>
-              <ul className="m-0 flex list-none flex-col gap-6 p-0">
+              <SectionLabel className="mb-8">{t(`lc.sec.${s}`)}</SectionLabel>
+              <ul className="m-0 flex list-none flex-col gap-8 p-0">
                 {(data[s] ?? []).map((x, i) => (
                   <ItemRow key={i} value={x} seqs={src[s]?.[ikey(x)]} owned={owned.has(`${s}:${ikey(x)}`)} locked={locked} label={t(`lc.sec.${s}`)}
                     onChange={(v) => set(s, (xs) => xs.map((y, j) => (j === i ? v : y)))} onRemove={() => set(s, (xs) => xs.filter((_, j) => j !== i))} onFocus={onFocus} />))}
               </ul>
-              {!locked && <div className="mt-6"><AddRow label={t(`lc.sec.${s}`)} onAdd={(v) => set(s, (xs) => [...xs, v])} /></div>}
+              {!locked && <div className="mt-8"><AddRow label={t(`lc.sec.${s}`)} onAdd={(v) => set(s, (xs) => [...xs, v])} /></div>}
             </div>))}
           <div>
-            <SectionLabel className="mb-6">{t("lc.sec.procedures")}</SectionLabel>
-            <ul className="m-0 flex list-none flex-col gap-10 p-0">
+            <SectionLabel className="mb-8">{t("lc.sec.procedures")}</SectionLabel>
+            <ul className="m-0 flex list-none flex-col gap-8 p-0">
               {(data.procedures ?? []).map((p, i) => {
                 const mine = flags.filter((f) => f.kind === "procedure" && f.subject === (p.procedure_id ?? ikey(p.name)));
                 const shown = mine.filter((f) => f.severity !== "info");
                 return (
-                  <li key={`${p.procedure_id}-${i}`} className="rounded-notice border-hair border-rule p-12">
+                  <li key={`${p.procedure_id}-${i}`} className="rounded-lg border-hair border-rule p-12">
                     <div className="flex flex-wrap items-center gap-8">
                       <span className="font-sans text-body-s font-semibold">{p.name}</span>
                       {p.matched ? <Badge tone="confirmed"><Icon name="check" size={10} />{t("lc.in_catalogue")}</Badge> : <FlagChip flag={{ severity: "not_checked", title: "" }} compact />}
@@ -107,7 +107,7 @@ export function NotesColumn({ data, edit, locked, confirmed, flags, history, bus
                     </div>
                     {!p.matched && <p className="m-0 mt-8 font-sans text-caption text-dim-2">{t("lc.proc_unknown")}</p>}
                     {p.matched && mine.length === 0 && <p className="m-0 mt-8 font-sans text-caption text-dim-2">{t("lc.proc_nothing")}</p>}
-                    <div className="mt-8 flex flex-col gap-10">{shown.map((f) => <FlagNote key={f.key} flag={f} />)}</div>
+                    <div className="mt-8 flex flex-col gap-8">{shown.map((f) => <FlagNote key={f.key} flag={f} />)}</div>
                     {mine.length > shown.length && <p className="m-0 mt-8 font-sans text-caption text-dim-2">{t("lc.info_more", { n: mine.length - shown.length })}</p>}
                   </li>);
               })}
@@ -116,7 +116,7 @@ export function NotesColumn({ data, edit, locked, confirmed, flags, history, bus
           </div>
           <div className="flex items-center gap-12">
             <SectionLabel>{t("consult.follow_up")}</SectionLabel>
-            <Input aria-label={t("consult.follow_up")} className="w-[6rem] py-6 text-body-s" type="number" min={1} max={365} disabled={locked} value={data.follow_up_days ?? ""}
+            <Input aria-label={t("consult.follow_up")} className="w-[6rem] py-8 text-body-s" type="number" min={1} max={365} disabled={locked} value={data.follow_up_days ?? ""}
               onChange={(e) => edit((d) => ({ ...d, follow_up_days: e.target.value ? Number(e.target.value) : null }))} />
             <SourceChip seqs={src.follow_up?.follow_up} onFocus={onFocus} />
           </div>

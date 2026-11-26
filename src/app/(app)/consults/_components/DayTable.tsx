@@ -35,7 +35,7 @@ function Status({ i }: { i: Item }) {
   const { t } = useT();
   if (!i.loaded) return <span className="font-sans text-caption text-dim-2">{"…"}</span>;
   const [label, cls] = i.state === "active" ? [t("consult.status.active"), "bg-pine-2"] : i.state === "review" ? [t("chart.state.draft"), "border-hair border-dashed border-dim"] : [t("chart.state.confirmed"), "bg-pine-2"];
-  return <span className="inline-flex items-center gap-8 font-sans text-caption font-medium text-ink"><span aria-hidden className={cn("block h-[8px] w-[8px] rounded-pill", cls)} />{label}</span>;
+  return <span className="inline-flex items-center gap-8 font-sans text-caption font-medium text-ink"><span aria-hidden className={cn("block h-8 w-8 rounded-pill", cls)} />{label}</span>;
 }
 
 function Row({ i, onOpen, nested = false, count = 0, open = false, onToggle }: { i: Item; onOpen: (i: Item) => void; nested?: boolean; count?: number; open?: boolean; onToggle?: () => void }) {
@@ -45,11 +45,11 @@ function Row({ i, onOpen, nested = false, count = 0, open = false, onToggle }: {
   return (
     <li className="border-b border-rule last:border-b-0">
       <button type="button" data-row onClick={() => (count > 1 && onToggle ? onToggle() : onOpen(i))} aria-expanded={count > 1 ? open : undefined}
-        className="grid h-[56px] w-full grid-cols-[minmax(0,1.1fr)_minmax(0,1.6fr)_150px_120px] items-center gap-14 bg-transparent px-14 text-left transition-colors duration-hover ease-out hover:bg-[color-mix(in_srgb,var(--mint)_12%,transparent)] focus-visible:bg-[color-mix(in_srgb,var(--mint)_12%,transparent)]">
-        <span className={cn("flex min-w-0 items-center gap-12", nested && "pl-[24px]")}>
+        className="grid h-56 w-full grid-cols-[minmax(0,1.1fr)_minmax(0,1.6fr)_150px_120px] items-center gap-16 bg-transparent px-16 text-left transition-colors duration-hover ease-out hover:bg-[color-mix(in_srgb,var(--mint)_12%,transparent)] focus-visible:bg-[color-mix(in_srgb,var(--mint)_12%,transparent)]">
+        <span className={cn("flex min-w-0 items-center gap-12", nested && "pl-24")}>
           {!nested && <Avatar name={i.patient_name ?? "?"} seed={i.patient_id} size={32} />}
           <span className="truncate font-sans text-body-s font-semibold text-ink">{nested ? time : i.patient_name ?? "?"}</span>
-          {count > 1 && <span className="flex flex-none items-center gap-4 rounded-pill bg-ink-wash px-8 py-[1px] font-sans text-caption font-medium text-dim-2">{t("consults.n_consults", { n: count })}<Icon name="chevronDown" size={11} className={cn("transition-transform duration-hover", open && "rotate-180")} /></span>}
+          {count > 1 && <span className="flex flex-none items-center gap-4 rounded-pill bg-ink-wash px-8 py-px font-sans text-caption font-medium text-dim-2">{t("consults.n_consults", { n: count })}<Icon name="chevronDown" size={11} className={cn("transition-transform duration-hover", open && "rotate-180")} /></span>}
         </span>
         <span className={cn("truncate font-sans text-body-s", line ? "text-ink" : "text-dim-2")}>{count > 1 ? "" : line || (i.loaded ? t("consults.no_notes") : "…")}</span>
         <span className="font-sans text-caption text-dim-2">{count > 1 ? "" : t("consults.time", { time, d: lasted(i.minutes) })}</span>
@@ -80,7 +80,7 @@ export function DayTable({ items, onOpen }: { items: Item[]; onOpen: (i: Item) =
     const shown = more[d.key] ? d.groups : d.groups.slice(0, PER_DAY);
     return (
       <section key={d.key} aria-label={d.label}>
-        <h3 className="sticky top-0 z-[1] m-0 bg-bg px-14 py-8 font-sans text-caption font-semibold text-dim-2">{d.label}</h3>
+        <h3 className="sticky top-0 z-[1] m-0 bg-bg px-0 py-8 font-sans text-caption font-semibold text-dim-2">{d.label}</h3>
         <ul className="m-0 list-none rounded-panel border-hair border-rule bg-surface p-0">
           {shown.map((g) => {
             const key = `${d.key}-${g.patient}`;
@@ -95,20 +95,20 @@ export function DayTable({ items, onOpen }: { items: Item[]; onOpen: (i: Item) =
               </li>);
           })}
         </ul>
-        {d.groups.length > PER_DAY && !more[d.key] && <button type="button" onClick={() => setMore((p) => ({ ...p, [d.key]: true }))} className="mt-6 rounded-xs bg-transparent px-14 font-sans text-caption font-semibold text-ink underline underline-offset-[3px]">{t("consults.more", { n: d.groups.length - PER_DAY })}</button>}
+        {d.groups.length > PER_DAY && !more[d.key] && <button type="button" onClick={() => setMore((p) => ({ ...p, [d.key]: true }))} className="mt-8 rounded-xs bg-transparent px-16 font-sans text-caption font-semibold text-ink underline underline-offset-4">{t("consults.more", { n: d.groups.length - PER_DAY })}</button>}
       </section>
     );
   };
 
   return (
-    <div onKeyDown={onKeyDown} className="flex flex-col gap-18">
+    <div onKeyDown={onKeyDown} className="flex flex-col gap-16">
       {recent.map(renderDay)}
       {old.length > 0 && (
         <div>
-          <button type="button" aria-expanded={earlier} onClick={() => setEarlier((v) => !v)} className="inline-flex items-center gap-6 rounded-pill border-hair border-line bg-surface px-[16px] py-8 font-sans text-body-s font-semibold text-ink transition-colors duration-hover ease-out hover:bg-ink-wash">
+          <button type="button" aria-expanded={earlier} onClick={() => setEarlier((v) => !v)} className="inline-flex items-center gap-8 rounded-pill border-hair border-line bg-surface px-16 py-8 font-sans text-body-s font-semibold text-ink transition-colors duration-hover ease-out hover:bg-ink-wash">
             {t("consults.earlier", { n: old.reduce((n, d) => n + d.groups.reduce((m, g) => m + g.items.length, 0), 0) })}<Icon name="chevronDown" size={13} className={cn("transition-transform duration-hover", earlier && "rotate-180")} />
           </button>
-          {earlier && <div className="mt-14 flex flex-col gap-18">{old.map(renderDay)}</div>}
+          {earlier && <div className="mt-16 flex flex-col gap-16">{old.map(renderDay)}</div>}
         </div>)}
     </div>
   );

@@ -41,10 +41,10 @@ export function RangeBar({ value, low, high }: { value: number; low: number | nu
   const pct = (v: number) => `${(((v - min) / (max - min)) * 100).toFixed(1)}%`;
   const out = (low !== null && value < low) || (high !== null && value > high);
   return (
-    <span className="relative block h-[14px] w-[140px]" aria-hidden>
-      <span className="absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 rounded-pill bg-ink-wash" />
-      <span className="absolute top-1/2 h-[8px] -translate-y-1/2 rounded-pill bg-[color-mix(in_srgb,var(--mint)_45%,transparent)]" style={{ left: pct(lo), width: `${(((hi - lo) / (max - min)) * 100).toFixed(1)}%` }} />
-      <span className="absolute top-1/2 h-[12px] w-[12px] -translate-x-1/2 -translate-y-1/2 rounded-pill border-hair border-surface" style={{ left: pct(value), background: out ? "var(--caution)" : "var(--pine-2)" }} />
+    <span className="relative block h-16 w-[140px]" aria-hidden>
+      <span className="absolute inset-x-0 top-1/2 h-4 -translate-y-1/2 rounded-pill bg-ink-wash" />
+      <span className="absolute top-1/2 h-8 -translate-y-1/2 rounded-pill bg-[color-mix(in_srgb,var(--mint)_45%,transparent)]" style={{ left: pct(lo), width: `${(((hi - lo) / (max - min)) * 100).toFixed(1)}%` }} />
+      <span className="absolute top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-pill border-hair border-surface" style={{ left: pct(value), background: out ? "var(--caution)" : "var(--pine-2)" }} />
     </span>
   );
 }
@@ -59,7 +59,7 @@ export function DoseStrip({ days, label }: { days: DoseDay[]; label: string }) {
         const share = d.total ? d.taken / d.total : null;
         return (
           <li key={d.day} title={`${d.day}: ${d.total ? `${d.taken}/${d.total}` : "–"}`}
-            className="h-[22px] flex-1 rounded-[6px] border-hair"
+            className="h-24 flex-1 rounded-sm border-hair"
             style={share === null ? { borderColor: "var(--rule)", borderStyle: "dashed" } : { borderColor: "transparent", background: share === 0 ? "var(--check-bg)" : `color-mix(in srgb, var(--pine-2) ${Math.round(20 + share * 80)}%, transparent)` }} />);
       })}
     </ul>

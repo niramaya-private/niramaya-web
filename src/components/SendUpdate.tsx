@@ -42,7 +42,7 @@ export function SendUpdateModal({ patientId, patientName, open, onClose, onSent,
         <Button type="button" variant="ghost" onClick={onClose}>{t("common.cancel")}</Button>
         <Button type="submit" form="send-update-form" disabled={busy || !title.trim() || !body.trim()}>{busy ? t("update.sending") : t("update.send")}</Button>
       </>}>
-      <form id="send-update-form" onSubmit={send} className="flex flex-col gap-14">
+      <form id="send-update-form" onSubmit={send} className="flex flex-col gap-16">
         <Field id="upd-kind" label={t("update.kind")}>
           <Select id="upd-kind" value={kind} onChange={(e) => setKind(e.target.value as PatientMessage["kind"])}>
             <option value="note">{t("update.kind.note")}</option><option value="reminder">{t("update.kind.reminder")}</option><option value="followup">{t("update.kind.followup")}</option>

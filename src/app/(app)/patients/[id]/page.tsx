@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useStartConsult } from "@/lib/use-start-consult";
@@ -7,8 +6,8 @@ import { api, ApiError } from "@/lib/api";
 import type { Allergy, BodyArea, CareItem, Condition, Doc, Lab, Medication, PatientProfile, Rx, VisitSummary, VitalSummary } from "@/lib/types";
 import { useT } from "@/i18n";
 import { ConsentRequired, ErrorNote, Loading } from "@/components/ui";
-import { Icon } from "@/components/app/icons";
-import { cn } from "@/lib/utils";
+import { PageShell, PillTabs } from "@/components/app/primitives";
+import { useAgentScope } from "@/components/agent/scope";
 import { SendUpdateModal } from "@/components/SendUpdate";
 import { CarePlanTab } from "./_components/CarePlanTab";
 import { ChartHeader } from "./_components/Header";
@@ -75,9 +74,11 @@ export default function PatientPage() {
     catch (x) { setActionError(err(x)); if (x instanceof ApiError && x.code === "LAB_ALREADY_REVIEWED") await load(); }
   }
 
-  if (consent) return <ConsentRequired patientId={id} onOpened={load} />;
-  if (error) return <ErrorNote message={error} onRetry={load} />;
-  if (!chart) return <Loading />;
+  useAgentScope(chart ? { patient_id: id, label: chart.profile.name ?? undefined } : { patient_id: id });
+
+  if (consent) return <PageShell width="reading"><ConsentRequired patientId={id} onOpened={load} /></PageShell>;
+  if (error) return <PageShell><ErrorNote message={error} onRetry={load} /></PageShell>;
+  if (!chart) return <PageShell><Loading /></PageShell>;
   const { profile: p } = chart;
   const a = age(p.date_of_birth);
   const waiting = chart.labs.filter((l) => l.status === "draft").length;
@@ -92,30 +93,18 @@ export default function PatientPage() {
     messages: <MessagesTab patientId={id} refreshKey={msgKey} />,
   };
 
+  const tabs = (
+    <PillTabs label={p.name ?? ""} value={tab} onChange={setTab}
+      items={TABS.map((x) => ({ value: x, label: t(`chart.tab.${x}`), icon: TAB_ICON[x], count: x === "records" && waiting > 0 ? waiting : counts[x], attention: x === "records" && waiting > 0 }))} />
+  );
+
   return (
-    <div className="mx-auto w-full max-w-[1360px]">
-      <Link href="/patients" className="mb-10 inline-flex items-center gap-6 rounded-xs font-sans text-caption text-dim-2 underline underline-offset-[3px] transition-colors duration-hover ease-out hover:text-ink"><Icon name="chevronLeft" size={13} />{t("chart.back")}</Link>
-      <ChartHeader id={id} p={p} age={a} allergies={chart.allergies} meds={chart.meds} conditions={chart.conditions} resumeId={resumeId} starting={starting} onStart={() => void startConsult(id)} onSend={() => setSending(true)} />
+    <PageShell>
+      <ChartHeader id={id} p={p} age={a} allergies={chart.allergies} meds={chart.meds} conditions={chart.conditions} resumeId={resumeId} starting={starting} onStart={() => void startConsult(id)} onSend={() => setSending(true)} tabs={tabs} />
       {startDialog}
       <SendUpdateModal open={sending} patientId={id} patientName={p.name} onClose={() => setSending(false)} onSent={() => { setMsgKey((k) => k + 1); setTab("messages"); }} />
-      {actionError && <div className="mb-18"><ErrorNote message={actionError} /></div>}
-      <div className="grid gap-22 lg:grid-cols-[200px_minmax(0,1fr)]">
-        <nav aria-label={p.name ?? ""} className="lg:sticky lg:top-0 lg:self-start">
-          <ul role="tablist" aria-orientation="vertical" className="m-0 flex list-none gap-4 p-0 lg:flex-col">
-            {TABS.map((x) => (
-              <li key={x}>
-                <button role="tab" aria-selected={tab === x} onClick={() => setTab(x)}
-                  className={cn("flex w-full items-center gap-10 rounded-pill px-14 py-10 text-left font-sans text-body-s transition-colors duration-hover ease-out", tab === x ? "bg-ink font-semibold text-bg" : "bg-transparent text-ink hover:bg-ink-wash")}>
-                  <Icon name={TAB_ICON[x]} size={16} className="flex-none" />
-                  <span className="min-w-0 flex-1 truncate">{t(`chart.tab.${x}`)}</span>
-                  {x === "records" && waiting > 0 ? <span className={cn("rounded-pill px-8 text-[12px] font-semibold", tab === x ? "bg-mint text-on-bucket" : "sev-check border-hair")}>{waiting}</span>
-                    : counts[x] ? <span className={cn("text-caption", tab === x ? "opacity-70" : "text-dim-2")}>{counts[x]}</span> : null}
-                </button>
-              </li>))}
-          </ul>
-        </nav>
-        <div key={tab} role="tabpanel" className="reveal-in min-w-0">{body[tab]}</div>
-      </div>
-    </div>
+      {actionError && <div className="mb-24"><ErrorNote message={actionError} /></div>}
+      <div key={tab} role="tabpanel" className="reveal-in min-w-0">{body[tab]}</div>
+    </PageShell>
   );
 }

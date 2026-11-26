@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 /** One keycap: a hairline box in the numeral face, the size of a line of caption text. */
 export const KBD_CLASS =
-  "inline-grid h-[20px] min-w-[20px] place-items-center rounded-xs border-hair border-ink bg-bg px-4 font-num text-[11px] font-medium leading-none text-ink";
+  "inline-grid h-20 min-w-20 place-items-center rounded-xs border-hair border-ink bg-bg px-4 font-num text-xs font-medium leading-none text-ink";
 
 /**
  * A shortcut drawn as keycaps: `⌘ K` on a Mac, `Ctrl K` elsewhere, `G then D`

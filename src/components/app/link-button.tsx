@@ -50,10 +50,10 @@ interface LinkButtonStyle {
 
 export function linkButtonClass({ tone = "muted", tall, className }: LinkButtonStyle = {}): string {
   return cn(
-    "tap rounded-xs bg-transparent p-0 font-sans text-caption underline underline-offset-[3px]",
-    "transition-colors duration-hover ease-out disabled:opacity-[.55]",
+    "tap rounded-xs bg-transparent p-0 font-sans text-caption underline underline-offset-4",
+    "transition-colors duration-hover ease-out disabled:opacity-60",
     TONES[tone],
-    tall && "inline-flex min-h-[44px] items-center",
+    tall && "inline-flex min-h-44 items-center",
     className
   );
 }

@@ -8,13 +8,13 @@ import { Badge } from "@/components/ui";
 import { SectionLabel } from "@/components/app/primitives";
 import { fmtDate } from "./format";
 
-const chip = "inline-flex items-center gap-4 rounded-pill border-panel border-rule bg-ink-wash px-10 py-2 font-sans text-caption text-ink";
+const chip = "inline-flex items-center gap-4 rounded-pill border-panel border-rule bg-ink-wash px-12 py-2 font-sans text-caption text-ink";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[6.5rem_1fr] items-baseline gap-10 border-b border-rule py-8 last:border-b-0">
+    <div className="grid grid-cols-[6.5rem_1fr] items-baseline gap-8 border-b border-rule py-8 last:border-b-0">
       <SectionLabel>{label}</SectionLabel>
-      <div className="flex min-w-0 flex-wrap items-center gap-6">{children}</div>
+      <div className="flex min-w-0 flex-wrap items-center gap-8">{children}</div>
     </div>
   );
 }
@@ -26,15 +26,15 @@ export function HistoryGlance({ h }: { h: HistoryGlanceData | null }) {
   const none = <span className={cn(chip, "sev-not-checked")}><Icon name="unknown" size={11} />{t("risk.none_recorded")}</span>;
   return (
     <section aria-label={t("lc.history")} className="border-b border-rule">
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center justify-between gap-12 px-18 py-14 text-left">
-        <span className="font-disp text-h5">{t("lc.history")}</span>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center justify-between gap-12 px-panel py-16 text-left">
+        <span className="font-disp text-h4">{t("lc.history")}</span>
         <span className="inline-flex items-center gap-8 font-sans text-caption text-dim-2">
           {h && !open && `${h.allergies.length} ${t("chart.allergies").toLowerCase()}, ${h.medicines.length} ${t("lc.meds_short")}`}
           <Icon name={open ? "chevronDown" : "chevronRight"} size={14} />
         </span>
       </button>
       {open && (
-        <div className="px-18 pb-12">
+        <div className="px-panel pb-16">
           {!h ? <p className="m-0 pb-8 font-sans text-caption text-dim-2">{t("lc.loading_history")}</p> : (<>
             <Row label={t("chart.allergies")}>
               {h.allergies.length === 0 ? <span className={cn(chip, "sev-not-checked")}><Icon name="unknown" size={11} />{h.allergies_known ? t("risk.none_recorded") : t("risk.not_asked")}</span>

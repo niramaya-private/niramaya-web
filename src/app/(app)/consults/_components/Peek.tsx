@@ -15,8 +15,8 @@ export function ConsultPeek({ item, onClose }: { item: Item | null; onClose: () 
   return (
     <SidePanel open={!!item} onClose={onClose} side="right" width={460} title={item?.patient_name ?? ""}>
       {item && (
-        <div className="flex flex-col gap-22 px-22 pb-22 pt-4">
-          <div className="flex items-center gap-14">
+        <div className="flex flex-col gap-24 px-24 pb-24 pt-4">
+          <div className="flex items-center gap-16">
             <Avatar name={item.patient_name ?? "?"} seed={item.patient_id} size={56} />
             <div className="min-w-0">
               <p className="m-0 font-sans text-body-s text-ink">{new Date(item.started_at).toLocaleString(lang, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p>
@@ -24,7 +24,7 @@ export function ConsultPeek({ item, onClose }: { item: Item | null; onClose: () 
             </div>
           </div>
           <div className="flex flex-wrap gap-8">
-            <Link href={`/consults/${item.id}`} className="inline-flex items-center rounded-pill bg-ink px-22 py-10 font-sans text-body-s font-semibold text-bg no-underline transition-colors duration-hover ease-out hover:bg-pine">{item.state === "review" ? t("consults.review_go") : item.state === "active" ? t("desk.resume") : t("consults.open")}</Link>
+            <Link href={`/consults/${item.id}`} className="inline-flex items-center rounded-pill bg-ink px-24 py-12 font-sans text-body-s font-semibold text-bg no-underline transition-colors duration-hover ease-out hover:bg-pine">{item.state === "review" ? t("consults.review_go") : item.state === "active" ? t("desk.resume") : t("consults.open")}</Link>
             {item.rx && item.rx.status !== "draft" && <Button variant="ghost" onClick={() => openFile(`/api/prescriptions/${item.rx!.id}/pdf`).catch((x) => showToast(err(x), "error"))}>{t("chart.open_pdf")}</Button>}
           </div>
           <section><h3 className={h}>{t("consults.peek.complaints")}</h3>{item.complaints.length ? <p className="m-0 font-sans text-body-s text-ink">{item.complaints.join(", ")}</p> : <Helper>{t("consults.no_notes")}</Helper>}</section>

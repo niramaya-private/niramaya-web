@@ -6,6 +6,8 @@ import { LiveFeed } from "@/lib/ws";
 import type { Consult, FinalizeResult, RiskReport, UnresolvedFlag } from "@/lib/types";
 import { useT } from "@/i18n";
 import { ConsentRequired, ErrorNote, Loading } from "@/components/ui";
+import { PageShell } from "@/components/app/primitives";
+import { useAgentScope } from "@/components/agent/scope";
 import { ConsultTopBar } from "@/components/consult/ConsultTopBar";
 import { NotesColumn } from "@/components/consult/NotesColumn";
 import { ReviewModal } from "@/components/consult/ReviewModal";
@@ -80,16 +82,18 @@ export default function ConsultScreen() {
   };
   const onSend = () => { if ((risk?.open.length ?? 0) > 0) setReview(true); else void send(); };
 
-  if (noConsent) return <ConsentRequired />;
-  if (!c) return error ? <ErrorNote message={error} onRetry={load} /> : <Loading />;
+  useAgentScope(c ? { patient_id: c.patient_id, consult_id: c.id, label: c.patient_name ?? undefined } : null);
+
+  if (noConsent) return <PageShell width="reading"><ConsentRequired /></PageShell>;
+  if (!c) return <PageShell>{error ? <ErrorNote message={error} onRetry={load} /> : <Loading />}</PageShell>;
   const done = c.status === "ended" && confirmed;
   return (
-    <div className="flex h-[calc(100dvh-76px)] min-h-[34rem] flex-col gap-14">
+    <PageShell fill className="gap-24">
       <ConsultTopBar c={c} risk={risk} status={rec.status} busy={busy} ending={busy}
         onRecord={() => rec.start()} onPause={() => rec.stop()} onEnd={() => act(async () => { await draft.flush(); await api(`/api/consults/${id}/end`, { method: "POST" }); })} />
       {error && <ErrorNote message={error} />}
       {done ? <SentSummary c={c} data={draft.data} /> : (
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.05fr)_minmax(0,1.2fr)_minmax(0,0.95fr)] gap-14">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.05fr)_minmax(0,1.2fr)_minmax(0,0.95fr)] gap-24">
           <RxColumn data={draft.data} edit={draft.edit} locked={confirmed} confirmed={confirmed} flags={risk?.flags ?? []} busy={busy} sending={sending} saving={draft.saving}
             onReason={reason} onFocus={setFocusSeq} onSend={onSend} />
           <div className="min-h-0 overflow-y-auto rounded-panel border-hair border-rule bg-surface">
@@ -102,6 +106,6 @@ export default function ConsultScreen() {
             onFlip={(seq, speaker) => act(() => api(`/api/consults/${id}/segments/${seq}`, { method: "PATCH", body: { speaker } }))} />
         </div>)}
       <ReviewModal open={review} onClose={() => setReview(false)} flags={risk?.flags ?? []} open_={risk?.open ?? []} busy={busy || sending} onReason={reason} onSend={send} />
-    </div>
+    </PageShell>
   );
 }

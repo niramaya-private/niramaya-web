@@ -9,6 +9,7 @@ import { Button } from "@/components/ui";
 import { Icon } from "@/components/app/icons";
 import { isBloodThinner } from "@/lib/risk";
 import { Avatar, Skeleton } from "@/components/app/primitives";
+import { CaptureDocument } from "./CaptureDocument";
 
 /** What the desk knows about a patient who has just checked in: the scan event or the scan response. */
 export interface Arrival {
@@ -28,9 +29,9 @@ const chip = "inline-flex items-center gap-4 rounded-pill border-panel px-12 py-
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-12 gap-y-6">
+    <div className="flex flex-wrap items-center gap-x-12 gap-y-8">
       <span className="w-[8.5rem] flex-none font-sans text-caption text-dim-2">{label}</span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-6">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-8">{children}</div>
     </div>
   );
 }
@@ -62,24 +63,24 @@ export function ArrivalCard({ a, busy, onStart, onDismiss }: { a: Arrival; busy:
   return (
     <div className="relative" aria-live="polite">
       <button type="button" onClick={onDismiss} aria-label={t("desk.arrival.dismiss")}
-        className="absolute right-0 top-0 grid h-[34px] w-[34px] place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:bg-surface hover:text-ink">
+        className="absolute right-0 top-0 grid h-32 w-32 place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:bg-surface hover:text-ink">
         <Icon name="close" size={15} />
       </button>
 
-      <div className="arrive-in flex items-center gap-18 pr-44" style={{ ["--d" as string]: 0 }}>
+      <div className="arrive-in flex items-center gap-16 pr-44" style={{ ["--d" as string]: 0 }}>
         <Avatar name={a.name} seed={a.patient_id} age={a.age} size={64} />
         <div className="min-w-0">
-          <h2 className="m-0 break-words font-serif text-[clamp(28px,2.6vw,38px)] font-medium leading-[1.1] tracking-[-0.02em] text-ink">{a.name}</h2>
-          <p className="m-0 mt-8 flex flex-wrap items-center gap-x-10 gap-y-4 font-sans text-body-s text-dim-2">
-            <span className="rounded-pill bg-mint-soft px-10 py-2 text-caption font-semibold text-pine">{t("desk.arrival.label")}</span>
+          <h2 className="m-0 break-words font-serif text-[clamp(28px,2.6vw,38px)] font-medium leading-[1.1] tracking-disp text-ink">{a.name}</h2>
+          <p className="m-0 mt-8 flex flex-wrap items-center gap-x-8 gap-y-4 font-sans text-body-s text-dim-2">
+            <span className="rounded-pill bg-mint-soft px-12 py-2 text-caption font-semibold text-pine">{t("desk.arrival.label")}</span>
             {a.age != null && <span>{t("desk.age", { age: a.age })}</span>}
-            {language && <span className="rounded-pill border-hair border-rule bg-surface px-10 py-2 text-caption font-medium text-ink">{language}</span>}
+            {language && <span className="rounded-pill border-hair border-rule bg-surface px-12 py-2 text-caption font-medium text-ink">{language}</span>}
             {via && <span>{via}</span>}
           </p>
         </div>
       </div>
 
-      <div className="arrive-in mt-26 flex flex-col gap-12 rounded-notice border-hair border-rule bg-surface p-18" style={{ ["--d" as string]: 1 }}>
+      <div className="arrive-in mt-24 flex flex-col gap-12 rounded-lg border-hair border-rule bg-surface p-16" style={{ ["--d" as string]: 1 }}>
         <Fact label={t("desk.arrival.shared")}>
           {a.scopes?.length
             ? a.scopes.map((s) => <span key={s} className={cn(chip, "border-rule bg-ink-wash")}>{t(`desk.scope.${s}`)}</span>)
@@ -87,20 +88,21 @@ export function ArrivalCard({ a, busy, onStart, onDismiss }: { a: Arrival; busy:
           {until && <span className="font-sans text-caption text-dim-2">{t("desk.arrival.until", { time: until })}</span>}
         </Fact>
         <Fact label={t("chart.allergies")}>
-          {safety === null ? <Skeleton className="h-[26px] w-[140px] rounded-pill" /> : safety === "unavailable" ? <Dash text={t("desk.arrival.unavailable")} />
+          {safety === null ? <Skeleton className="h-28 w-[140px] rounded-pill" /> : safety === "unavailable" ? <Dash text={t("desk.arrival.unavailable")} />
             : safety.allergies.length === 0 ? <Dash text={t("risk.none_recorded")} />
             : safety.allergies.map((x) => <span key={x.id} className={cn(chip, "sev-stop")}><Icon name="alert" size={12} />{x.substance}{x.severity === "severe" ? ` (${t("risk.severe")})` : ""}</span>)}
         </Fact>
         <Fact label={t("risk.thinners")}>
-          {safety === null ? <Skeleton className="h-[26px] w-[110px] rounded-pill" /> : safety === "unavailable" ? <Dash text={t("desk.arrival.unavailable")} />
+          {safety === null ? <Skeleton className="h-28 w-[110px] rounded-pill" /> : safety === "unavailable" ? <Dash text={t("desk.arrival.unavailable")} />
             : safety.thinners.length === 0 ? <Dash text={t("risk.none_recorded")} />
             : safety.thinners.map((m) => <span key={m.id} className={cn(chip, "sev-check")}>{m.name} {m.dose_text}</span>)}
         </Fact>
       </div>
 
-      <div className="arrive-in mt-26 flex flex-wrap items-center gap-x-22 gap-y-10" style={{ ["--d" as string]: 2 }}>
+      <div className="arrive-in mt-24 flex flex-wrap items-center gap-x-24 gap-y-8" style={{ ["--d" as string]: 2 }}>
         <Button size="default" disabled={busy} onClick={onStart}>{t("desk.start_consult")}</Button>
-        <Link href={`/patients/${a.patient_id}`} className="rounded-xs font-sans text-body-s font-semibold text-ink underline underline-offset-[4px] decoration-[color-mix(in_srgb,var(--ink)_30%,transparent)] transition-colors duration-hover ease-out hover:decoration-[var(--ink)]">{t("desk.open_chart")}</Link>
+        <Link href={`/patients/${a.patient_id}`} className="rounded-xs font-sans text-body-s font-semibold text-ink underline underline-offset-4 decoration-[color-mix(in_srgb,var(--ink)_30%,transparent)] transition-colors duration-hover ease-out hover:decoration-[var(--ink)]">{t("desk.open_chart")}</Link>
+        {a.scopes?.includes("write") && <CaptureDocument patientId={a.patient_id} />}
       </div>
     </div>
   );

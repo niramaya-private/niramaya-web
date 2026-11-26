@@ -17,11 +17,11 @@ export default function RouteError({ error, reset }: { error: Error & { digest?:
   }, [error]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-bg px-18 py-22 text-ink">
+    <main className="flex min-h-screen items-center justify-center bg-bg px-16 py-24 text-ink">
       <Notice
         title={t("error.screen_title")}
         body={t("error.screen_body")}
-        action={<Link href="/desk" className="rounded-xs font-sans text-caption text-ink underline underline-offset-[3px]">{t("error.go_desk")}</Link>}
+        action={<Link href="/desk" className="rounded-xs font-sans text-caption text-ink underline underline-offset-4">{t("error.go_desk")}</Link>}
         onRetry={reset}
       />
     </main>

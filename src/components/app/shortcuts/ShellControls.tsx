@@ -33,7 +33,7 @@ export function ShortcutHint({
         aria-label={t("shortcuts.title")}
         title={t("shortcuts.title")}
         className={cn(
-          "hidden h-[34px] w-[34px] flex-none items-center justify-center rounded-full border-hair border-rule bg-transparent p-0 font-sans text-caption font-semibold text-dim-2",
+          "hidden h-32 w-32 flex-none items-center justify-center rounded-full border-hair border-rule bg-transparent p-0 font-sans text-caption font-semibold text-dim-2",
           "transition-colors duration-hover ease-out hover:border-ink hover:text-ink",
           "[@media(hover:hover)_and_(pointer:fine)]:inline-flex",
           className
@@ -48,7 +48,7 @@ export function ShortcutHint({
       type="button"
       onClick={ctx.openHelp}
       className={cn(
-        "hidden items-center gap-6 rounded-xs bg-transparent p-0 font-sans text-caption text-dim-2",
+        "hidden items-center gap-8 rounded-xs bg-transparent p-0 font-sans text-caption text-dim-2",
         "transition-colors duration-hover ease-out hover:text-ink",
         "[@media(hover:hover)_and_(pointer:fine)]:inline-flex",
         className

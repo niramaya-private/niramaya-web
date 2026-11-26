@@ -23,20 +23,20 @@ export function NowCard({ item, onEnded }: { item: Item; onEnded: () => void }) 
   }
   const about = item.complaints.join(", ");
   return (
-    <section aria-label={t("consults.now")} className="mb-26 flex flex-wrap items-center justify-between gap-x-22 gap-y-14 rounded-card border-hair border-[color-mix(in_srgb,var(--pine-2)_18%,transparent)] bg-[linear-gradient(160deg,var(--hero-field)_0%,var(--ink-wash)_70%,var(--surface)_140%)] p-22">
-      <div className="flex min-w-0 items-center gap-18">
+    <section aria-label={t("consults.now")} className="flex flex-wrap items-center justify-between gap-x-24 gap-y-16 rounded-panel panel-hero p-24">
+      <div className="flex min-w-0 items-center gap-16">
         <Avatar name={item.patient_name ?? "?"} seed={item.patient_id} size={64} />
         <div className="min-w-0">
-          <p className="m-0 flex items-center gap-8 font-sans text-caption font-semibold text-pine"><span aria-hidden className="block h-[8px] w-[8px] rounded-pill bg-pine-2" />{t("consults.now")}</p>
-          <h2 className="m-0 mt-2 truncate font-serif text-[28px] font-medium leading-[1.15] text-ink">{item.patient_name ?? "?"}</h2>
+          <p className="m-0 flex items-center gap-8 font-sans text-caption font-semibold text-pine"><span aria-hidden className="block h-8 w-8 rounded-pill bg-pine-2" />{t("consults.now")}</p>
+          <h2 className="m-0 mt-2 truncate font-serif text-h2 font-medium text-ink">{item.patient_name ?? "?"}</h2>
           <p className="m-0 mt-2 font-sans text-body-s text-dim-2">{t("consults.open_for", { d: lasted(minutesOf(item)) })}{about ? ` · ${about}` : ""}</p>
         </div>
       </div>
-      <div className="flex items-center gap-10">
+      <div className="flex items-center gap-8">
         <Button variant="ghost" className="bg-surface" onClick={() => setConfirm(true)}>{t("desk.end")}</Button>
-        <Link href={`/consults/${item.id}`} className="inline-flex items-center justify-center rounded-pill bg-ink px-32 py-14 font-sans text-body font-semibold text-bg no-underline transition-colors duration-hover ease-out hover:bg-pine">{t("desk.resume")}</Link>
+        <Link href={`/consults/${item.id}`} className="inline-flex h-40 items-center justify-center rounded-pill bg-ink px-20 font-sans text-caption font-semibold text-bg no-underline transition-colors duration-hover ease-out hover:bg-pine">{t("desk.resume")}</Link>
       </div>
-      <Modal open={confirm} onClose={() => setConfirm(false)} title={t("desk.end_title")} className="max-w-[440px]"
+      <Modal open={confirm} onClose={() => setConfirm(false)} title={t("desk.end_title")} className="max-w-narrow"
         footer={<><Button variant="ghost" onClick={() => setConfirm(false)}>{t("common.cancel")}</Button><Button disabled={busy} onClick={() => void end()}>{t("desk.end_go")}</Button></>}>
         <p className="m-0 font-sans text-body text-ink">{t("desk.end_body", { name: item.patient_name ?? "?", time: lasted(minutesOf(item)) })}</p>
         {error && <p role="alert" className="m-0 mt-12 font-sans text-caption text-alert">{error}</p>}

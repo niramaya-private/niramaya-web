@@ -9,6 +9,7 @@ import type { Appt, LiveEvent } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { ErrorNote } from "@/components/ui";
+import { PageHeader, PageShell } from "@/components/app/primitives";
 import { type Arrival } from "./_components/Arrival";
 import { CheckIn, type DeviceState } from "./_components/CheckIn";
 import { FigureCards } from "./_components/FigureCards";
@@ -78,42 +79,31 @@ export default function Desk() {
   const today = new Date(now).toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" });
 
   return (
-    <div className="mx-auto w-full max-w-[1360px] pb-0">
-      <header className="mb-14 flex items-end justify-between gap-22">
-        <div className="flex min-w-0 items-center gap-18">
-          <div className="min-w-0">
-            <h1 className="m-0 break-words font-serif text-h1 text-ink">{greet}{user?.name ? `, ${user.name}` : ""}</h1>
-            <p className="m-0 mt-4 font-sans text-body-s text-dim-2">{today}</p>
-          </div>
-        </div>
-        <p data-device-status className="m-0 inline-flex flex-none items-center gap-8 rounded-pill border-hair border-rule bg-surface px-14 py-6 font-sans text-caption font-medium text-ink">
-          <span aria-hidden className={cn("block h-[9px] w-[9px] rounded-pill", device === "connected" ? "bg-mint ring-[3px] ring-[color-mix(in_srgb,var(--mint)_35%,transparent)]" : "border-hair border-dashed border-dim")} />
-          {t("desk.device")}: {device === null ? "-" : deviceLabel}
-        </p>
-      </header>
+    <PageShell>
+      <PageHeader title={`${greet}${user?.name ? `, ${user.name}` : ""}`} meta={today} />
 
-      {(error || startError) && <div className="mb-22"><ErrorNote message={(error ?? startError)!} onRetry={error ? loadQueue : undefined} /></div>}
+      {(error || startError) && <div className="mb-24"><ErrorNote message={(error ?? startError)!} onRetry={error ? loadQueue : undefined} /></div>}
 
-      <div className="grid gap-14 lg:grid-cols-12">
-        <div className="lg:col-span-8">
+      <div className="grid grid-cols-12 gap-24">
+        <div className="col-span-8">
           <CheckIn arrival={arrival} next={first ?? null} minutes={first ? Math.max(0, Math.round((now - first.since) / 60000)) : 0} onStartNext={startConsult} device={device} busy={busy} onStart={() => arrival && startConsult(arrival.patient_id)} onDismiss={() => setArrival(null)} onScanned={scanned} />
         </div>
-        <div className="lg:col-span-4">
+        <div className="col-span-4">
           <FigureCards today={queue?.length ?? null} waiting={queue === null ? null : waiters.length}
             firstNote={first ? t("desk.minutes_first", { n: Math.max(0, Math.round((now - first.since) / 60000)) }) : undefined}
             device={device} deviceLabel={deviceLabel}
             labels={{ today: t("desk.appointments_today"), waiting: t("desk.waiting_now"), device: t("desk.device") }} />
         </div>
-        <div className="flex flex-col gap-14 lg:col-span-8">
+        <div className="col-span-8 flex flex-col gap-24">
           <WaitingList waiters={waiters} ready={queue !== null} now={now} busy={busy} onStart={startConsult} />
           <InProgressList rows={active} onEnded={loadActive} />
         </div>
-        <div className="lg:col-span-4">
+        <div className="col-span-4">
           <TodayList queue={queue} now={now} />
         </div>
       </div>
 
       {dialog}
-    </div>
+    </PageShell>
   );
 }

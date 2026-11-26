@@ -86,25 +86,25 @@ function Viewfinder({ onDone, onClose }: { onDone: (a: Arrival) => void; onClose
 
   return (
     <div>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-notice bg-rail">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-rail">
         <video ref={video} muted playsInline className={cn("h-full w-full object-cover transition-opacity duration-modal ease-out", live ? "opacity-100" : "opacity-0")} />
         {live && (
           <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
             <div className={cn("relative h-[66%] aspect-square transition-colors duration-hover", phase === "success" ? "text-mint" : "text-mint")}>
-              {["left-0 top-0 border-l-[3px] border-t-[3px] rounded-tl-[18px]", "right-0 top-0 border-r-[3px] border-t-[3px] rounded-tr-[18px]", "bottom-0 left-0 border-b-[3px] border-l-[3px] rounded-bl-[18px]", "bottom-0 right-0 border-b-[3px] border-r-[3px] rounded-br-[18px]"].map((c) => (
+              {["left-0 top-0 border-l-[3px] border-t-[3px] rounded-tl-lg", "right-0 top-0 border-r-[3px] border-t-[3px] rounded-tr-lg", "bottom-0 left-0 border-b-[3px] border-l-[3px] rounded-bl-lg", "bottom-0 right-0 border-b-[3px] border-r-[3px] rounded-br-lg"].map((c) => (
                 <span key={c} className={cn("absolute h-[26%] w-[26%] border-current", c)} />))}
             </div>
           </div>)}
         {phase === "success" && <div aria-hidden className="arrive-in absolute inset-0 grid place-items-center bg-[color-mix(in_srgb,var(--rail)_55%,transparent)] text-mint"><Icon name="check" size={56} /></div>}
         {!live && (
-          <div className="absolute inset-0 grid place-items-center p-22 text-center">
+          <div className="absolute inset-0 grid place-items-center p-24 text-center">
             <Icon name={phase === "starting" ? "qr" : "alert"} size={30} className="text-rail-dim" />
           </div>)}
       </div>
 
-      <p role={problem && phase === "scanning" ? "alert" : "status"} className={cn("m-0 mt-14 min-h-[2.9em] text-center font-sans text-body-s", problem && phase === "scanning" ? "font-semibold text-alert" : "text-dim-2")}>{message}</p>
+      <p role={problem && phase === "scanning" ? "alert" : "status"} className={cn("m-0 mt-16 min-h-[2.9em] text-center font-sans text-body-s", problem && phase === "scanning" ? "font-semibold text-alert" : "text-dim-2")}>{message}</p>
 
-      <div className="mt-6 flex justify-center gap-10">
+      <div className="mt-8 flex justify-center gap-8">
         {(phase === "denied" || phase === "nocamera" || phase === "failed") && <Button variant="ghost" onClick={() => setAttempt((n) => n + 1)}>{t("desk.scan.retry")}</Button>}
         <Button variant="ghost" onClick={onClose}>{t("common.cancel")}</Button>
       </div>
@@ -118,7 +118,7 @@ export function ScanDialog({ open, onClose, onScanned, triggerRef }: {
 }) {
   const { t } = useT();
   return (
-    <Modal open={open} onClose={onClose} triggerRef={triggerRef} title={t("desk.scan.title")} className="max-w-[540px]">
+    <Modal open={open} onClose={onClose} triggerRef={triggerRef} title={t("desk.scan.title")} className="max-w-form">
       <Viewfinder onClose={onClose} onDone={(a) => { onScanned(a); onClose(); }} />
     </Modal>
   );

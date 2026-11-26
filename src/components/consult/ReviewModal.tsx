@@ -15,10 +15,10 @@ export function ReviewModal({ open, onClose, flags, open_, busy, onReason, onSen
   const missing = list.length - waiting;
   return (
     <Modal open={open} onClose={onClose} title={t("lc.review_title")} description={t("lc.review_sub")}
-      footer={<div className="flex items-center justify-end gap-10">
+      footer={<div className="flex items-center justify-end gap-8">
         <Button variant="ghost" onClick={onClose}>{t("lc.cancel")}</Button>
         <Button disabled={busy || list.length > 0} onClick={onSend}>{t("lc.confirm_send")}</Button></div>}>
-      <div className="flex flex-col gap-18">
+      <div className="flex flex-col gap-16">
         {list.map((f) => <FlagNote key={f.key} flag={f} busy={busy} onReason={onReason} />)}
         {list.length === 0 && <p className="m-0 font-sans text-body-s">{t("lc.review_clear")}</p>}
         {missing === 0 && waiting > 0 && <p className="m-0 font-sans text-caption text-dim-2">{t("lc.review_waiting")}</p>}

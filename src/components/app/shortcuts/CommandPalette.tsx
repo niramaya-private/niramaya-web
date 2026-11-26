@@ -277,18 +277,18 @@ function PaletteDialog({
         {...dialogProps({ label: t("palette.title") })}
         data-shortcuts-surface="palette"
         className={cn(
-          "reveal-in fixed inset-0 flex flex-col bg-surface",
+          "reveal-in fixed inset-x-16 top-[12vh] mx-auto flex max-h-[76vh] max-w-prose flex-col bg-surface",
           OVERLAY_Z.palettePanel,
-          "sm:inset-x-18 sm:bottom-auto sm:top-[12vh] sm:mx-auto sm:max-h-[76vh] sm:max-w-[600px]",
-          "sm:rounded-panel sm:border-hair sm:border-rule sm:shadow-[0_24px_60px_-28px_rgb(4_33_29/0.45)]"
+          "rounded-panel border-hair border-rule shadow-overlay"
         )}
       >
-        <div className="flex flex-none items-center gap-12 border-b border-rule px-18 py-14">
+        <div className="flex flex-none items-center gap-12 border-b border-rule px-16 py-16">
           <Icon name="search" size={17} className="flex-none text-dim-2" />
           <input
             ref={inputRef}
             type="text"
             role="combobox"
+            data-bare
             aria-label={t("palette.input")}
             aria-expanded="true"
             aria-controls={listId}
@@ -304,26 +304,23 @@ function PaletteDialog({
               setActive(0);
             }}
             onKeyDown={onInputKeyDown}
-            className="min-w-0 flex-1 bg-transparent font-sans text-input text-ink placeholder:text-dim-2 focus-visible:outline-none max-sm:-my-[11px] max-sm:min-h-44"
+            className="min-w-0 flex-1 bg-transparent font-sans text-input text-ink placeholder:text-dim-2 focus-visible:outline-none"
           />
-          <LinkButton onClick={onClose} className="flex-none sm:hidden">
-            {t("common.close")}
-          </LinkButton>
         </div>
 
         <div
           id={listId}
           role="listbox"
           aria-label={t("palette.results")}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-8 pb-8 sm:max-h-[min(440px,60vh)]"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-8 pb-8"
         >
           {groups.map((group) => {
             const headingId = `${baseId}-group-${group.name}`;
             return (
-              <div key={group.name} role="group" aria-labelledby={headingId} className="pt-10">
+              <div key={group.name} role="group" aria-labelledby={headingId} className="pt-12">
                 <div
                   id={headingId}
-                  className="px-10 pb-4 font-sans text-caption font-semibold text-dim-2"
+                  className="px-12 pb-4 font-sans text-caption font-semibold text-dim-2"
                 >
                   {t(`palette.group.${group.name}`)}
                 </div>
@@ -343,7 +340,7 @@ function PaletteDialog({
                       }}
                       onClick={() => choose(item)}
                       className={cn(
-                        "flex cursor-pointer items-center gap-12 rounded-sm px-10 py-6 text-body-s text-ink max-sm:min-h-44",
+                        "flex cursor-pointer items-center gap-12 rounded-md px-12 py-8 text-body-s text-ink",
                         selected && "bg-ink-wash"
                       )}
                     >
@@ -360,7 +357,7 @@ function PaletteDialog({
                         {item.label}
                       </span>
                       {item.shortcut ? (
-                        <span aria-hidden className="hidden flex-none sm:inline-flex">
+                        <span aria-hidden className="inline-flex flex-none">
                           <Keycaps keys={item.shortcut} platform={platform} decorative />
                         </span>
                       ) : null}
@@ -375,7 +372,7 @@ function PaletteDialog({
         <div
           aria-hidden
           className={cn(
-            "hidden flex-none flex-wrap items-center gap-x-14 gap-y-4 border-t border-rule px-18 py-10",
+            "hidden flex-none flex-wrap items-center gap-x-16 gap-y-4 border-t border-rule px-16 py-12",
             "font-sans text-caption text-dim-2 [@media(hover:hover)_and_(pointer:fine)]:flex"
           )}
         >

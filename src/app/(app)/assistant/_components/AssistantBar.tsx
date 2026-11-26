@@ -28,31 +28,31 @@ export function AssistantBar({ value, onChange, onSend, busy, voice, onMic, onSt
   useEffect(() => { grow.current(); }, [value]);
 
   return (
-    <div ref={(el) => { meter.current = el; }} className={cn("rounded-[30px] border-hair border-line bg-surface shadow-[0_22px_48px_-26px_rgb(4_33_29/0.45)] transition-[border-color,box-shadow] duration-hover ease-out focus-within:border-pine-2 focus-within:shadow-[0_0_0_2px_var(--mint-soft),0_22px_48px_-26px_rgb(4_33_29/0.45)]", className)}>
-      <div className="flex items-end gap-8 py-10 pl-24 pr-10">
+    <div ref={(el) => { meter.current = el; }} className={cn("rounded-panel border-hair border-line bg-surface shadow-overlay transition-[border-color,box-shadow] duration-hover ease-out focus-within:border-pine-2 focus-within:shadow-overlay", className)}>
+      <div className="flex items-end gap-8 py-12 pl-24 pr-12">
         {recording || working ? (
-          <div role="status" className="flex min-h-[44px] min-w-0 flex-1 items-center gap-14">
-            <span aria-hidden className={cn("block h-[10px] w-[10px] flex-none rounded-pill", voice === "listening" ? "bg-alert" : "bg-dim")} />
+          <div role="status" className="flex min-h-44 min-w-0 flex-1 items-center gap-16">
+            <span aria-hidden className={cn("block h-12 w-12 flex-none rounded-pill", voice === "listening" ? "bg-alert" : "bg-dim")} />
             <span className="flex-none font-sans text-body font-semibold text-ink">{voice === "listening" ? t("mic.listening") : voice === "paused" ? t("assistant.paused") : t("assistant.transcribing")}</span>
             {recording && (
-              <span aria-hidden className="h-[8px] min-w-[80px] flex-1 overflow-hidden rounded-pill bg-ink-wash">
+              <span aria-hidden className="h-8 min-w-80 flex-1 overflow-hidden rounded-pill bg-ink-wash">
                 <span className="block h-full w-full origin-left rounded-pill bg-pine-2 [transform:scaleX(var(--lvl,0))]" />
               </span>)}
-            {recording && <button type="button" onClick={onCancel} aria-label={t("assistant.mic_cancel")} title={t("assistant.mic_cancel")} className="grid h-[28px] w-[28px] flex-none place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"><Icon name="close" size={13} /></button>}
+            {recording && <button type="button" onClick={onCancel} aria-label={t("assistant.mic_cancel")} title={t("assistant.mic_cancel")} className="grid h-28 w-28 flex-none place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"><Icon name="close" size={13} /></button>}
           </div>
         ) : (
           <textarea data-bare ref={field} rows={1} value={value} maxLength={500} id="assistant-input" data-primary-search
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); onSend(); } }}
             aria-label={t("assistant.input")} placeholder={t("assistant.placeholder")}
-            className="min-h-[44px] min-w-0 flex-1 resize-none bg-transparent py-10 font-sans text-[17px] leading-[1.4] text-ink placeholder:text-dim focus-visible:outline-none" />
+            className="min-h-44 min-w-0 flex-1 resize-none bg-transparent py-12 font-sans text-input text-ink placeholder:text-dim-2 focus-visible:outline-none" />
         )}
 
-        {simulated && !recording && !working && <span className="mb-10 inline-flex flex-none items-center rounded-pill border-hair border-dashed border-dim px-10 py-2 font-sans text-caption text-dim-2">{t("mic.simulated")}</span>}
+        {simulated && !recording && !working && <span className="mb-12 inline-flex flex-none items-center rounded-pill border-hair border-dashed border-dim px-12 py-2 font-sans text-caption text-dim-2">{t("mic.simulated")}</span>}
 
         {!recording && !working && !hideLang && (
           <div className="mb-4 hidden flex-none sm:block">
-            <Select aria-label={t("assistant.reply_lang")} title={t("assistant.reply_lang")} value={replyLang} onChange={(e) => onReplyLang(e.target.value)} className="w-[8.5rem] !border-transparent !bg-transparent py-6 pl-10 pr-[30px] text-caption font-medium text-ink hover:!bg-ink-wash">
+            <Select aria-label={t("assistant.reply_lang")} title={t("assistant.reply_lang")} value={replyLang} onChange={(e) => onReplyLang(e.target.value)} className="w-[8.5rem] !border-transparent !bg-transparent py-8 pl-12 pr-32 text-caption font-medium text-ink hover:!bg-ink-wash">
               <option value="auto">{t("assistant.lang_auto")}</option>
               {REPLY_LANGUAGES.map((h) => <option key={h} value={h}>{t(`lang.${h}`)}</option>)}
             </Select>
@@ -60,15 +60,15 @@ export function AssistantBar({ value, onChange, onSend, busy, voice, onMic, onSt
 
         <button type="button" onClick={onMic} disabled={working || busy}
           aria-label={voice === "listening" ? t("assistant.mic_pause") : voice === "paused" ? t("assistant.mic_resume") : t("assistant.mic")}
-          className={cn("relative grid h-[46px] w-[46px] flex-none place-items-center rounded-pill transition-colors duration-hover ease-out disabled:cursor-default disabled:opacity-[.45]", recording ? "bg-mint text-on-bucket" : "bg-ink-wash text-ink hover:bg-hero-field")}>
+          className={cn("relative grid h-48 w-48 flex-none place-items-center rounded-pill transition-colors duration-hover ease-out disabled:cursor-default disabled:opacity-50", recording ? "bg-mint text-on-bucket" : "bg-ink-wash text-ink hover:bg-hero-field")}>
           <Icon name={voice === "listening" ? "pause" : "mic"} size={19} />
         </button>
         {recording ? (
           <button type="button" onClick={onStop} aria-label={t("assistant.mic_stop")}
-            className="grid h-[46px] w-[46px] flex-none place-items-center rounded-pill bg-ink text-bg transition-colors duration-hover ease-out hover:bg-pine"><Icon name="stop" size={17} /></button>
+            className="grid h-48 w-48 flex-none place-items-center rounded-pill bg-ink text-bg transition-colors duration-hover ease-out hover:bg-pine"><Icon name="stop" size={17} /></button>
         ) : (
           <button type="button" onClick={onSend} disabled={busy || voice !== "idle" || !value.trim()} aria-label={t("assistant.send")}
-            className="grid h-[46px] w-[46px] flex-none place-items-center rounded-pill bg-ink text-bg transition-colors duration-hover ease-out hover:bg-pine disabled:cursor-default disabled:opacity-[.35]"><Icon name="arrowUp" size={19} /></button>)}
+            className="grid h-48 w-48 flex-none place-items-center rounded-pill bg-ink text-bg transition-colors duration-hover ease-out hover:bg-pine disabled:cursor-default disabled:opacity-[.35]"><Icon name="arrowUp" size={19} /></button>)}
       </div>
     </div>
   );

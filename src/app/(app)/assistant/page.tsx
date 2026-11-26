@@ -12,7 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { useToast } from "@/components/ui/Toast";
 import { Nirmaya, type NirmayaState } from "@/components/mascot/Nirmaya";
 import { Icon, type IconName } from "@/components/app/icons";
-import { Helper } from "@/components/app/primitives";
+import { Helper, PageShell } from "@/components/app/primitives";
 import { AssistantBar } from "./_components/AssistantBar";
 import { dictationProblemKey, useDictation } from "@/lib/use-dictation";
 import { languageOfText, REPLY_LANGUAGES } from "@/lib/script-lang";
@@ -200,10 +200,10 @@ function Assistant() {
       replyLang={replyLang} onReplyLang={setReplyLang} simulated={simulated} inputRef={field} className={className} />
   );
   const options = (
-    <div className="flex flex-wrap items-center justify-center gap-x-22 gap-y-8 font-sans text-caption text-dim-2">
+    <div className="flex flex-wrap items-center justify-center gap-x-24 gap-y-8 font-sans text-caption text-dim-2">
       <Switch checked={web} onChange={setWeb} label={t("assistant.web")} />
       <Switch checked={aloud} onChange={(v) => { setAloud(v); if (!v) speech.stop(); }} label={t("assistant.aloud")} hint={t("assistant.aloud_note")} />
-      {speech.speaking && <button type="button" onClick={speech.stop} className="inline-flex items-center gap-6 rounded-pill border-hair border-line bg-surface px-12 py-4 font-semibold text-ink hover:bg-ink-wash"><Icon name="stop" size={12} />{t("assistant.aloud_stop")}</button>}
+      {speech.speaking && <button type="button" onClick={speech.stop} className="inline-flex items-center gap-8 rounded-pill border-hair border-line bg-surface px-12 py-4 font-semibold text-ink hover:bg-ink-wash"><Icon name="stop" size={12} />{t("assistant.aloud_stop")}</button>}
     </div>
   );
   const context = (patient || consult) && (
@@ -212,14 +212,14 @@ function Assistant() {
       {consult && <ContextChip label={t("assistant.ctx.consult")} onClear={() => dropContext("consult")} href={`/consults/${consult}`} />}
     </div>
   );
-  const calm = notice && <p role="status" className="m-0 rounded-notice border-hair border-rule bg-surface px-[16px] py-8 text-center font-sans text-caption text-dim-2">{notice}</p>;
+  const calm = notice && <p role="status" className="m-0 rounded-lg border-hair border-rule bg-surface px-16 py-8 text-center font-sans text-caption text-dim-2">{notice}</p>;
 
   const inChat = turns.length > 0 || busy;
   const visibleHistory = recent.filter((c) => !pendingIds.includes(c.id));
   const topBar = (
-    <div className={cn("mx-auto mb-22 flex w-full items-center justify-between gap-14", inChat && "max-w-[820px]")}>
+    <div className={cn("mx-auto mb-24 flex w-full items-center justify-between gap-16", inChat && "max-w-prose")}>
       <button ref={historyBtn} type="button" onClick={() => setHistoryOpen(true)}
-        className="inline-flex items-center gap-8 rounded-pill border-hair border-line bg-surface px-[16px] py-8 font-sans text-caption font-semibold text-ink transition-colors duration-hover ease-out hover:bg-ink-wash">
+        className="inline-flex items-center gap-8 rounded-pill border-hair border-line bg-surface h-40 px-16 font-sans text-caption font-semibold text-ink transition-colors duration-hover ease-out hover:bg-ink-wash">
         <Icon name="clock" size={14} />{t("assistant.history")}
         {visibleHistory.length > 0 && <span className="rounded-pill bg-ink-wash px-8 text-caption font-medium text-dim-2">{visibleHistory.length}</span>}
       </button>
@@ -230,73 +230,73 @@ function Assistant() {
 
   if (!inChat) {
     return (
-      <>
+      <PageShell width="reading">
       {topBar}
-      <div className="mx-auto flex min-h-[calc(100vh-270px)] w-full max-w-[820px] flex-col items-center justify-center pb-44 text-center">
+      <div className="mx-auto flex min-h-[calc(100vh-320px)] w-full max-w-prose flex-col items-center justify-center text-center">
         <Nirmaya state={mood} size={168} />
-        <h1 className="m-0 mt-14 font-serif text-[clamp(32px,3vw,46px)] font-medium text-ink">{named ? t("assistant.greet", { name: named }) : t("assistant.greet_plain")}</h1>
-        {bar("mt-32 w-full max-w-[760px] text-left")}
-        <div className="mt-14 flex w-full max-w-[760px] flex-col items-center gap-14">
+        <h1 className="m-0 mt-16 font-serif text-h1 text-ink">{named ? t("assistant.greet", { name: named }) : t("assistant.greet_plain")}</h1>
+        {bar("mt-32 w-full max-w-prose text-left")}
+        <div className="mt-16 flex w-full max-w-prose flex-col items-center gap-16">
           {calm}
           {context}
           <ul className="m-0 flex list-none flex-wrap justify-center gap-8 p-0">
             {CHIPS.map((c) => (
-              <li key={c.key}><button type="button" onClick={() => chip(c)} className="rounded-pill border-hair border-rule bg-surface px-14 py-8 font-sans text-caption font-medium text-ink transition-colors duration-hover ease-out hover:border-pine-2 hover:bg-ink-wash">{t(c.key)}</button></li>))}
+              <li key={c.key}><button type="button" onClick={() => chip(c)} className="inline-flex h-32 items-center rounded-pill border-hair border-rule bg-surface px-12 font-sans text-caption font-medium text-ink transition-colors duration-hover ease-out hover:border-pine-2 hover:bg-ink-wash">{t(c.key)}</button></li>))}
           </ul>
           {options}
         </div>
       </div>
       {historyPanel}
-      </>
+      </PageShell>
     );
   }
 
   return (
-    <>
+    <PageShell width="reading">
     {topBar}
-    <div className="mx-auto w-full max-w-[820px] pb-[250px]">
-      <div className="mb-22 flex items-center gap-12">
+    <div className="mx-auto w-full max-w-prose pb-128">
+      <div className="mb-24 flex items-center gap-12">
         <Nirmaya state={mood} size={56} className="flex-none" />
         <h1 className="m-0 font-serif text-h2 text-ink">{t("nav.assistant")}</h1>
       </div>
       <div aria-live="polite">
-            <div className="flex flex-col gap-14">
+            <div className="flex flex-col gap-16">
               {turns.map((x, i) => (
                 <div key={i} className={cn("flex", x.role === "user" ? "justify-end" : "justify-start")}>
-                  <div className={cn("min-w-0 max-w-[88%] rounded-panel px-18 py-14 text-body-s max-sm:max-w-full",
+                  <div className={cn("min-w-0 max-w-[88%] rounded-panel px-16 py-16 text-body-s",
                     x.role === "user" ? "bg-ink text-bg" : x.reply?.state === "emergency" ? "sev-stop border-panel" : x.reply?.state === "refused" ? "border-panel border-dashed border-dim" : "border-hair border-rule bg-ink-wash")}>
-                    {x.reply?.state === "emergency" && <p role="alert" className="m-0 mb-6 font-num text-micro uppercase tracking-micro text-alert">{t("assistant.emergency")}</p>}
-                    {x.reply?.state === "refused" && <p className="m-0 mb-6"><Badge tone="draft">{t("assistant.refused")}</Badge></p>}
-                    <AnswerText text={x.text} sources={x.reply?.sources ?? []} patientId={patient} className="m-0 whitespace-pre-wrap break-words leading-[1.5]" />
+                    {x.reply?.state === "emergency" && <p role="alert" className="m-0 mb-8 font-num text-micro uppercase tracking-micro text-alert">{t("assistant.emergency")}</p>}
+                    {x.reply?.state === "refused" && <p className="m-0 mb-8"><Badge tone="draft">{t("assistant.refused")}</Badge></p>}
+                    <AnswerText text={x.text} sources={x.reply?.sources ?? []} patientId={patient} className="m-0 whitespace-pre-wrap break-words leading-normal" />
                     {x.reply?.answer_en && <TranslatedNote english={x.reply.answer_en} sources={x.reply.sources} patientId={patient} />}
                     {x.steps && x.steps.length > 0 && (
-                      <details className="group mt-10"><summary className="inline-flex cursor-pointer list-none items-center gap-6 rounded-pill bg-ink-wash px-12 py-4 font-sans text-caption font-medium text-dim-2 hover:text-ink [&::-webkit-details-marker]:hidden"><Icon name="check" size={12} />{t("assistant.steps_n", { n: x.steps.length })}<Icon name="chevronDown" size={12} className="transition-transform duration-hover group-open:rotate-180" /></summary><div className="mt-10"><StepList steps={x.steps} live={false} /></div></details>)}
+                      <details className="group mt-12"><summary className="inline-flex cursor-pointer list-none items-center gap-8 rounded-pill bg-ink-wash px-12 py-4 font-sans text-caption font-medium text-dim-2 hover:text-ink [&::-webkit-details-marker]:hidden"><Icon name="check" size={12} />{t("assistant.steps_n", { n: x.steps.length })}<Icon name="chevronDown" size={12} className="transition-transform duration-hover group-open:rotate-180" /></summary><div className="mt-12"><StepList steps={x.steps} live={false} /></div></details>)}
                     {x.reply && <SourcesRow sources={x.reply.sources} patientId={patient} />}
-                    {x.reply?.notes?.filter((n) => !x.text.includes(n.replace(/^Not checked: /, "").replace(/\.$/, ""))).map((n, k) => <Helper key={k} className="mt-6">{n}</Helper>)}
-                    {x.reply?.provider && <p className="m-0 mt-6 font-sans text-micro text-dim-2">{t("assistant.provider", { name: x.reply.provider })}</p>}
-                    {x.role === "assistant" && x.reply && <button type="button" onClick={() => copy(x.text)} className="mt-10 rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-[3px]">{t("common.copy")}</button>}
+                    {x.reply?.notes?.filter((n) => !x.text.includes(n.replace(/^Not checked: /, "").replace(/\.$/, ""))).map((n, k) => <Helper key={k} className="mt-8">{n}</Helper>)}
+                    {x.reply?.provider && <p className="m-0 mt-8 font-sans text-micro text-dim-2">{t("assistant.provider", { name: x.reply.provider })}</p>}
+                    {x.role === "assistant" && x.reply && <button type="button" onClick={() => copy(x.text)} className="mt-12 rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-4">{t("common.copy")}</button>}
                     {x.reply?.confirm && (
-                      <div className="mt-14 rounded-notice border-panel border-ink bg-bg p-14 text-ink">
+                      <div className="mt-16 rounded-lg border-panel border-ink bg-bg p-16 text-ink">
                         <p className="m-0 font-semibold">{x.reply.confirm.summary}</p>
                         {x.reply.confirm.will_change && <p className="m-0 mt-4 text-caption text-dim-2">{x.reply.confirm.will_change}</p>}
                         {decided.includes(x.reply.confirm.id) ? (
-                          <p className="m-0 mt-10"><Badge tone={pendingIds.includes(x.reply.confirm.id) ? "draft" : "confirmed"}>{pendingIds.includes(x.reply.confirm.id) ? t("assistant.pending") : t("assistant.decided")}</Badge></p>
+                          <p className="m-0 mt-12"><Badge tone={pendingIds.includes(x.reply.confirm.id) ? "draft" : "confirmed"}>{pendingIds.includes(x.reply.confirm.id) ? t("assistant.pending") : t("assistant.decided")}</Badge></p>
                         ) : (
-                          <div className="mt-12 flex gap-10"><Button onClick={() => confirm(x.reply!.confirm!)}>{t("assistant.confirm")}</Button><Button variant="ghost" onClick={() => cancel(x.reply!.confirm!)}>{t("common.cancel")}</Button></div>
+                          <div className="mt-12 flex gap-8"><Button onClick={() => confirm(x.reply!.confirm!)}>{t("assistant.confirm")}</Button><Button variant="ghost" onClick={() => cancel(x.reply!.confirm!)}>{t("common.cancel")}</Button></div>
                         )}
                       </div>)}
                   </div>
                 </div>))}
             </div>
             {busy && (
-              <div role="status" className="mt-14 rounded-panel border-hair border-rule p-14">
+              <div role="status" className="mt-16 rounded-panel border-hair border-rule p-16">
                 <StepList steps={live.length === 0 ? [{ name: "plan", done: false }] : live} live />
               </div>)}
             <div ref={end} />
       </div>
-      {error && <div className="mt-14"><ErrorNote message={error} /></div>}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-bg from-60% to-transparent px-44 pb-18 pt-[40px] lg:left-rail">
-        <div className="pointer-events-auto mx-auto flex w-full max-w-[820px] flex-col items-center gap-10">
+      {error && <div className="mt-16"><ErrorNote message={error} /></div>}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-bg from-60% to-transparent left-rail px-gutter pb-24 pt-40">
+        <div className="pointer-events-auto mx-auto flex w-full max-w-prose flex-col items-center gap-8">
           {calm}
           {context}
           {bar("w-full")}
@@ -305,16 +305,16 @@ function Assistant() {
       </div>
     </div>
     {historyPanel}
-    </>
+    </PageShell>
   );
 }
 
 function ContextChip({ label, onClear, href }: { label: string; onClear: () => void; href: string }) {
   const { t } = useT();
   return (
-    <span className="inline-flex items-center gap-6 rounded-pill border-panel border-ink py-2 pl-12 pr-4 font-sans text-caption font-semibold">
+    <span className="inline-flex items-center gap-8 rounded-pill border-panel border-ink py-2 pl-12 pr-4 font-sans text-caption font-semibold">
       <Link href={href} className="text-ink no-underline">{label}</Link>
-      <button type="button" onClick={onClear} aria-label={t("assistant.ctx.remove", { name: label })} className="tap grid h-22 w-22 place-items-center rounded-pill bg-transparent text-ink hover:bg-ink-wash"><Icon name="close" size={11} /></button>
+      <button type="button" onClick={onClear} aria-label={t("assistant.ctx.remove", { name: label })} className="tap grid h-24 w-24 place-items-center rounded-pill bg-transparent text-ink hover:bg-ink-wash"><Icon name="close" size={11} /></button>
     </span>
   );
 }

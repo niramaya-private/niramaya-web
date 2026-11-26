@@ -55,7 +55,7 @@ export function useStartConsult() {
   }
 
   const dialog = (
-    <Modal open={!!clash} onClose={() => setClash(null)} title={t("consult.open_title")} className="max-w-[480px]"
+    <Modal open={!!clash} onClose={() => setClash(null)} title={t("consult.open_title")} className="max-w-form"
       footer={<>
         <Button variant="ghost" onClick={() => setClash(null)}>{t("common.cancel")}</Button>
         <Button variant="ghost" disabled={busy} onClick={() => void endAndStart()}>{t("consult.open_end_new")}</Button>

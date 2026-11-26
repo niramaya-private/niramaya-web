@@ -28,8 +28,8 @@ export function ConsultTopBar({ c, risk, status, onRecord, onPause, onEnd, busy,
   const shown = loud.slice(0, 3);
   const infoN = (risk?.flags ?? []).length - loud.length;
   return (
-    <header className="flex flex-none flex-col gap-12 rounded-panel border-hair border-rule bg-surface px-22 py-14">
-      <div className="flex flex-wrap items-center gap-x-18 gap-y-10">
+    <header className="flex flex-none flex-col gap-12 rounded-panel border-hair border-rule bg-surface px-24 py-16">
+      <div className="flex flex-wrap items-center gap-x-16 gap-y-8">
         <Link href={`/patients/${c.patient_id}`} aria-label={t("chart.back")} title={t("chart.back")} className="grid h-32 w-32 flex-none place-items-center rounded-pill border-panel border-rule text-ink transition-colors duration-hover ease-out hover:bg-ink-wash"><Icon name="chevronLeft" size={14} /></Link>
         <Avatar name={c.patient_name ?? "?"} seed={c.avatar_seed ?? c.patient_id} age={c.age} size={44} />
         <div className="min-w-0">
@@ -41,7 +41,7 @@ export function ConsultTopBar({ c, risk, status, onRecord, onPause, onEnd, busy,
           <Badge tone={active ? "confirmed" : "neutral"}>{t(`consult.status.${c.status}`)}</Badge>
           {c.language && <Badge tone="neutral"><Icon name="globe" size={10} />{c.language}</Badge>}
         </div>
-        <div className="ml-auto flex items-center gap-10">
+        <div className="ml-auto flex items-center gap-8">
           {active && (listening
             ? <Button variant="ghost" onClick={onPause}><Icon name="pause" size={14} />{t("lc.pause")}</Button>
             : <Button variant="ghost" disabled={status === "starting"} onClick={onRecord}><Icon name="mic" size={14} />{t("lc.record")}</Button>)}

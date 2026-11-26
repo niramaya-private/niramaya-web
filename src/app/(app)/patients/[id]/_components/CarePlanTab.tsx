@@ -15,10 +15,10 @@ export function CarePlanTab({ care }: { care: CareItem[] }) {
   const done = care.filter((c) => DONE.has(c.status)).length;
   const pct = Math.round((done / care.length) * 100);
   return (
-    <div className="flex flex-col gap-18">
+    <div className="flex flex-col gap-24">
       <Panel>
-        <div className="flex items-baseline justify-between"><span className="font-sans text-body-s font-semibold text-ink">{t("pc.plan_progress", { done, total: care.length })}</span><span className="font-sans text-[24px] font-semibold leading-none text-ink">{pct}%</span></div>
-        <Bar className="mt-10" percent={pct} fill="bg-pine-2" label={t("pc.plan_progress", { done, total: care.length })} />
+        <div className="flex items-baseline justify-between"><span className="font-sans text-body-s font-semibold text-ink">{t("pc.plan_progress", { done, total: care.length })}</span><span className="font-sans text-h3 font-semibold leading-none text-ink">{pct}%</span></div>
+        <Bar className="mt-12" percent={pct} fill="bg-pine-2" label={t("pc.plan_progress", { done, total: care.length })} />
       </Panel>
       {KINDS.map((k) => {
         const items = care.filter((c) => c.kind === k);
@@ -29,7 +29,7 @@ export function CarePlanTab({ care }: { care: CareItem[] }) {
             <ul className="m-0 list-none p-0">{items.map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-12 border-b border-rule py-12 font-sans text-body-s last:border-b-0">
                 <span className="min-w-0 truncate text-ink">{c.text}</span>
-                <span className="flex flex-none items-center gap-10">{c.due_on && <span className="text-caption text-dim-2">{fmtDate(c.due_on, lang, { day: "numeric", month: "short", year: "numeric" })}</span>}<Badge tone={DONE.has(c.status) ? "confirmed" : "draft"}>{c.status}</Badge></span>
+                <span className="flex flex-none items-center gap-8">{c.due_on && <span className="text-caption text-dim-2">{fmtDate(c.due_on, lang, { day: "numeric", month: "short", year: "numeric" })}</span>}<Badge tone={DONE.has(c.status) ? "confirmed" : "draft"}>{c.status}</Badge></span>
               </li>))}</ul>
           </Panel>);
       })}

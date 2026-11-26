@@ -45,20 +45,20 @@ export function TranscriptColumn({ segments, active, locked, focusSeq, status, m
   const langs = Array.from(new Set(segments.map((s) => s.lang).filter(Boolean)));
   return (
     <Card title={t("consult.transcript")} meta={<span className="inline-flex items-center gap-8">
-      {listening && <span role="status" className="inline-flex items-center gap-6 font-sans text-caption font-semibold text-alert"><span aria-hidden className="block h-8 w-8 animate-pulse rounded-pill bg-alert motion-reduce:animate-none" />{t("lc.recording")}</span>}
+      {listening && <span role="status" className="inline-flex items-center gap-8 font-sans text-caption font-semibold text-alert"><span aria-hidden className="block h-8 w-8 animate-pulse rounded-pill bg-alert motion-reduce:animate-none" />{t("lc.recording")}</span>}
       <StateBadge state="draft" /></span>} className="h-full min-h-0">
-      <div className="flex flex-wrap items-center gap-8 pb-10">
+      <div className="flex flex-wrap items-center gap-8 pb-12">
         {langs.map((l) => <Badge key={l} tone="neutral"><Icon name="globe" size={10} />{l}</Badge>)}
         {active && !locked && (
-          <Select aria-label={t("mic.language")} value={hint} onChange={(e) => onHint(e.target.value)} disabled={listening} className="ml-auto min-w-[9rem] py-6 pl-10 pr-28 text-caption">
+          <Select aria-label={t("mic.language")} value={hint} onChange={(e) => onHint(e.target.value)} disabled={listening} className="ml-auto min-w-[9rem] py-8 pl-12 pr-28 text-caption">
             {HINTS.map((h) => <option key={h} value={h}>{h === "auto" ? t("mic.lang.auto") : t(`lang.${HINT_KEY[h]}`)}</option>)}
           </Select>)}
       </div>
       {active && listening && (
-        <div className="mb-10 h-6 overflow-hidden rounded-pill bg-ink-wash" aria-hidden>
+        <div className="mb-12 h-8 overflow-hidden rounded-pill bg-ink-wash" aria-hidden>
           <span ref={meter} className="block h-full origin-left rounded-pill bg-ink" style={{ transform: "scaleX(0)", transition: "transform 80ms linear" }} />
         </div>)}
-      {msg && <p role="alert" className="m-0 mb-10 text-caption font-semibold text-alert">{msg}</p>}
+      {msg && <p role="alert" className="m-0 mb-12 text-caption font-semibold text-alert">{msg}</p>}
       <div ref={list} className="min-h-0 flex-1 overflow-y-auto pr-4" aria-live="polite" onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48; }}>
         {segments.length === 0 && <Helper>{t("consult.transcript_empty")}</Helper>}
         <ul className="m-0 flex list-none flex-col gap-4 p-0">
@@ -66,17 +66,17 @@ export function TranscriptColumn({ segments, active, locked, focusSeq, status, m
             const guess = s.speaker_by === "guess";
             const doc = s.speaker === "doctor";
             return (
-              <li key={s.seq} data-seq={s.seq} className={cn("rounded-notice border-hair px-12 py-8 transition-colors duration-hover ease-out", focusSeq === s.seq ? "border-ink bg-ink-wash" : "border-transparent", fresh.current.has(s.seq) && "reveal-in")}>
+              <li key={s.seq} data-seq={s.seq} className={cn("rounded-lg border-hair px-12 py-8 transition-colors duration-hover ease-out", focusSeq === s.seq ? "border-ink bg-ink-wash" : "border-transparent", fresh.current.has(s.seq) && "reveal-in")}>
                 <div className="flex items-center gap-8">
                   <button type="button" disabled={locked} onClick={() => onFlip(s.seq, NEXT[s.speaker] ?? "doctor")} title={locked ? undefined : t("lc.flip")}
-                    className={cn("inline-flex items-center gap-4 rounded-pill border-panel px-10 py-2 font-num text-micro uppercase tracking-micro transition-colors duration-hover ease-out",
+                    className={cn("inline-flex items-center gap-4 rounded-pill border-panel px-12 py-2 font-num text-micro uppercase tracking-micro transition-colors duration-hover ease-out",
                       doc ? "border-ink bg-ink text-bg" : s.speaker === "patient" ? "border-ink bg-transparent text-ink" : "border-dashed border-dim text-dim-2", !locked && "hover:opacity-80", guess && "border-dashed")}>
                     {t(`consult.speaker.${s.speaker}`)}{guess && <span className="normal-case tracking-normal opacity-75">{t("lc.guess")}</span>}
                   </button>
                   <span className="font-num text-micro text-dim-2">{s.seq}</span>
                   {s.text.startsWith("[simulated") && <Badge tone="unknown"><Icon name="unknown" size={10} />{t("mic.simulated")}</Badge>}
                 </div>
-                <p className="m-0 mt-4 break-words text-body-s leading-[1.5]">{s.text}</p>
+                <p className="m-0 mt-4 break-words text-body-s leading-normal">{s.text}</p>
               </li>);
           })}
         </ul>

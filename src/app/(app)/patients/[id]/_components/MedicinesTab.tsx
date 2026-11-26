@@ -26,7 +26,7 @@ export function MedicinesTab({ id, meds }: { id: string; meds: Medication[] }) {
 
   if (meds.length === 0) return <Panel><Helper>{t("common.none")}</Helper></Panel>;
   return (
-    <div className="flex flex-col gap-14">
+    <div className="flex flex-col gap-24">
       {meds.map((m) => {
         const days: DoseDay[] = doses ? Object.entries(doses).sort(([a], [b]) => a.localeCompare(b)).map(([day, list]) => {
           const mine = list.filter((x) => x.medication_id === m.id && x.status !== "pending");
@@ -37,14 +37,14 @@ export function MedicinesTab({ id, meds }: { id: string; meds: Medication[] }) {
           <Panel key={m.id}>
             <div className="flex flex-wrap items-start justify-between gap-12">
               <div className="min-w-0">
-                <h3 className="m-0 break-words font-serif text-[20px] font-medium text-ink">{m.name} <span className="font-sans text-body-s font-normal text-dim-2">{m.dose_text}</span></h3>
+                <h3 className="m-0 break-words font-serif text-h4 font-medium text-ink">{m.name} <span className="font-sans text-body-s font-normal text-dim-2">{m.dose_text}</span></h3>
                 <p className="m-0 mt-2 font-sans text-caption text-dim-2">{t("chart.times", { times: m.times.join(", ") })}</p>
               </div>
-              <div className="flex items-center gap-10"><Badge tone="neutral">{m.source}</Badge>
-                <span className="font-sans text-[24px] font-semibold leading-none tracking-[-0.02em] text-ink">{doses ? (total ? `${Math.round((taken / total) * 100)}%` : "–") : ""}</span></div>
+              <div className="flex items-center gap-8"><Badge tone="neutral">{m.source}</Badge>
+                <span className="font-sans text-h3 font-semibold leading-none tracking-disp text-ink">{doses ? (total ? `${Math.round((taken / total) * 100)}%` : "–") : ""}</span></div>
             </div>
-            <div className="mt-14">{doses ? <DoseStrip days={days} label={t("pc.dose_strip", { name: m.name })} /> : <Skeleton className="h-[22px] w-full" />}</div>
-            <p className="m-0 mt-6 flex justify-between font-sans text-[12px] text-dim-2"><span>{t("pc.days_ago", { n: DAYS })}</span><span>{t("pc.today")}</span></p>
+            <div className="mt-16">{doses ? <DoseStrip days={days} label={t("pc.dose_strip", { name: m.name })} /> : <Skeleton className="h-24 w-full" />}</div>
+            <p className="m-0 mt-8 flex justify-between font-sans text-xs text-dim-2"><span>{t("pc.days_ago", { n: DAYS })}</span><span>{t("pc.today")}</span></p>
           </Panel>);
       })}
     </div>

@@ -17,7 +17,7 @@ export function FlagChip({ flag, onClick, compact }: { flag: Pick<RiskFlag, "sev
   const Tag = onClick ? "button" : "span";
   return (
     <Tag type={onClick ? "button" : undefined} onClick={onClick} title={flag.title}
-      className={cn("inline-flex max-w-full items-center gap-6 rounded-pill border-panel px-12 py-4 text-left font-sans text-caption font-semibold text-ink", CLS[flag.severity], onClick && "cursor-pointer")}>
+      className={cn("inline-flex max-w-full items-center gap-8 rounded-pill border-panel px-12 py-4 text-left font-sans text-caption font-semibold text-ink", CLS[flag.severity], onClick && "cursor-pointer")}>
       <Icon name={GLYPH[flag.severity]} size={12} />
       <span className="font-num text-micro uppercase tracking-micro">{t(`lc.sev.${flag.severity}`)}</span>
       {!compact && <span className="min-w-0 truncate font-normal">{flag.title}</span>}

@@ -49,7 +49,7 @@ export function ShortcutHelp({
       onClose={onClose}
       title={t("shortcuts.title")}
       description={t("shortcuts.note")}
-      className="max-w-[780px]"
+      className="max-w-prose"
     >
       <div className="md:columns-2 md:gap-x-32">
         {groups.map((group) => {
@@ -58,7 +58,7 @@ export function ShortcutHelp({
             <section
               key={group.name}
               aria-labelledby={headingId}
-              className="mb-26 min-w-0 break-inside-avoid"
+              className="mb-24 min-w-0 break-inside-avoid"
             >
               <h3 id={headingId} className="m-0 mb-4 font-sans text-body-s font-semibold text-ink">
                 {group.name}
@@ -67,7 +67,7 @@ export function ShortcutHelp({
                 {group.items.map((item) => (
                   <div
                     key={`${item.keys.join(",")}-${item.description}`}
-                    className="flex items-center justify-between gap-14 border-t border-rule py-10 first:border-t-0"
+                    className="flex items-center justify-between gap-16 border-t border-rule py-12 first:border-t-0"
                   >
                     <dt className="min-w-0 text-body-s text-ink">{item.description}</dt>
                     <dd className="m-0 flex-none">

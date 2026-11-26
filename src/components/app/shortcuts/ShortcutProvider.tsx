@@ -292,7 +292,7 @@ export function ShortcutProvider({ children }: { children: React.ReactNode }) {
         // navigation it leads to is announced by the new page.
         <div
           aria-hidden
-          className="pointer-events-none fixed bottom-18 left-18 z-[60] flex items-center gap-8 rounded-pill border-panel border-ink bg-bg px-14 py-6 font-sans text-caption text-dim-2"
+          className="pointer-events-none fixed bottom-16 left-16 z-[60] flex items-center gap-8 rounded-pill border-panel border-ink bg-bg px-16 py-8 font-sans text-caption text-dim-2"
         >
           <Keycaps keys={waitingOn.join(" ")} platform={platform} decorative />
           {t("shortcuts.then_dots")}
