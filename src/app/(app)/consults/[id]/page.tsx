@@ -13,6 +13,7 @@ import { Helper, Panel } from "@/components/app/primitives";
 import { DraftPanel } from "@/components/consult/DraftPanel";
 import { RxPanel } from "@/components/consult/RxPanel";
 import { Transcript } from "@/components/consult/Transcript";
+import { WrapupPanel } from "@/components/consult/WrapupPanel";
 import { ProcedurePanel } from "@/components/consult/ProcedurePanel";
 
 export default function ConsultScreen() {
@@ -80,6 +81,7 @@ export default function ConsultScreen() {
         </ol>
       </div>
       {error && <ErrorNote message={error} />}
+      {c.status === "ended" && <WrapupPanel consultId={id} patientId={c.patient_id} />}
       {c.status === "ended" && c.draft && !confirmed && (
         <Panel className="reveal-in border-ink bg-ink-wash">
           <h2 className="m-0 font-disp text-h3 leading-[1.1] tracking-disp">{t("consult.wrapup_title")}</h2>
@@ -93,7 +95,7 @@ export default function ConsultScreen() {
       <ProcedurePanel consultId={id} patientId={c.patient_id} enabled onChange={setProcBlocked} />
       {procBlocked && <p className="m-0 text-body-s font-semibold text-alert">{t("proc.sign_note")}</p>}
       <div className="grid gap-22 xl:grid-cols-3">
-        <Transcript segments={c.segments} active={c.status === "active"} onAdd={async (text, speaker) => { await act(() => api(`/api/consults/${id}/segments`, { body: { text, speaker } })); }} />
+        <Transcript consultId={id} segments={c.segments} active={c.status === "active"} onAdd={async (text, speaker) => { await act(() => api(`/api/consults/${id}/segments`, { body: { text, speaker } })); }} />
         <DraftPanel draft={c.draft} busy={busy} onDirty={setDirty}
           onSave={(d: DraftData) => act(() => api(`/api/consults/${id}/draft`, { method: "PATCH", body: d }))}
           onExtract={() => act(() => api(`/api/consults/${id}/draft/extract`, { method: "POST" }))}

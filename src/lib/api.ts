@@ -113,3 +113,17 @@ export async function openFile(path: string): Promise<void> {
   }
   window.open(URL.createObjectURL(await res.blob()), "_blank");
 }
+
+/** POST a raw body (an audio chunk) with the session token. Errors arrive as ApiError like everything else. */
+export async function uploadRaw(path: string, body: Blob, retry = true): Promise<void> {
+  const t = tokenStore.get();
+  let res: Response;
+  try {
+    res = await fetch(path, { method: "POST", body, headers: { "Content-Type": body.type || "application/octet-stream", ...(t ? { Authorization: `Bearer ${t.access}` } : {}) } });
+  } catch { throw new ApiError("NETWORK_ERROR", "Cannot reach the server.", 0); }
+  if (res.ok) return;
+  let e = { code: "UNKNOWN", message: "Something went wrong." };
+  try { e = (await res.json()).error ?? e; } catch { if (res.status >= 500) e = { code: "SERVER_UNREACHABLE", message: "The server is not responding." }; }
+  if (res.status === 401 && e.code === "TOKEN_EXPIRED" && retry && (await refreshTokens())) return uploadRaw(path, body, false);
+  throw new ApiError(e.code, e.message, res.status);
+}
