@@ -7,20 +7,22 @@ import { postSse } from "@/lib/sse";
 import { useT } from "@/i18n";
 import { useDelayedCommit } from "@/lib/use-delayed-commit";
 import { cn } from "@/lib/utils";
-import { Badge, Button, ErrorNote, PageHeader } from "@/components/ui";
+import { Badge, Button, ErrorNote } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
 import { useToast } from "@/components/ui/Toast";
 import { Nirmaya, type NirmayaState } from "@/components/mascot/Nirmaya";
-import { Input } from "@/components/shadcn/input";
 import { Icon } from "@/components/app/icons";
-import { Helper, Panel, SectionLabel } from "@/components/app/primitives";
+import { Helper } from "@/components/app/primitives";
+import { AssistantBar } from "./_components/AssistantBar";
+import { useDictation } from "./_components/useDictation";
+import { useSpeech } from "./_components/useSpeech";
+import { Switch } from "./_components/Switch";
 
 interface Source { n?: number; kind?: string; type: string; id?: string; label: string; url?: string | null }
 interface Confirm { id: string; summary: string; will_change?: string; expires_at?: string }
 interface Step { name: string; detail?: string; done: boolean; ok?: boolean }
 interface Reply { answer: string; sources: Source[]; state: "answered" | "refused" | "emergency" | "confirm"; confirm?: Confirm | null; steps?: Step[]; notes?: string[]; provider?: string }
 interface Turn { role: "user" | "assistant"; text: string; reply?: Reply; steps?: Step[] }
-
-const PROMPTS = ["assistant.p1", "assistant.p2", "assistant.p3"];
 
 /** Source kinds: a record line, a safety rule, the doctor's own rules, the doctor's earlier cases and the open web. */
 const KIND: Record<string, { key: string; cls: string }> = {
@@ -68,8 +70,23 @@ function StepList({ steps, live }: { steps: Step[]; live: boolean }) {
   );
 }
 
+function problemKey(code: string): string {
+  return code === "MIC_DENIED" ? "mic.denied" : code === "MIC_MISSING" ? "assistant.mic_missing" : code === "MIC_UNSUPPORTED" ? "mic.unsupported" : `error.${code}`;
+}
+
+interface Conv { id: string; updated_at: string; preview: string; messages: { role: string; content: string }[] }
+
+const CHIPS = [
+  { key: "assistant.chip.brief", text: "assistant.chip.brief.text", run: true },
+  { key: "assistant.chip.procedure", text: "assistant.chip.procedure.text", run: false },
+  { key: "assistant.chip.rules", text: "assistant.chip.rules.text", run: false },
+  { key: "assistant.chip.interaction", text: "assistant.chip.interaction.text", run: false },
+  { key: "assistant.chip.today", text: "assistant.chip.today.text", run: true },
+] as const;
+
 function Assistant() {
   const { t, err, lang } = useT();
+  const { user } = useAuth();
   const { showToast } = useToast();
   const router = useRouter();
   const path = usePathname();
@@ -79,17 +96,34 @@ function Assistant() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [q, setQ] = useState("");
   const [web, setWeb] = useState(false);
+  const [aloud, setAloud] = useState(false);
+  const [hint, setHint] = useState("auto");
+  const [simulated, setSimulated] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [recent, setRecent] = useState<Conv[]>([]);
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState<Step[]>([]);
-  const [speaking, setSpeaking] = useState(false);
   const [errored, setErrored] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [decided, setDecided] = useState<string[]>([]);
   const end = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
   const abort = useRef<AbortController | null>(null);
+  const sendSoon = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { schedule, pendingIds } = useDelayedCommit();
+  const speech = useSpeech((code) => setNotice(t(problemKey(code))));
+  const voice = useDictation({
+    lang: hint,
+    // What was heard sits in the bar for a moment so the doctor can see it, then is sent. A simulated transcript is never sent on its own.
+    onHeard: (h) => {
+      setQ(h.text); setSimulated(h.simulated); setNotice(null);
+      if (!h.simulated && h.text.trim()) sendSoon.current = setTimeout(() => void ask(h.text), 1400);
+    },
+    onProblem: (code) => setNotice(t(problemKey(code))),
+  });
   useEffect(() => { end.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); }, [turns, live]);
-  useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => () => { abort.current?.abort(); if (sendSoon.current) clearTimeout(sendSoon.current); }, []);
+  useEffect(() => { api<Conv[]>("/api/agent/conversations").then((r) => setRecent(r.data.filter((c) => c.preview).slice(0, 5))).catch(() => setRecent([])); }, []);
 
   // The desk's Ask bar opens this page with ?q=...&auto=1: send that question once, then drop it from the address so a reload does not send it again.
   const autoSent = useRef(false);
@@ -112,11 +146,25 @@ function Assistant() {
     const n = new URLSearchParams(sp.toString()); n.delete(k);
     router.replace(n.toString() ? `${path}?${n}` : path, { scroll: false });
   };
+  const cancelSend = () => { if (sendSoon.current) { clearTimeout(sendSoon.current); sendSoon.current = null; } };
+  const type = (v: string) => { cancelSend(); setQ(v); setSimulated(false); };
+  const mic = () => { cancelSend(); setNotice(null); if (voice.status === "listening") voice.stop(); else void voice.start(); };
+  const reset = () => {
+    abort.current?.abort(); cancelSend(); speech.stop();
+    setTurns([]); setQ(""); setError(null); setNotice(null); setLive([]); setBusy(false); setSimulated(false);
+    requestAnimationFrame(() => field.current?.focus());
+  };
+  const reopen = (c: Conv) => setTurns(c.messages.filter((m) => m.role === "user" || m.role === "assistant").map((m) => ({ role: m.role as "user" | "assistant", text: m.content })));
+  const chip = (c: (typeof CHIPS)[number]) => {
+    if (c.run) { void ask(t(c.text)); return; }
+    setQ(t(c.text));
+    requestAnimationFrame(() => { const el = field.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+  };
 
   async function ask(text: string) {
     const message = text.trim();
     if (!message || busy) return;
-    setError(null); setErrored(false); setBusy(true); setQ(""); setLive([]); setSpeaking(false);
+    setError(null); setNotice(null); setErrored(false); setBusy(true); setQ(""); setSimulated(false); setLive([]); speech.stop();
     const history = turns.slice(-6).map((x) => ({ role: x.role, content: x.text }));
     setTurns((p) => [...p, { role: "user", text: message }]);
     const ctl = new AbortController();
@@ -152,8 +200,8 @@ function Assistant() {
       steps.forEach((s) => { s.done = true; });
       const r = reply;
       setTurns((p) => [...p, { role: "assistant", text: r.answer, reply: { ...r, sources: r.sources ?? [], provider: providerLine ?? r.provider }, steps: steps.length ? steps : r.steps?.map((s) => ({ ...s, done: true })) }]);
-      setSpeaking(true);
-      setTimeout(() => setSpeaking(false), 2600);
+      // Read aloud only what is worth hearing: a refusal or an emergency notice is spoken only when it is short.
+      if (aloud && (r.state === "answered" || r.state === "confirm" || r.answer.length <= 200)) void speech.speak(r.answer, lang);
     } catch (x) { if (!ctl.signal.aborted) { setError(err(x)); setErrored(true); } }
     finally { setBusy(false); setLive([]); }
   }
@@ -180,22 +228,77 @@ function Assistant() {
 
   const last = turns.at(-1)?.reply?.state;
   const running = live.at(-1);
-  const mood: NirmayaState = busy
-    ? (running && running.name !== "thinking" && running.name !== "plan" ? "working" : "thinking")
-    : errored ? "error" : last === "emergency" || last === "refused" ? "concerned" : speaking ? "speaking" : "idle";
+  const mood: NirmayaState = voice.status === "listening" ? "listening"
+    : voice.status === "transcribing" ? "thinking"
+    : busy ? (running && running.name !== "thinking" && running.name !== "plan" ? "working" : "thinking")
+    : errored ? "error" : last === "emergency" || last === "refused" ? "concerned" : speech.speaking ? "speaking" : "idle";
+
+  // "Dr. Om Rajpal" becomes "Dr. Om"; a plain name becomes its first word.
+  const words = (user?.name ?? "").trim().split(/\s+/).filter(Boolean);
+  const named = words.slice(0, /^dr\.?$/i.test(words[0] ?? "") ? 2 : 1).join(" ");
+  const bar = (className?: string) => (
+    <AssistantBar value={q} onChange={type} onSend={() => void ask(q)} busy={busy} voice={voice.status} onMic={mic} meter={voice.meter}
+      hint={hint} onHint={setHint} simulated={simulated} inputRef={field} className={className} />
+  );
+  const options = (
+    <div className="flex flex-wrap items-center justify-center gap-x-22 gap-y-8 font-sans text-caption text-dim-2">
+      <Switch checked={web} onChange={setWeb} label={t("assistant.web")} />
+      <Switch checked={aloud} onChange={(v) => { setAloud(v); if (!v) speech.stop(); }} label={t("assistant.aloud")} note={t("assistant.aloud_note")} />
+      {speech.speaking && <button type="button" onClick={speech.stop} className="inline-flex items-center gap-6 rounded-pill border-hair border-line bg-surface px-12 py-4 font-semibold text-ink hover:bg-ink-wash"><Icon name="stop" size={12} />{t("assistant.aloud_stop")}</button>}
+    </div>
+  );
+  const context = (patient || consult) && (
+    <div className="flex flex-wrap items-center justify-center gap-8">
+      {patient && <ContextChip label={t("assistant.ctx.patient")} onClear={() => dropContext("patient")} href={`/patients/${patient}`} />}
+      {consult && <ContextChip label={t("assistant.ctx.consult")} onClear={() => dropContext("consult")} href={`/consults/${consult}`} />}
+    </div>
+  );
+  const calm = notice && <p role="status" className="m-0 rounded-notice border-hair border-rule bg-surface px-16 py-8 text-center font-sans text-caption text-dim-2">{notice}</p>;
+
+  if (turns.length === 0 && !busy) {
+    return (
+      <div className="mx-auto flex min-h-[calc(100vh-200px)] w-full max-w-[820px] flex-col items-center justify-center pb-44 text-center">
+        <Nirmaya state={mood} size={128} />
+        <h1 className="m-0 mt-14 font-serif text-[clamp(32px,3vw,46px)] font-medium text-ink">{named ? t("assistant.greet", { name: named }) : t("assistant.greet_plain")}</h1>
+        <p className="m-0 mt-8 max-w-[52ch] font-sans text-body text-dim-2">{t("assistant.role")}</p>
+        {bar("mt-32 w-full max-w-[760px] text-left")}
+        <div className="mt-14 flex w-full max-w-[760px] flex-col items-center gap-14">
+          {calm}
+          {context}
+          <ul className="m-0 flex list-none flex-wrap justify-center gap-8 p-0">
+            {CHIPS.map((c) => (
+              <li key={c.key}><button type="button" onClick={() => chip(c)} className="rounded-pill border-hair border-rule bg-surface px-14 py-8 font-sans text-caption font-medium text-ink transition-colors duration-hover ease-out hover:border-pine-2 hover:bg-ink-wash">{t(c.key)}</button></li>))}
+          </ul>
+          {options}
+        </div>
+        {recent.length > 0 && (
+          <section aria-label={t("assistant.recent")} className="mt-44 w-full max-w-[760px] text-left">
+            <h2 className="m-0 mb-6 font-sans text-caption font-semibold text-dim-2">{t("assistant.recent")}</h2>
+            <ul className="m-0 list-none p-0">
+              {recent.map((c) => (
+                <li key={c.id} className="border-b border-rule last:border-b-0">
+                  <button type="button" onClick={() => reopen(c)} className="flex w-full items-center justify-between gap-14 rounded-xs bg-transparent px-4 py-12 text-left font-sans text-body-s text-ink transition-colors duration-hover ease-out hover:text-pine-2">
+                    <span className="min-w-0 truncate">{c.preview}</span>
+                    <span className="flex-none text-caption text-dim-2">{new Date(c.updated_at).toLocaleDateString(lang, { day: "numeric", month: "short" })}</span>
+                  </button>
+                </li>))}
+            </ul>
+          </section>)}
+        <p role="note" className="m-0 mt-32 max-w-[60ch] font-sans text-caption text-dim-2">{t("assistant.rules")}</p>
+      </div>
+    );
+  }
 
   return (
-    <div>
-      <PageHeader title={t("nav.assistant")} purpose={t("assistant.purpose")} />
-      <div className="grid gap-22 lg:grid-cols-[1fr_300px]">
-        <Panel className="min-h-[30rem] p-0">
-          <div className="flex-1 overflow-y-auto p-22 max-sm:p-14" aria-live="polite">
-            {turns.length === 0 && !busy && (
-              <div className="flex flex-col items-center gap-14 py-30 text-center">
-                <Nirmaya state="idle" size={120} />
-                <Helper className="max-w-[44ch]">{t("assistant.empty")}</Helper>
-                <div className="flex flex-wrap justify-center gap-8">{PROMPTS.map((k) => <button key={k} type="button" onClick={() => ask(t(k))} className="rounded-pill border-panel border-ink bg-transparent px-14 py-8 font-sans text-caption font-semibold text-ink transition-colors duration-hover ease-out hover:bg-ink-wash max-sm:min-h-44">{t(k)}</button>)}</div>
-              </div>)}
+    <div className="mx-auto w-full max-w-[820px] pb-[250px]">
+      <div className="mb-22 flex items-center justify-between gap-14">
+        <div className="flex items-center gap-12">
+          <Nirmaya state={mood} size={56} className="flex-none" />
+          <h1 className="m-0 font-serif text-h2 text-ink">{t("nav.assistant")}</h1>
+        </div>
+        <Button variant="ghost" onClick={reset}><Icon name="plus" size={14} />{t("assistant.new")}</Button>
+      </div>
+      <div aria-live="polite">
             <div className="flex flex-col gap-14">
               {turns.map((x, i) => (
                 <div key={i} className={cn("flex", x.role === "user" ? "justify-end" : "justify-start")}>
@@ -229,29 +332,15 @@ function Assistant() {
                 {live.length === 0 ? <p className="m-0 font-num text-micro uppercase tracking-micro text-dim">{t("assistant.thinking")}</p> : <StepList steps={live} live />}
               </div>)}
             <div ref={end} />
-          </div>
-          {error && <div className="px-22 pb-12"><ErrorNote message={error} /></div>}
-          <form onSubmit={(e) => { e.preventDefault(); ask(q); }} className="flex gap-10 border-t border-rule p-14">
-            <Input id="assistant-input" value={q} onChange={(e) => setQ(e.target.value)} maxLength={500} aria-label={t("assistant.input")} placeholder={t("assistant.input")} className="min-w-0 flex-1 py-10 text-body-s" />
-            <Button type="submit" disabled={busy || !q.trim()}>{t("assistant.send")}</Button>
-          </form>
-        </Panel>
-        <aside className="flex flex-col gap-14">
-          <Panel className="flex-row items-center gap-14"><Nirmaya state={mood} size={88} /><div><SectionLabel>{t("nav.assistant")}</SectionLabel><Helper className="mt-4">{t("assistant.role")}</Helper></div></Panel>
-          <Panel>
-            <SectionLabel>{t("assistant.context")}</SectionLabel>
-            <div className="mt-8 flex flex-wrap gap-8">
-              {!patient && !consult && <span className="font-sans text-caption text-dim-2">{t("assistant.context_none")}</span>}
-              {patient && <ContextChip label={t("assistant.ctx.patient")} onClear={() => dropContext("patient")} href={`/patients/${patient}`} />}
-              {consult && <ContextChip label={t("assistant.ctx.consult")} onClear={() => dropContext("consult")} href={`/consults/${consult}`} />}
-            </div>
-            <label className="mt-14 flex items-start gap-10 font-sans text-body-s text-ink">
-              <input type="checkbox" checked={web} onChange={(e) => setWeb(e.target.checked)} className="mt-2 h-18 w-18 accent-[var(--ink)]" />
-              <span>{t("assistant.web")}<span className="block text-caption text-dim-2">{t("assistant.web_help")}</span></span>
-            </label>
-          </Panel>
-          <div role="note" className="rounded-notice border-panel p-14 pr-18 text-caption leading-[1.45] sev-check">{t("assistant.rules")}</div>
-        </aside>
+      </div>
+      {error && <div className="mt-14"><ErrorNote message={error} /></div>}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-bg from-60% to-transparent px-44 pb-18 pt-40 lg:left-rail">
+        <div className="pointer-events-auto mx-auto flex w-full max-w-[820px] flex-col items-center gap-10">
+          {calm}
+          {context}
+          {bar("w-full")}
+          {options}
+        </div>
       </div>
     </div>
   );

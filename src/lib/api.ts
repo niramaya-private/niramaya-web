@@ -114,16 +114,35 @@ export async function openFile(path: string): Promise<void> {
   window.open(URL.createObjectURL(await res.blob()), "_blank");
 }
 
-/** POST a raw body (an audio chunk) with the session token. Errors arrive as ApiError like everything else. */
-export async function uploadRaw(path: string, body: Blob, retry = true): Promise<void> {
+/** Turn a failed response into an ApiError carrying the server's stable code. */
+async function failure(res: Response): Promise<ApiError> {
+  let e = { code: "UNKNOWN", message: "Something went wrong." };
+  try { e = (await res.json()).error ?? e; } catch { if (res.status >= 500) e = { code: "SERVER_UNREACHABLE", message: "The server is not responding." }; }
+  return new ApiError(e.code, e.message, res.status);
+}
+
+/** POST a raw body (an audio recording) with the session token and read the envelope's data. Errors arrive as ApiError like everything else. */
+export async function uploadRaw<T = void>(path: string, body: Blob, retry = true): Promise<T> {
   const t = tokenStore.get();
   let res: Response;
   try {
     res = await fetch(path, { method: "POST", body, headers: { "Content-Type": body.type || "application/octet-stream", ...(t ? { Authorization: `Bearer ${t.access}` } : {}) } });
   } catch { throw new ApiError("NETWORK_ERROR", "Cannot reach the server.", 0); }
-  if (res.ok) return;
-  let e = { code: "UNKNOWN", message: "Something went wrong." };
-  try { e = (await res.json()).error ?? e; } catch { if (res.status >= 500) e = { code: "SERVER_UNREACHABLE", message: "The server is not responding." }; }
-  if (res.status === 401 && e.code === "TOKEN_EXPIRED" && retry && (await refreshTokens())) return uploadRaw(path, body, false);
-  throw new ApiError(e.code, e.message, res.status);
+  if (res.ok) { try { return (await res.json()).data as T; } catch { return undefined as T; } }
+  const e = await failure(res);
+  if (res.status === 401 && e.code === "TOKEN_EXPIRED" && retry && (await refreshTokens())) return uploadRaw<T>(path, body, false);
+  throw e;
+}
+
+/** POST JSON and get a file back (the spoken answer). Errors arrive as ApiError. */
+export async function postForBlob(path: string, json: unknown, retry = true): Promise<Blob> {
+  const t = tokenStore.get();
+  let res: Response;
+  try {
+    res = await fetch(path, { method: "POST", body: JSON.stringify(json), headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t.access}` } : {}) } });
+  } catch { throw new ApiError("NETWORK_ERROR", "Cannot reach the server.", 0); }
+  if (res.ok) return res.blob();
+  const e = await failure(res);
+  if (res.status === 401 && e.code === "TOKEN_EXPIRED" && retry && (await refreshTokens())) return postForBlob(path, json, false);
+  throw e;
 }

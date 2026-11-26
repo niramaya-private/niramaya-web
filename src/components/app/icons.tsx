@@ -188,6 +188,15 @@ const PATHS = {
     </>
   ),
   chevronLeft: <path d="M14.5 6 8.5 12l6 6" />,
+  arrowUp: <path d="M12 19V5M6 11l6-6 6 6" />,
+  stop: <rect x="7" y="7" width="10" height="10" rx="2.2" />,
+  speaker: (
+    <>
+      <path d="M5 9.5h3l4.5-3.5v12L8 14.5H5z" />
+      <path d="M16 9.2a4 4 0 0 1 0 5.6M18.4 7a7.4 7.4 0 0 1 0 10" />
+    </>
+  ),
+  refresh: <path d="M19 12a7 7 0 1 1-2.1-5M19 5v4.5h-4.5" />,
 } as const;
 
 export type IconName = keyof typeof PATHS;
