@@ -12,10 +12,10 @@ import type { DictationStatus } from "@/lib/use-dictation";
  * (and Resume), the send button becomes Stop (end, transcribe and send at once) and a small x cancels without sending.
  * The level bar follows the real microphone through `--lvl` on `meter`, an ancestor of the bar.
  */
-export function AssistantBar({ value, onChange, onSend, busy, voice, onMic, onStop, onCancel, meter, replyLang, onReplyLang, simulated, inputRef, className }: {
+export function AssistantBar({ value, onChange, onSend, busy, voice, onMic, onStop, onCancel, meter, replyLang, onReplyLang, simulated, inputRef, className, hideLang = false }: {
   value: string; onChange: (v: string) => void; onSend: () => void; busy: boolean;
   voice: DictationStatus; onMic: () => void; onStop: () => void; onCancel: () => void; meter: React.MutableRefObject<HTMLElement | null>;
-  replyLang: string; onReplyLang: (h: string) => void; simulated: boolean; inputRef: React.RefObject<HTMLTextAreaElement>; className?: string;
+  replyLang: string; onReplyLang: (h: string) => void; simulated: boolean; inputRef: React.RefObject<HTMLTextAreaElement>; className?: string; hideLang?: boolean;
 }) {
   const { t } = useT();
   const field = inputRef;
@@ -50,9 +50,9 @@ export function AssistantBar({ value, onChange, onSend, busy, voice, onMic, onSt
 
         {simulated && !recording && !working && <span className="mb-10 inline-flex flex-none items-center rounded-pill border-hair border-dashed border-dim px-10 py-2 font-sans text-caption text-dim-2">{t("mic.simulated")}</span>}
 
-        {!recording && !working && (
+        {!recording && !working && !hideLang && (
           <div className="mb-4 hidden flex-none sm:block">
-            <Select aria-label={t("assistant.reply_lang")} title={t("assistant.reply_lang")} value={replyLang} onChange={(e) => onReplyLang(e.target.value)} className="w-[8.5rem] !border-transparent !bg-transparent py-6 pl-10 pr-30 text-caption font-medium text-ink hover:!bg-ink-wash">
+            <Select aria-label={t("assistant.reply_lang")} title={t("assistant.reply_lang")} value={replyLang} onChange={(e) => onReplyLang(e.target.value)} className="w-[8.5rem] !border-transparent !bg-transparent py-6 pl-10 pr-[30px] text-caption font-medium text-ink hover:!bg-ink-wash">
               <option value="auto">{t("assistant.lang_auto")}</option>
               {REPLY_LANGUAGES.map((h) => <option key={h} value={h}>{t(`lang.${h}`)}</option>)}
             </Select>

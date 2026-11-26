@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { LANGUAGES, useT, type Lang } from "@/i18n";
+import { useT } from "@/i18n";
 import type { User } from "@/lib/types";
 import { type AppRoute, ShortcutHint } from "@/components/app/shortcuts";
 import { NotificationsBell } from "@/components/app/NotificationsBell";
 import { Icon } from "@/components/app/icons";
 import { Mark } from "@/components/art/mark";
 import { AboutButton } from "./About";
+import { LanguageMenu } from "./LanguageMenu";
 import { RailLink } from "./RailLink";
 
 /**
@@ -43,7 +44,7 @@ export function Rail({
   /** The desktop rail carries the bell; the phone sheet does not, its top bar already does. */
   showBell?: boolean;
 }) {
-  const { t, lang, setLang } = useT();
+  const { t } = useT();
   const groups = Array.from(new Set(routes.map((r) => r.groupKey)));
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -109,7 +110,6 @@ export function Rail({
 
   const who = user.name ?? user.identifier;
   const initial = (who.trim()[0] ?? "?").toUpperCase();
-  const selectId = `lang-${onNavigate ? "sheet" : "rail"}`;
 
   return (
     <div
@@ -144,26 +144,6 @@ export function Rail({
       </nav>
 
       <div className="mt-auto flex flex-col gap-[clamp(10px,1.8vh,16px)] border-t-hair border-rule pt-[clamp(10px,1.8vh,16px)]">
-        <div>
-          <label htmlFor={selectId} className="rail-group-title block">
-            {t("nav.language")}
-          </label>
-          <span className="relative mt-6 block">
-            <select
-              id={selectId}
-              value={lang}
-              onChange={(e) => setLang(e.target.value as Lang)}
-              className="tap w-full appearance-none rounded-pill border-hair border-rule bg-transparent py-8 pl-12 pr-32 font-sans text-caption text-ink"
-            >
-              {Object.entries(LANGUAGES).map(([k, v]) => (
-                <option key={k} value={k} className="text-ink">
-                  {v}
-                </option>
-              ))}
-            </select>
-            <Icon name="chevronDown" size={14} className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 text-ink" />
-          </span>
-        </div>
         <div className="rounded-[18px] bg-[color-mix(in_srgb,var(--rail-wash)_55%,transparent)] p-14">
           <div className="flex items-center gap-12">
             <span
@@ -187,6 +167,7 @@ export function Rail({
             >
               {t("nav.signout")}
             </button>
+            <LanguageMenu />
             <AboutButton />
             <ShortcutHint variant="pill" className="max-[760px]:hidden" />
           </div>

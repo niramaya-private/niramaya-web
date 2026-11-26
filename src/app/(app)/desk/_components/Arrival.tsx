@@ -7,7 +7,7 @@ import { useT } from "@/i18n";
 import type { Allergy, Medication } from "@/lib/types";
 import { Button } from "@/components/ui";
 import { Icon } from "@/components/app/icons";
-import { isBloodThinner } from "@/components/RiskStrip";
+import { isBloodThinner } from "@/lib/risk";
 import { Avatar, Skeleton } from "@/components/app/primitives";
 
 /** What the desk knows about a patient who has just checked in: the scan event or the scan response. */
