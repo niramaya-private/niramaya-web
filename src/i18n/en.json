@@ -693,5 +693,6 @@
   "wrapup.follow_up": "Follow up",
   "wrapup.problem": "Problem",
   "wrapup.diagnosis": "Diagnosis",
-  "wrapup.medicines": "Medicines"
+  "wrapup.medicines": "Medicines",
+  "desk.device.note": "Shows the live connection to the clinic. The desk device will report itself here once it is paired."
 }

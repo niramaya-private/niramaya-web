@@ -89,7 +89,7 @@ function Rules() {
                     <div className="mt-6 flex flex-wrap items-center gap-6"><Badge tone="info">{t(`kb.kind.${r.kind}`)}</Badge>{!r.enabled && <Badge tone="unknown">{t("kb.off")}</Badge>}{r.tags.map((x) => <Badge key={x}>{x}</Badge>)}</div>
                   </div>
                   <div className="flex flex-wrap items-center gap-8">
-                    <label className="flex items-center gap-8 font-sans text-caption text-ink"><input type="checkbox" checked={r.enabled} onChange={() => toggle(r)} className="h-18 w-18 accent-[var(--ink)]" />{t("kb.enabled")}</label>
+                    <label className="flex items-center gap-8 font-sans text-caption text-ink max-sm:min-h-44"><input type="checkbox" checked={r.enabled} onChange={() => toggle(r)} className="h-18 w-18 accent-[var(--ink)]" />{t("kb.enabled")}</label>
                     <Button variant="ghost" onClick={() => { setSaveError(null); setDraft({ id: r.id, title: r.title, body: r.body, kind: r.kind, tags: r.tags.join(", "), enabled: r.enabled }); }}>{t("kb.edit")}</Button>
                     <Button variant="ghost" onClick={() => remove(r)}>{t("kb.delete")}</Button>
                   </div>

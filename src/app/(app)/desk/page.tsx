@@ -100,6 +100,7 @@ export default function Desk() {
         <Panel aria-label={t("desk.device")}>
           <PanelHeader title={t("desk.device")} />
           <DisplayFigure value={statusLabel} swash={online ? "guiltfree" : undefined} unknown={false} maxPx={52} minPx={24} />
+          <Helper className="mt-8">{t("desk.device.note")}</Helper>
         </Panel>
         <Panel aria-label={t("desk.appointments_today")}>
           <PanelHeader title={t("desk.appointments_today")} />
@@ -125,7 +126,7 @@ export default function Desk() {
                     sub={[w.age ? t("desk.age", { age: w.age }) : null, w.reason, t("desk.since", { time: hhmm(w.since) })].filter(Boolean).join(" · ")} />
                   <span className="flex flex-wrap justify-end gap-8 max-sm:col-span-full max-sm:justify-start">
                     <Button disabled={busy} onClick={() => startConsult(w.patient_id)}>{t("desk.start_consult")}</Button>
-                    <Link href={`/patients/${w.patient_id}`} className="inline-flex items-center rounded-pill border-panel border-ink px-14 py-8 font-sans text-caption font-semibold text-ink no-underline transition-colors duration-hover ease-out hover:bg-ink-wash">{t("desk.open_chart")}</Link>
+                    <Link href={`/patients/${w.patient_id}`} className="inline-flex items-center rounded-pill border-panel border-ink px-14 py-8 font-sans text-caption font-semibold text-ink no-underline transition-colors duration-hover ease-out hover:bg-ink-wash max-sm:min-h-44">{t("desk.open_chart")}</Link>
                   </span>
                 </Row>))}
             </div>)}

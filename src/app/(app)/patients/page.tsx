@@ -73,7 +73,7 @@ function Roster() {
         <Select aria-label={t("roster.sort")} value={sort} onChange={(e) => setParam("sort", e.target.value === "synced" ? null : e.target.value)} className="py-10 pl-14 pr-32 text-body-s">
           <option value="synced">{t("roster.sort.synced")}</option><option value="flags">{t("roster.sort.flags")}</option>
         </Select>
-        <label className="flex items-center gap-8 font-sans text-body-s text-ink">
+        <label className="flex items-center gap-8 font-sans text-body-s text-ink max-sm:min-h-44">
           <input type="checkbox" checked={flagged} onChange={(e) => setParam("flagged", e.target.checked ? "1" : null)} className="h-18 w-18 accent-[var(--ink)]" />{t("roster.only_flagged")}
         </label>
       </div>

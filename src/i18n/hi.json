@@ -693,5 +693,6 @@
   "wrapup.follow_up": "फ़ॉलो अप",
   "wrapup.problem": "समस्या",
   "wrapup.diagnosis": "निदान",
-  "wrapup.medicines": "दवाएँ"
+  "wrapup.medicines": "दवाएँ",
+  "desk.device.note": "क्लिनिक से लाइव कनेक्शन दिखाता है। डेस्क डिवाइस जुड़ने पर यहाँ अपनी स्थिति बताएगा।"
 }
