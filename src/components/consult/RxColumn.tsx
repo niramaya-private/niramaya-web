@@ -54,7 +54,7 @@ export function RxColumn({ data, edit, locked, confirmed, flags, busy, sending, 
                     {owned.has(`medicines:${medKey(m)}`) && <Badge tone="neutral">{t("lc.yours")}</Badge>}
                     <SourceChip seqs={m.source_seqs} onFocus={onFocus} />
                     {!locked && <button type="button" aria-expanded={isOpen} aria-label={t("consult.edit_meds")} title={t("consult.edit_meds")} onClick={() => toggle(i)}
-                      className="grid h-28 w-28 place-items-center rounded-pill border-panel border-rule text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"><Icon name={isOpen ? "chevronDown" : "chevronRight"} size={12} /></button>}
+                      className="grid h-26 w-26 place-items-center rounded-pill border-panel border-rule text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"><Icon name={isOpen ? "chevronDown" : "chevronRight"} size={12} /></button>}
                   </span>
                 </div>
                 {m.instructions && !isOpen && <p className="m-0 mt-4 font-sans text-caption text-dim-2">{m.instructions}</p>}

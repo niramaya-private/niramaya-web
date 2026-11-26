@@ -25,8 +25,8 @@ export function HistoryGlance({ h }: { h: HistoryGlanceData | null }) {
   const [open, setOpen] = useState(true);
   const none = <span className={cn(chip, "sev-not-checked")}><Icon name="unknown" size={11} />{t("risk.none_recorded")}</span>;
   return (
-    <section aria-label={t("lc.history")} className="rounded-panel border-hair border-rule bg-surface">
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center justify-between gap-12 rounded-panel px-18 py-12 text-left">
+    <section aria-label={t("lc.history")} className="border-b border-rule">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center justify-between gap-12 px-18 py-14 text-left">
         <span className="font-disp text-h5">{t("lc.history")}</span>
         <span className="inline-flex items-center gap-8 font-sans text-caption text-dim-2">
           {h && !open && `${h.allergies.length} ${t("chart.allergies").toLowerCase()}, ${h.medicines.length} ${t("lc.meds_short")}`}

@@ -20,7 +20,7 @@ const NEXT: Record<string, string> = { doctor: "patient", patient: "doctor", unk
  * A flipped line is never guessed again. Lines the doctor typed carry the speaker they chose.
  */
 export function TranscriptColumn({ segments, active, locked, focusSeq, status, meter, failed, hint, onHint, onAdd, onFlip }: {
-  segments: Segment[]; active: boolean; locked: boolean; focusSeq: number | null; status: RecorderStatus; meter: React.RefObject<HTMLSpanElement | null>; failed: string | null;
+  segments: Segment[]; active: boolean; locked: boolean; focusSeq: number | null; status: RecorderStatus; meter: React.RefObject<HTMLSpanElement>; failed: string | null;
   hint: string; onHint: (h: string) => void; onAdd: (text: string, speaker: string) => Promise<void>; onFlip: (seq: number, speaker: string) => void;
 }) {
   const { t } = useT();
@@ -82,11 +82,16 @@ export function TranscriptColumn({ segments, active, locked, focusSeq, status, m
         </ul>
       </div>
       {active && !locked && (
-        <form className="mt-12 flex flex-wrap gap-8 border-t border-rule pt-12" onSubmit={async (e) => { e.preventDefault(); setBusy(true); try { await onAdd(text, speaker); setText(""); } finally { setBusy(false); } }}>
-          <Select className="w-[7.5rem] py-8 pl-12 pr-28 text-body-s" value={speaker} onChange={(e) => setSpeaker(e.target.value)} aria-label={t("consult.speaker")}>
-            <option value="doctor">{t("consult.speaker.doctor")}</option><option value="patient">{t("consult.speaker.patient")}</option></Select>
-          <Input className="min-w-0 flex-1 basis-[8rem] py-8 text-body-s" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("consult.type_line")} aria-label={t("consult.type_line")} />
-          <Button type="submit" variant="ghost" disabled={busy || !text.trim()}>{t("consult.add_line")}</Button>
+        <form className="mt-12 flex flex-col gap-8 border-t border-rule pt-12" onSubmit={async (e) => { e.preventDefault(); setBusy(true); try { await onAdd(text, speaker); setText(""); } finally { setBusy(false); } }}>
+          <div className="flex items-center gap-8" role="group" aria-label={t("consult.speaker")}>
+            {(["doctor", "patient"] as const).map((sp) => (
+              <button key={sp} type="button" aria-pressed={speaker === sp} onClick={() => setSpeaker(sp)}
+                className={cn("rounded-pill border-panel border-ink px-12 py-4 font-num text-micro uppercase tracking-micro transition-colors duration-hover ease-out", speaker === sp ? "bg-ink text-bg" : "bg-transparent text-ink hover:bg-ink-wash")}>{t(`consult.speaker.${sp}`)}</button>))}
+          </div>
+          <div className="flex gap-8">
+            <Input className="min-w-0 flex-1 py-8 text-body-s" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("consult.type_line")} aria-label={t("consult.type_line")} />
+            <Button type="submit" variant="ghost" disabled={busy || !text.trim()}>{t("consult.add_line")}</Button>
+          </div>
         </form>)}
     </Card>
   );

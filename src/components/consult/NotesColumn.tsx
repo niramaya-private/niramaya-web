@@ -41,7 +41,7 @@ function ItemRow({ value, seqs, owned, locked, label, onChange, onRemove, onFocu
       </span>
       {!locked && (
         <button type="button" aria-label={t("lc.remove")} title={t("lc.remove")} onClick={onRemove}
-          className="mt-4 grid h-28 w-28 flex-none place-items-center rounded-pill border-panel border-rule text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"><Icon name="close" size={12} /></button>)}
+          className="mt-4 grid h-26 w-26 flex-none place-items-center rounded-pill border-panel border-rule text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"><Icon name="close" size={12} /></button>)}
     </li>
   );
 }
@@ -65,9 +65,9 @@ export function NotesColumn({ data, edit, locked, confirmed, flags, history, bus
   const empty = SECTIONS.every((s) => (data[s] ?? []).length === 0) && data.medicines.length === 0 && !(data.procedures ?? []).length;
   const set = (s: TextSection, fn: (xs: string[]) => string[]) => edit((d) => ({ ...d, [s]: fn(d[s] ?? []) }));
   return (
-    <div className="flex min-h-0 flex-col gap-14">
+    <div className="flex min-h-0 flex-col">
       <HistoryGlance h={history} />
-      <section className="rounded-panel border-hair border-rule bg-surface p-18">
+      <section className="p-18">
         <div className="mb-12 flex flex-wrap items-center justify-between gap-10">
           <h2 className="m-0 font-disp text-h4">{t("lc.notes")}</h2>
           <span className="flex flex-wrap items-center gap-8">
