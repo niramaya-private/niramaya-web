@@ -22,7 +22,7 @@ const TEMPLATES: { key: string; title: string; body: string }[] = [
   { key: "fever", title: "kb.tpl.fever.title", body: "kb.tpl.fever.body" },
   { key: "diabetic", title: "kb.tpl.diabetic.title", body: "kb.tpl.diabetic.body" },
 ];
-const list = (v: string | string[] | null | undefined) => (Array.isArray(v) ? v.join(", ") : v ?? "");
+const list = (v: string | string[] | null | undefined) => (Array.isArray(v) ? v.join("; ") : v ?? "");
 
 function Rules() {
   const { t, err } = useT();
@@ -147,11 +147,15 @@ function Cases() {
                   <span className="flex flex-wrap items-center gap-8"><Badge tone="draft"><Icon name="clock" size={11} />{t("kb.learned")}</Badge><span className="font-sans text-caption text-dim-2">{fmtDate(c.created_at, lang, { day: "numeric", month: "short", year: "numeric" })}</span></span>
                   <Button variant="ghost" onClick={() => remove(c)}>{t("kb.delete")}</Button>
                 </div>
-                <p className="m-0 mt-10 break-words font-sans text-body-s text-ink">{c.summary}</p>
-                <dl className="m-0 mt-10 grid gap-x-18 gap-y-4 font-sans text-caption sm:grid-cols-[auto_1fr]">
-                  {([["kb.case.problem", c.problem], ["kb.case.diagnosis", c.diagnosis], ["kb.case.medicines", c.medicines]] as const).filter(([, v]) => list(v)).map(([k, v]) => (
-                    <div key={k} className="contents"><dt className="text-dim-2">{t(k)}</dt><dd className="m-0 break-words text-ink">{list(v)}</dd></div>))}
-                </dl>
+                {(() => {
+                  const sm = typeof c.summary === "object" && c.summary ? c.summary : null;
+                  const rows = sm ? ([["kb.case.problem", sm.problem], ["kb.case.diagnosis", sm.diagnosis], ["kb.case.medicines", sm.medicines], ["kb.case.advice", sm.advice], ["kb.case.follow_up", sm.follow_up]] as const).filter(([, v]) => list(v)) : [];
+                  return rows.length > 0 ? (
+                    <dl className="m-0 mt-10 grid gap-x-18 gap-y-6 font-sans text-body-s sm:grid-cols-[auto_1fr]">
+                      {rows.map(([k, v]) => (<div key={k} className="contents"><dt className="text-dim-2">{t(k)}</dt><dd className="m-0 break-words text-ink">{list(v)}</dd></div>))}
+                    </dl>
+                  ) : <p className="m-0 mt-10 break-words font-sans text-body-s text-ink">{typeof c.summary === "string" ? c.summary : c.text}</p>;
+                })()}
               </Panel>
             </li>))}
         </ul>)}
