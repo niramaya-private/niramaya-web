@@ -266,7 +266,7 @@ function Assistant() {
   const inChat = turns.length > 0 || busy;
   const visibleHistory = recent.filter((c) => !pendingIds.includes(c.id));
   const topBar = (
-    <div className={cn("mx-auto mb-22 flex w-full items-center justify-between gap-14", inChat ? "max-w-[820px]" : "max-w-[1100px]")}>
+    <div className={cn("mx-auto mb-22 flex w-full items-center justify-between gap-14", inChat && "max-w-[820px]")}>
       <button ref={historyBtn} type="button" onClick={() => setHistoryOpen(true)}
         className="inline-flex items-center gap-8 rounded-pill border-hair border-line bg-surface px-[16px] py-8 font-sans text-caption font-semibold text-ink transition-colors duration-hover ease-out hover:bg-ink-wash">
         <Icon name="clock" size={14} />{t("assistant.history")}
@@ -282,7 +282,7 @@ function Assistant() {
       <>
       {topBar}
       <div className="mx-auto flex min-h-[calc(100vh-270px)] w-full max-w-[820px] flex-col items-center justify-center pb-44 text-center">
-        <Nirmaya state={mood} size={128} />
+        <Nirmaya state={mood} size={168} />
         <h1 className="m-0 mt-14 font-serif text-[clamp(32px,3vw,46px)] font-medium text-ink">{named ? t("assistant.greet", { name: named }) : t("assistant.greet_plain")}</h1>
         <p className="m-0 mt-8 max-w-[52ch] font-sans text-body text-dim-2">{t("assistant.role")}</p>
         {bar("mt-32 w-full max-w-[760px] text-left")}

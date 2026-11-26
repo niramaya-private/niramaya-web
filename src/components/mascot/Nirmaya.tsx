@@ -147,9 +147,10 @@ function step(e: Engine, now: number, still: boolean) {
 }
 
 // colours
-// The mascot is drawn on a canvas, so its palette is named here: the landing page greens, mint and paper.
-const BODY = ["#1E9C84", "#62EBB3", "#E6F2EC"];
-const EYES = "#04211D";
+// The mascot is drawn on a canvas, so its palette is named here: the landing page greens, mint, paper and saffron.
+interface Look { body: [string, string, string]; rim: string; eye: string; glow: string; ring: string; ringGlow: string; accent: string; blush: string; gloss: number }
+/** Deep pine body with a mint rim light and a glossy highlight, warm paper eyes that glow, a mint orbit, a saffron cross. */
+const LOOK: Look = { body: ["#0F5A4E", "#09403A", "#052420"], rim: "#62EBB3", eye: "#F6F5EF", glow: "#F6F5EF", ring: "#B9F5DB", ringGlow: "#62EBB3", accent: "#F2B84B", blush: "rgba(255,138,101,0.55)", gloss: 0.28 };
 
 function bodyPts(cx: number, cy: number, R: number, sq: number, t: number) {
   const out: [number, number][] = [];
@@ -182,7 +183,7 @@ function rrect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
 
 function drawEye(ctx: CanvasRenderingContext2D, expr: Expr, side: number, x: number, y: number, w: number, h: number, fore: number, blink: number, lean: number) {
   const W = w * fore;
-  ctx.fillStyle = EYES; ctx.strokeStyle = EYES;
+  ctx.fillStyle = LOOK.eye; ctx.strokeStyle = LOOK.eye;
   const rot = (deg: number, draw: () => void) => {
     ctx.save(); ctx.translate(x, y); ctx.rotate((deg * Math.PI) / 180); ctx.translate(-x, -y); draw(); ctx.restore();
   };
@@ -216,7 +217,6 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
   const sq = e.squash.v * 0.06;
   const tiltDeg = e.tilt.v;
   const mark = light ? "#0C4A41" : "#E9F6F0";
-  const ringCol = light ? "#0C4A41" : "#B9F5DB";
 
   const pts = bodyPts(cx, cy, R, sq, e.t);
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
@@ -225,7 +225,7 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
   const dx = Math.cos(ang) * 0.5, dy = Math.sin(ang) * 0.5;
   const grad = (ox: number, oy: number, w: number, h: number) => {
     const g = ctx.createLinearGradient(ox + (0.5 - dx) * w, oy + (0.5 - dy) * h, ox + (0.5 + dx) * w, oy + (0.5 + dy) * h);
-    g.addColorStop(0, BODY[0]); g.addColorStop(0.5, BODY[1]); g.addColorStop(1, BODY[2]);
+    g.addColorStop(0, LOOK.body[0]); g.addColorStop(0.5, LOOK.body[1]); g.addColorStop(1, LOOK.body[2]);
     return g;
   };
   const tiltAbout = () => { ctx.translate(cx, cy + R); ctx.rotate((tiltDeg * Math.PI) / 180); ctx.translate(-cx, -(cy + R)); };
@@ -241,7 +241,7 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
       ctx.bezierCurveTo(-wid, -len * 0.7, -wid * 0.4, -len, 0, -len);
       ctx.bezierCurveTo(wid * 0.4, -len, wid, -len * 0.7, wid, 0); ctx.closePath();
       ctx.fillStyle = grad(-wid, -len, wid * 2, Math.max(len, 0.01)); ctx.fill();
-      ctx.globalAlpha = 0.35; ctx.fillStyle = EYES;
+      ctx.globalAlpha = 0.35; ctx.fillStyle = LOOK.body[2];
       ctx.beginPath(); ctx.moveTo(-wid * 0.5, -len * 0.1);
       ctx.bezierCurveTo(-wid * 0.5, -len * 0.6, -wid * 0.2, -len * 0.8, 0, -len * 0.8);
       ctx.bezierCurveTo(wid * 0.2, -len * 0.8, wid * 0.5, -len * 0.6, wid * 0.5, -len * 0.1); ctx.closePath(); ctx.fill();
@@ -257,17 +257,47 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
     ctx.save();
     ctx.translate(cx, rcy); ctx.rotate(rAng);
     if (clipFront) { ctx.beginPath(); ctx.rect(-R * 4, 0, R * 8, R * 4); ctx.clip(); }
-    ctx.strokeStyle = ringCol; ctx.lineWidth = R * 0.075; ctx.lineCap = "round";
+    ctx.strokeStyle = LOOK.ring; ctx.lineWidth = R * 0.075; ctx.lineCap = "round";
+    ctx.shadowColor = LOOK.ringGlow; ctx.shadowBlur = R * (clipFront ? 0.3 : 0.16);
+    ctx.globalAlpha = clipFront ? 1 : 0.55;
     const a0 = e.ringPhase * Math.PI * 2;
     const span = (1 - P.ringGap) * Math.PI * 2;
     ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, a0, a0 + span); ctx.stroke();
     ctx.restore();
   };
+  // contact shadow on paper, a mint glow on pine: it shrinks as the body floats up
+  {
+    const lift = Math.max(0, -(e.float + e.lift.v * 0.9)) / 40;
+    const gy2 = cy + R * 1.2 * (1 - sq), gr = R * (1.05 - lift * 0.35);
+    const g = ctx.createRadialGradient(cx, gy2, 0, cx, gy2, gr);
+    g.addColorStop(0, light ? "rgba(4,33,29,0.28)" : "rgba(98,235,179,0.4)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.save(); ctx.translate(cx, gy2); ctx.scale(1, 0.22); ctx.translate(-cx, -gy2); ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, gy2, gr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
   ringPath(false);
 
   // body
   ctx.save(); tiltAbout();
   smooth(ctx, pts); ctx.fillStyle = grad(bx, by, bw, bh); ctx.fill();
+  // a soft rim light on the upper left, a faint bounce on the lower right, and a glossy highlight
+  ctx.save(); smooth(ctx, pts); ctx.clip();
+  const rim = ctx.createLinearGradient(bx, by, bx + bw * 0.75, by + bh * 0.75);
+  rim.addColorStop(0, LOOK.rim); rim.addColorStop(0.5, "rgba(0,0,0,0)");
+  ctx.strokeStyle = rim; ctx.lineWidth = R * 0.16; ctx.globalAlpha = 0.85; smooth(ctx, pts); ctx.stroke();
+  const bounce = ctx.createLinearGradient(bx + bw, by + bh, bx + bw * 0.3, by + bh * 0.3);
+  bounce.addColorStop(0, LOOK.rim); bounce.addColorStop(0.35, "rgba(0,0,0,0)");
+  ctx.strokeStyle = bounce; ctx.lineWidth = R * 0.1; ctx.globalAlpha = 0.28; smooth(ctx, pts); ctx.stroke();
+  ctx.globalAlpha = 1;
+  const gl = ctx.createRadialGradient(cx - R * 0.42, cy - R * 0.55, 0, cx - R * 0.42, cy - R * 0.55, R * 0.62);
+  gl.addColorStop(0, `rgba(255,255,255,${LOOK.gloss})`); gl.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.save(); ctx.translate(cx - R * 0.42, cy - R * 0.55); ctx.scale(1.25, 0.8); ctx.translate(-(cx - R * 0.42), -(cy - R * 0.55));
+  ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx - R * 0.42, cy - R * 0.55, R * 0.62, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.restore();
+  // a tiny cross, the clinic's mark, on the forehead
+  ctx.fillStyle = LOOK.accent; ctx.globalAlpha = 0.95;
+  { const ax = cx + R * 0.5, ay = cy - R * 0.62, a = R * 0.07, b = R * 0.022;
+    rrect(ctx, ax - a, ay - b, a * 2, b * 2, b); ctx.fill(); rrect(ctx, ax - b, ay - a, b * 2, a * 2, b); ctx.fill(); }
+  ctx.globalAlpha = 1;
   ctx.restore();
 
   // face, clipped to the body
@@ -276,11 +306,12 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
   const gx = Math.max(-1, Math.min(1, e.gx.v)), gy = Math.max(-1, Math.min(1, e.gy.v));
   const ex = gx * R * 0.48, ey = gy * R * 0.42 - R * 0.08;
   const spacing = R * 0.34 * (1 - Math.abs(gx) * 0.18) * (1 - 0.06 * P.focus);
-  const ew = R * 0.16, eh = R * 0.36 * (1 + e.eyeBob.v * 0.18) * (1 + 0.1 * P.focus);
+  const ew = R * 0.185, eh = R * 0.4 * (1 + e.eyeBob.v * 0.18) * (1 + 0.1 * P.focus);
   const eyeY = cy + ey - e.eyeBob.v * R * 0.06;
   const fore = (s: number) => Math.min(1, Math.max(0.35, 1 - Math.pow(Math.abs((ex + s * spacing) / R), 2.2) * 0.55));
   const pairs: [Expr, number][] = e.exprMix < 1 && e.prevExpr !== e.expr ? [[e.prevExpr, 1 - e.exprMix], [e.expr, e.exprMix]] : [[e.expr, 1]];
   const winking = e.quirk === "wink";
+  ctx.shadowColor = LOOK.glow; ctx.shadowBlur = R * 0.22;
   for (const [ex2, wgt] of pairs) {
     ctx.globalAlpha = wgt;
     for (const s of [-1, 1]) {
@@ -288,14 +319,14 @@ function draw(ctx: CanvasRenderingContext2D, e: Engine, side: number, light: boo
       drawEye(ctx, kind, s, cx + ex + s * spacing, eyeY, ew, eh, fore(s), e.blink, gx * 10);
     }
   }
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
   // blush when happy, soft brows when focused
   if (e.expr === "happy") {
-    ctx.fillStyle = "rgba(255,138,101,0.45)";
+    ctx.fillStyle = LOOK.blush;
     for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(cx + ex + s * spacing * 1.25, eyeY + eh * 0.75, ew * 0.9, ew * 0.4, 0, 0, Math.PI * 2); ctx.fill(); }
   }
   if (P.focus > 0.05 && !["happy", "sleepy"].includes(e.expr)) {
-    ctx.strokeStyle = EYES; ctx.globalAlpha = 0.9 * Math.min(1, P.focus); ctx.lineWidth = R * 0.045; ctx.lineCap = "round";
+    ctx.strokeStyle = LOOK.eye; ctx.globalAlpha = 0.9 * Math.min(1, P.focus); ctx.lineWidth = R * 0.045; ctx.lineCap = "round";
     for (const s of [-1, 1]) {
       const px = cx + ex + s * spacing, by2 = eyeY - eh * 0.62 - R * (0.05 + 0.05 * P.focus), bw2 = ew * 1.25;
       ctx.beginPath(); ctx.moveTo(px - bw2, by2 + (s > 0 ? -R * 0.025 : R * 0.02));
