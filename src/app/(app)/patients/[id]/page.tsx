@@ -13,13 +13,15 @@ import { Icon } from "@/components/app/icons";
 import { Helper } from "@/components/app/primitives";
 import { cn } from "@/lib/utils";
 import { RiskStrip } from "@/components/RiskStrip";
+import { MessagesList, MonitoringTab } from "@/components/MonitoringTab";
+import { SendUpdateModal } from "@/components/SendUpdate";
 
 interface Chart {
   profile: PatientProfile; allergies: Allergy[]; conditions: Condition[]; meds: Medication[];
   vitals: VitalSummary[]; labs: Lab[]; docs: Doc[]; rxs: Rx[]; areas: BodyArea[]; care: CareItem[]; visits: VisitSummary[];
 }
 
-const TABS = ["overview", "medicines", "results", "visits", "documents", "careplan"] as const;
+const TABS = ["overview", "medicines", "results", "visits", "documents", "careplan", "monitoring"] as const;
 type Tab = (typeof TABS)[number];
 
 function age(dob: string | null): number | null {
@@ -37,6 +39,8 @@ export default function PatientPage() {
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("overview");
+  const [sending, setSending] = useState(false);
+  const [msgKey, setMsgKey] = useState(0);
 
   const load = useCallback(async () => {
     setError(null);
@@ -74,6 +78,11 @@ export default function PatientPage() {
   const none = <Helper>{t("common.none")}</Helper>;
   const list = "m-0 list-none p-0";
   const tabNode: Record<Tab, React.ReactNode> = {
+    monitoring: (
+      <div className="flex flex-col gap-22">
+        <MonitoringTab patientId={id} />
+        <MessagesList patientId={id} refreshKey={msgKey} />
+      </div>),
     overview: (
       <div className="flex flex-col gap-22">
         <BriefCard patientId={id} />
@@ -177,12 +186,14 @@ export default function PatientPage() {
           <h1 className="m-0 font-disp text-h2 leading-[1.05] tracking-disp sm:text-h1">{p.name ?? "?"}</h1>
           <p className="m-0 mt-8 font-num text-micro uppercase tracking-micro text-dim">{[a !== null ? t("chart.age", { age: a }) : null, p.sex, p.blood_group].filter(Boolean).join(" · ")}</p>
         </div>
+        <div className="flex flex-wrap gap-10"><Button variant="ghost" onClick={() => setSending(true)}>{t("update.action")}</Button>
         <Button onClick={async () => {
           setActionError(null);
           try { const { data } = await api<{ id: string }>("/api/consults", { body: { patient_id: id } }); router.push(`/consults/${data.id}`); }
           catch (x) { setActionError(err(x)); }
-        }}>{t("chart.start_consult")}</Button>
+        }}>{t("chart.start_consult")}</Button></div>
       </div>
+      <SendUpdateModal open={sending} patientId={id} patientName={p.name} onClose={() => setSending(false)} onSent={() => { setMsgKey((k) => k + 1); setTab("monitoring"); }} />
       {actionError && <div className="mb-22"><ErrorNote message={actionError} /></div>}
       <div role="tablist" aria-label={p.name ?? ""} className="mb-22 flex gap-6 overflow-x-auto rounded-pill border-panel border-ink p-2 sm:inline-flex">
         {TABS.map((x) => (

@@ -577,5 +577,16 @@
   "update.field_body": "संदेश",
   "update.send": "अपडेट भेजें",
   "update.sending": "भेजा जा रहा है",
-  "update.sent": "{name} को अपडेट भेजा गया।"
+  "update.sent": "{name} को अपडेट भेजा गया।",
+  "chart.tab.monitoring": "निगरानी",
+  "monitor.empty": "अभी कोई डिवाइस डेटा नहीं। मरीज़ का फ़ोन Apple Health सिंक करने पर यहाँ दिखेगा।",
+  "monitor.note": "मरीज़ के जुड़े डिवाइस से चौदह दिन। यह डिवाइस ने जो बताया वही है, यहाँ कोई निर्णय नहीं।",
+  "monitor.source": "स्रोत: {source}",
+  "monitor.no_readings": "14 दिनों में कोई रीडिंग नहीं।",
+  "monitor.range": "{min} से {max}",
+  "monitor.synced": "आख़िरी सिंक {when}",
+  "messages.title": "आपके भेजे अपडेट",
+  "messages.empty": "आपने इस मरीज़ को अभी कोई अपडेट नहीं भेजा।",
+  "messages.status.sent": "भेजा गया",
+  "messages.status.read": "पढ़ा गया"
 }

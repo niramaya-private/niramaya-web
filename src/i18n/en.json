@@ -577,5 +577,16 @@
   "update.field_body": "Message",
   "update.send": "Send update",
   "update.sending": "Sending",
-  "update.sent": "Update sent to {name}."
+  "update.sent": "Update sent to {name}.",
+  "chart.tab.monitoring": "Monitoring",
+  "monitor.empty": "No device data yet. It appears here after the patient's phone syncs Apple Health.",
+  "monitor.note": "Fourteen days from the patient's connected devices. This is what the device reported, nothing is judged here.",
+  "monitor.source": "Source: {source}",
+  "monitor.no_readings": "No readings in 14 days.",
+  "monitor.range": "{min} to {max}",
+  "monitor.synced": "Last synced {when}",
+  "messages.title": "Updates you sent",
+  "messages.empty": "You have not sent this patient an update yet.",
+  "messages.status.sent": "Sent",
+  "messages.status.read": "Read"
 }
