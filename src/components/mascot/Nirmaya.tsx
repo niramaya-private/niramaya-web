@@ -7,8 +7,7 @@ import { useEffect, useRef } from "react";
  *
  * A line for line port of the iOS mascot (NirmayaMascotEngine.swift and NirmayaMascotView.swift): same body,
  * ring, eyes, expressions, springs, blinks, quirks, gaze and easing, so a state looks and moves the same on the
- * web and on the phone. Only two things differ on purpose: the web is flat 2D (a solid body colour instead of the
- * gradient, no soft puffs, no glow) and there is no blush or mic badge.
+ * web and on the phone. The web keeps its own flat palette (mint body, pine eyes, saffron ring), has no gradient, glow, blush or mic badge, and the sleep puffs are flat discs.
  *
  * States: idle, listening, thinking (working is the same), speaking, concerned (iOS "needs you": bubble and ping),
  * error, done (iOS "sent": happy hop, ring flip and sparkles once) and sleeping (iOS idle after 14 s, forced).
@@ -382,11 +381,11 @@ class Engine {
 
 // ---------------------------------------------------------------- drawing
 
-/** The one look. Flat: the iOS body gradient (D9708F, F0A3A8, FCE4CA) is drawn as its middle stop. */
-const BODY = "#F0A3A8";
-const EYES = "#1A1A1A";
-const RING_DARK_STAGE = "#E6E0D1";
-const RING_LIGHT_STAGE = "#2F4B63";
+/** The approved web look, flat: a mint body, deep pine eyes and brows, a solid saffron ring on any background. */
+const BODY = "#6BE3B2";
+const EYES = "#07342E";
+const RING_DARK_STAGE = "#E0A030";
+const RING_LIGHT_STAGE = "#E0A030";
 const PING_BLUE = "#4D8DFF";
 const BUBBLE_BLUE = "#3D7FF0";
 const MOUTH = "#0D1620";
@@ -482,16 +481,11 @@ function tracePart(ctx: CanvasRenderingContext2D, s: { pts: [number, number][]; 
   ctx.lineTo(x1, y1);
 }
 
-function mix(a: string, b: string, k: number) {
-  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
-  return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * k)).join(",")})`;
-}
-
 function draw(ctx: CanvasRenderingContext2D, f: Frame, side: number, light: boolean) {
   const S = side;
   ctx.clearRect(0, 0, S, S);
   const R = (S / CANVAS_SCALE) * R_SHARE, u = R / 46.3;
-  const markColor = light ? "#2F4B63" : "#E9EBEF";
+  const markColor = light ? "#0C4A41" : "#E9F6F0";
   const smokeColor = light ? "#7D8FA0" : "#C9D3DD";
   const ringBase = light ? RING_LIGHT_STAGE : RING_DARK_STAGE;
   const cx = S / 2, cy = S / 2 + (f.float + f.lift * 0.9) * u;
@@ -519,7 +513,7 @@ function draw(ctx: CanvasRenderingContext2D, f: Frame, side: number, light: bool
       ctx.bezierCurveTo(-wid, -len * 0.7, -wid * 0.4, -len, 0, -len);
       ctx.bezierCurveTo(wid * 0.4, -len, wid, -len * 0.7, wid, 0); ctx.closePath();
       ctx.fillStyle = BODY; ctx.fill();
-      ctx.globalAlpha = 0.35; ctx.fillStyle = EYES;
+      ctx.globalAlpha = 0.25; ctx.fillStyle = EYES;
       ctx.beginPath(); ctx.moveTo(-wid * 0.5, -len * 0.1);
       ctx.bezierCurveTo(-wid * 0.5, -len * 0.6, -wid * 0.2, -len * 0.8, 0, -len * 0.8);
       ctx.bezierCurveTo(wid * 0.2, -len * 0.8, wid * 0.5, -len * 0.6, wid * 0.5, -len * 0.1); ctx.closePath(); ctx.fill();
@@ -560,8 +554,7 @@ function draw(ctx: CanvasRenderingContext2D, f: Frame, side: number, light: bool
   ctx.globalAlpha = 1;
 
   // the ring, in front of the body; the half behind the body is hidden where the body covers it
-  const needMix = clamp(f.needA * 0.55 + f.needA * (1 - f.ping) * 0.45, 0, 1);
-  const ringColor = needMix > 0.001 ? mix(ringBase, PING_BLUE, needMix) : ringBase;
+  const ringColor = ringBase; // stays solid saffron; only the ping ripple turns blue
   const rx = R * f.ringRx * (1 + f.listen * 0.14);
   const ryRaw = R * f.ringRy * (1 + f.listen * 0.5) * (1 + f.eyeBob * 0.35) * Math.cos(f.flip * 2 * Math.PI);
   const ry = Math.max(Math.abs(ryRaw), 0.5);
@@ -606,7 +599,7 @@ function draw(ctx: CanvasRenderingContext2D, f: Frame, side: number, light: bool
   // sparkles after done
   for (const s of f.sparks) {
     const d = R * 1.1 + s.distance * 0.9 * u;
-    ctx.globalAlpha = s.life; ctx.fillStyle = markColor;
+    ctx.globalAlpha = s.life; ctx.fillStyle = RING_DARK_STAGE;
     ctx.beginPath(); ctx.arc(cx + Math.cos(s.angle) * d, cy + Math.sin(s.angle) * d, R * 0.05 * s.life, 0, Math.PI * 2); ctx.fill();
   }
   ctx.globalAlpha = 1;
