@@ -8,8 +8,8 @@ import { Icon } from "@/components/app/icons";
 import { Modal } from "@/components/app/primitives";
 import type { Arrival } from "./Arrival";
 
-/** A Niramaya code starts with NQ: (short form) or niramaya:patient: (the older form). The API decides everything else. */
-const looksLikeOurs = (code: string) => /^(NQ:|niramaya:patient:)/.test(code.trim());
+/** A Niramaya code starts with NP1: (current, 14 characters), NQ: or niramaya:patient: (older forms). The API decides everything else. */
+const looksLikeOurs = (code: string) => /^(NP1:|NQ:|niramaya:patient:)/i.test(code.trim());
 const RESCAN_MS = 2600;
 
 type Phase = "starting" | "scanning" | "nocamera" | "denied" | "failed" | "sending" | "success";

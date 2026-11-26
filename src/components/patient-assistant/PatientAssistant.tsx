@@ -63,8 +63,8 @@ export function PatientAssistant({ patientId }: { patientId: string | null }) {
     <>
       {!open && (
         <button type="button" onClick={() => setOpen(true)} aria-label={t("pa.open")} title={t("pa.open")}
-          className="fixed bottom-24 right-24 z-30 grid h-[68px] w-[68px] place-items-center rounded-pill border-hair border-rule bg-surface shadow-[0_14px_34px_-14px_rgb(4_33_29/0.5)] transition-transform duration-hover ease-out hover:-translate-y-[2px]">
-          <Nirmaya state={mood} size={60} />
+          className="fixed bottom-24 right-24 z-30 grid h-[76px] w-[76px] place-items-center rounded-pill bg-transparent transition-transform duration-hover ease-out hover:-translate-y-[2px]">
+          <Nirmaya state={mood} size={76} />
         </button>)}
       {open && (
         <section aria-label={t("pa.title")} className="arrive-in fixed bottom-24 right-24 z-30 flex h-[min(640px,calc(100vh-48px))] w-[420px] max-w-[calc(100vw-48px)] flex-col overflow-hidden rounded-[24px] border-hair border-rule bg-surface shadow-[0_28px_70px_-24px_rgb(4_33_29/0.5)]">
@@ -81,9 +81,8 @@ export function PatientAssistant({ patientId }: { patientId: string | null }) {
 
           {voiceMode ? (
             <div ref={(el) => { voice.meter.current = el; }} className="flex min-h-0 flex-1 flex-col items-center justify-center gap-18 px-22 text-center">
-              <button type="button" onClick={() => speech.stop()} disabled={!speech.speaking} aria-label={t("assistant.aloud_stop")} className="relative grid h-[240px] w-[240px] place-items-center bg-transparent disabled:cursor-default">
-                <span aria-hidden className="absolute inset-[18px] rounded-pill border-[3px] border-mint [transform:scale(calc(1+var(--lvl,0)*0.28))] opacity-70" style={{ transition: "transform 90ms linear" }} />
-                <Nirmaya state={mood} size={220} className="relative" />
+              <button type="button" onClick={() => speech.stop()} disabled={!speech.speaking} aria-label={t("assistant.aloud_stop")} className="grid h-[240px] w-[240px] place-items-center bg-transparent disabled:cursor-default">
+                <span className="block [transform:scale(calc(1+var(--lvl,0)*0.1))]" style={{ transition: "transform 90ms linear" }}><Nirmaya state={mood} size={220} /></span>
               </button>
               <p role="status" className="m-0 font-sans text-caption font-medium text-dim-2">{word}</p>
               <div className="flex items-center gap-12">
