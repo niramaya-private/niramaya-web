@@ -4,23 +4,36 @@ import { useT } from "@/i18n";
 import { fmtDate, timeAgo } from "@/lib/format";
 import type { MonitoringSeries } from "@/lib/types";
 import { Badge } from "@/components/ui";
-import { Helper, Panel, Skeleton } from "@/components/app/primitives";
-import { loadSeries } from "../../_components/series";
+import { Helper, Panel, PillTabs, Skeleton } from "@/components/app/primitives";
+import { loadSeries, loadSeriesRange } from "../../_components/series";
 import { TrendChart } from "./charts";
 
 const ORDER = ["heart_rate", "blood_pressure", "blood_glucose", "steps", "sleep_hours"];
 const OUT = (f?: string) => !!f && f !== "normal" && f !== "unknown";
 
-/** Fourteen days of every reading the patient's devices sent, one flat chart each. */
+const RANGES = [14, 30, 90, 365] as const;
+type Range = (typeof RANGES)[number];
+
+/** Every reading the patient's devices sent in the chosen range (14 days to a year), one flat chart each. */
 export function MonitoringPanel({ id }: { id: string }) {
   const { t, lang } = useT();
+  const [days, setDays] = useState<Range>(14);
   const [series, setSeries] = useState<MonitoringSeries[] | null>(null);
-  useEffect(() => { loadSeries(id).then(setSeries).catch(() => setSeries([])); }, [id]);
-  if (!series) return <div className="grid grid-cols-2 gap-24">{[0, 1].map((i) => <Skeleton key={i} className="h-card w-full rounded-panel" />)}</div>;
-  if (series.length === 0) return <Panel><Helper>{t("monitor.no_readings")}</Helper></Panel>;
+  useEffect(() => {
+    let live = true;
+    setSeries(null);
+    loadSeriesRange(id, days).then((s) => { if (live) setSeries(s); }).catch(() => { if (live) setSeries([]); });
+    return () => { live = false; };
+  }, [id, days]);
+  const switcher = (
+    <div className="mb-16"><PillTabs label={t("monitor.range")} value={String(days)} onChange={(v) => setDays(Number(v) as Range)} items={RANGES.map((r) => ({ value: String(r), label: t(`monitor.range.d${r}`) }))} /></div>
+  );
+  if (!series) return <div>{switcher}<div className="grid grid-cols-2 gap-24">{[0, 1].map((i) => <Skeleton key={i} className="h-card w-full rounded-panel" />)}</div></div>;
+  if (series.length === 0) return <div>{switcher}<Panel><Helper>{t("monitor.no_readings")}</Helper></Panel></div>;
   const sorted = [...series].sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type));
   return (
     <div>
+      {switcher}
       <p className="m-0 mb-16 flex flex-wrap items-center gap-16 font-sans text-caption text-dim-2">
         <span className="inline-flex items-center gap-8"><span aria-hidden className="block h-12 w-24 rounded-xs bg-[color-mix(in_srgb,var(--mint)_25%,transparent)]" />{t("pc.band")}</span>
         <span className="inline-flex items-center gap-8"><span aria-hidden className="block h-8 w-8 rounded-pill bg-[var(--caution)]" />{t("pc.out_of_range")}</span>
