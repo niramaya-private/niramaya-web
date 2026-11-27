@@ -8,6 +8,7 @@ import { Badge, Button, FlagBadge, StateBadge } from "@/components/ui";
 import { Icon } from "@/components/app/icons";
 import { FilterChip, Helper, Panel } from "@/components/app/primitives";
 import { RangeBar } from "./charts";
+import { VisitSummaryModal } from "./VisitSummaryModal";
 
 const SECTIONS = ["results", "prescriptions", "visits", "documents"] as const;
 type Section = (typeof SECTIONS)[number];
@@ -19,6 +20,7 @@ export function RecordsTab({ labs, rxs, visits, docs, review, onError }: {
 }) {
   const { t } = useT();
   const [sec, setSec] = useState<Section>("results");
+  const [summaryRx, setSummaryRx] = useState<{ id: string; number: string | null } | null>(null);
   const counts: Record<Section, number> = { results: labs.length, prescriptions: rxs.length, visits: visits.length, documents: docs.length };
   return (
     <div>
@@ -40,7 +42,8 @@ export function RecordsTab({ labs, rxs, visits, docs, review, onError }: {
             <li key={r.id} className={row}>
               <span className="min-w-0"><span className="font-semibold text-ink">{r.number ?? "–"}</span><span className="block truncate text-caption text-dim-2">{r.items.filter((i) => i.action === "start").map((i) => i.name).join(", ")}</span></span>
               <span className="flex items-center gap-8"><Badge tone={r.status === "signed" ? "confirmed" : r.status === "voided" ? "danger" : "draft"}>{t(`rx.status.${r.status}`)}</Badge>
-                {r.status !== "draft" && <Button variant="ghost" onClick={() => openFile(`/api/prescriptions/${r.id}/pdf`).catch(onError)}>{t("chart.open_pdf")}</Button>}</span>
+                {r.status !== "draft" && <Button variant="ghost" onClick={() => openFile(`/api/prescriptions/${r.id}/pdf`).catch(onError)}>{t("chart.open_pdf")}</Button>}
+                {r.status === "signed" && <Button variant="ghost" onClick={() => setSummaryRx({ id: r.id, number: r.number })}>{t("care.summary.open")}</Button>}</span>
             </li>))}</ul>))}
         {sec === "visits" && (visits.length === 0 ? <Helper>{t("chart.visits_empty")}</Helper> : (
           <div className="flex flex-col gap-16">{visits.map((v) => (
@@ -55,6 +58,7 @@ export function RecordsTab({ labs, rxs, visits, docs, review, onError }: {
               <span className="flex items-center gap-8"><Badge tone={d.status === "failed" ? "danger" : d.status === "processed" ? "confirmed" : "draft"}>{t(`chart.doc.status.${d.status}`)}</Badge>{d.note && <span className="max-w-[16rem] truncate text-caption text-dim-2" title={d.note}>{d.note}</span>}</span>
             </li>))}</ul>))}
       </Panel>
+      {summaryRx && <VisitSummaryModal rxId={summaryRx.id} number={summaryRx.number} onClose={() => setSummaryRx(null)} />}
     </div>
   );
 }

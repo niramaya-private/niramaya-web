@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { api } from "@/lib/api";
+import { BADGES_EVENT, inboxBadge, type Badges } from "@/lib/care";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/i18n";
 import { applyTheme, readThemePreference } from "@/lib/theme";
@@ -27,6 +28,7 @@ export function ProtectedLayout({ children }: { children: React.ReactNode }) {
   const { user, ready, signOut } = useAuth();
   const { t } = useT();
   const [activeConsults, setActiveConsults] = useState(0);
+  const [badges, setBadges] = useState<Badges | null>(null);
 
   // The theme follows the system until a person picks one, and re-follows it when it changes.
   useEffect(() => {
@@ -55,6 +57,15 @@ export function ProtectedLayout({ children }: { children: React.ReactNode }) {
     api<unknown[]>("/api/consults?status=active").then((r) => setActiveConsults(r.data.length)).catch(() => setActiveConsults(0));
   }, [user?.role, pathname]);
 
+  // The counts beside Inbox: refreshed on every page change and whenever the inbox changes something.
+  useEffect(() => {
+    if (user?.role !== "doctor") return;
+    const load = () => api<Badges>("/api/me/badges").then((r) => setBadges(r.data)).catch(() => setBadges(null));
+    load();
+    window.addEventListener(BADGES_EVENT, load);
+    return () => window.removeEventListener(BADGES_EVENT, load);
+  }, [user?.role, pathname]);
+
   if (!ready || !user || !allowed) {
     return (
       <div className="flex min-h-screen bg-bg">
@@ -77,6 +88,7 @@ export function ProtectedLayout({ children }: { children: React.ReactNode }) {
     user,
     routes: routesFor(user.role),
     activeConsults,
+    badges: { "/inbox": inboxBadge(badges) },
     onSignOut: () => void signOut().then(() => router.replace("/login")),
   };
 

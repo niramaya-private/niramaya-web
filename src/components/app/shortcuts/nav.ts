@@ -25,6 +25,8 @@ export const APP_ROUTES: AppRoute[] = [
   { href: "/desk", labelKey: "nav.desk", icon: "overview", key: "d", keywordsKey: "nav.kw.desk", groupKey: "nav.group.clinic", roles: ["doctor"] },
   { href: "/patients", labelKey: "nav.patients_short", icon: "people", key: "p", keywordsKey: "nav.kw.patients", groupKey: "nav.group.clinic", roles: ["doctor"] },
   { href: "/consults", labelKey: "nav.consults", icon: "consult", key: "c", keywordsKey: "nav.kw.consults", groupKey: "nav.group.clinic", roles: ["doctor"] },
+  { href: "/inbox", labelKey: "nav.inbox", icon: "bell", key: "i", keywordsKey: "nav.kw.inbox", groupKey: "nav.group.clinic", roles: ["doctor"] },
+  { href: "/referrals", labelKey: "nav.referrals", icon: "arrowUp", key: "r", keywordsKey: "nav.kw.referrals", groupKey: "nav.group.clinic", roles: ["doctor"] },
   { href: "/knowledge", labelKey: "nav.knowledge", icon: "flag", key: "k", keywordsKey: "nav.kw.knowledge", groupKey: "nav.group.assist", roles: ["doctor"] },
   { href: "/assistant", labelKey: "nav.assistant", icon: "insights", key: "a", keywordsKey: "nav.kw.assistant", groupKey: "nav.group.assist", roles: ["doctor"] },
   { href: "/admin", labelKey: "nav.admin", icon: "shield", key: "m", keywordsKey: "nav.kw.admin", groupKey: "nav.group.admin", roles: ["admin"] },

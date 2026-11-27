@@ -10,6 +10,8 @@ import { PageShell, PillTabs } from "@/components/app/primitives";
 import { useAgentScope } from "@/components/agent/scope";
 import { SendUpdateModal } from "@/components/SendUpdate";
 import { CarePlanTab } from "./_components/CarePlanTab";
+import { CheckinTab } from "./_components/CheckinTab";
+import { TasksTab } from "./_components/TasksTab";
 import { ChartHeader } from "./_components/Header";
 import { MedicinesTab } from "./_components/MedicinesTab";
 import { MessagesTab } from "./_components/MessagesTab";
@@ -17,9 +19,9 @@ import { MonitoringPanel } from "./_components/MonitoringPanel";
 import { Overview } from "./_components/Overview";
 import { RecordsTab } from "./_components/RecordsTab";
 
-const TABS = ["overview", "medicines", "records", "careplan", "monitoring", "messages"] as const;
+const TABS = ["overview", "medicines", "records", "careplan", "monitoring", "messages", "checkin", "tasks"] as const;
 type Tab = (typeof TABS)[number];
-const TAB_ICON = { overview: "overview", medicines: "card", records: "consult", careplan: "flag", monitoring: "insights", messages: "bell" } as const;
+const TAB_ICON = { overview: "overview", medicines: "card", records: "consult", careplan: "flag", monitoring: "insights", messages: "bell", checkin: "clock", tasks: "check" } as const;
 
 interface Chart {
   profile: PatientProfile; allergies: Allergy[]; conditions: Condition[]; meds: Medication[];
@@ -91,6 +93,8 @@ export default function PatientPage() {
     careplan: <CarePlanTab care={chart.care} />,
     monitoring: <MonitoringPanel id={id} />,
     messages: <MessagesTab patientId={id} refreshKey={msgKey} />,
+    checkin: <CheckinTab patientId={id} />,
+    tasks: <TasksTab patientId={id} />,
   };
 
   const tabs = (

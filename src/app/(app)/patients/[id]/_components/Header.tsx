@@ -29,6 +29,7 @@ export function ChartHeader({ id, p, age, allergies, meds, conditions, resumeId,
         meta={meta}
         actions={<>
           <Button variant="ghost" onClick={onSend}>{t("update.action")}</Button>
+          <Link href={`/referrals/new?patient=${id}`} className="inline-flex h-40 items-center justify-center rounded-pill border-panel border-ink bg-transparent px-20 font-sans text-caption font-semibold text-ink no-underline transition-colors duration-hover ease-out hover:bg-ink-wash">{t("care.ref.refer")}</Link>
           {resumeId
             ? <Link href={`/consults/${resumeId}`} className="inline-flex h-40 items-center justify-center rounded-pill bg-ink px-20 font-sans text-caption font-semibold text-bg no-underline transition-colors duration-hover ease-out hover:bg-pine">{t("pc.resume")}</Link>
             : <Button disabled={starting} onClick={onStart}>{t("chart.start_consult")}</Button>}

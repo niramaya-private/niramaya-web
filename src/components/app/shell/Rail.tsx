@@ -30,6 +30,7 @@ export function Rail({
   user,
   routes,
   activeConsults,
+  badges = {},
   onNavigate,
   onSignOut,
   showBell = false,
@@ -39,6 +40,8 @@ export function Rail({
   routes: AppRoute[];
   /** Conversations still being heard: the count beside Consults. */
   activeConsults: number;
+  /** Waiting counts by route, for the screens other than Consults. */
+  badges?: Record<string, number>;
   onNavigate?: () => void;
   onSignOut: () => void;
   /** The desktop rail carries the bell; the phone sheet does not, its top bar already does. */
@@ -101,7 +104,7 @@ export function Rail({
         icon={item.icon}
         shortcutKey={item.key}
         current={isCurrent(pathname, item.href)}
-        waiting={item.href === "/consults" ? activeConsults : 0}
+        waiting={item.href === "/consults" ? activeConsults : badges[item.href] ?? 0}
         pillOff={!pill}
         onNavigate={onNavigate}
       />
