@@ -11,6 +11,7 @@ import { Modal, Notice, Skeleton } from "@/components/app/primitives";
 /** The plain language summary of a signed prescription: generate in English or Hindi, edit the lines, release to the patient. */
 export function VisitSummaryModal({ rxId, number, onClose }: { rxId: string; number: string | null; onClose: () => void }) {
   const { t, err } = useT();
+  const cite = (v: string) => { const k = `care.cite.${v}`; const s = t(k); return s === k ? v : s; };
   const [doc, setDoc] = useState<VisitSummaryDoc | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [lang, setLang] = useState<"en" | "hi">("en");
@@ -61,7 +62,7 @@ export function VisitSummaryModal({ rxId, number, onClose }: { rxId: string; num
                 {shown(doc).map((l, i) => (
                   <li key={i} className="flex flex-wrap items-start justify-between gap-12 font-sans text-body-s text-ink">
                     <span className="min-w-0 flex-1 break-words">{l}</span>
-                    <SourceChip label={doc.lines[i].cite.field ?? doc.lines[i].cite.type} />
+                    {doc.lines[i].cite ? <SourceChip label={cite(doc.lines[i].cite?.field ?? doc.lines[i].cite?.type ?? "")} /> : null}
                   </li>
                 ))}
               </ul>

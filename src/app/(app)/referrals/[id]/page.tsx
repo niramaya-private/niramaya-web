@@ -23,7 +23,7 @@ export default function ReferralPage() {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  if (error) return <PageShell width="reading"><PageHeader back={{ href: "/referrals", label: t("nav.referrals") }} title={t("nav.referrals")} /><ErrorNote message={code === "REFERRAL_NOT_FOUND" ? t("care.ref.not_found") : error} onRetry={code === "REFERRAL_NOT_FOUND" ? undefined : reload} /></PageShell>;
+  if (error) return <PageShell width="reading"><PageHeader back={{ href: "/referrals", label: t("chart.back") }} title={t("nav.referrals")} /><ErrorNote message={code === "REFERRAL_NOT_FOUND" ? t("care.ref.not_found") : error} onRetry={code === "REFERRAL_NOT_FOUND" ? undefined : reload} /></PageShell>;
   if (!r) return <PageShell width="reading"><Loading /></PageShell>;
 
   const isSender = r.from_doctor.id === user?.id;
@@ -60,7 +60,7 @@ export default function ReferralPage() {
           {r.attachments.length > 0 && (
             <div className="mt-24 flex flex-col gap-8">
               <h3 className="m-0 font-sans text-body-s font-semibold text-ink">{t("care.ref.attachments")}</h3>
-              <ul className="m-0 flex list-none flex-wrap gap-8 p-0">{r.attachments.map((a, i) => <li key={i}><Badge tone="neutral">{t(`care.ref.att.${a.type}`)}: {a.label}</Badge></li>)}</ul>
+              <ul className="m-0 flex list-none flex-wrap gap-8 p-0">{r.attachments.map((a, i) => <li key={i}><Badge tone="neutral">{a.label === t(`care.ref.att.${a.type}`) ? a.label : `${t(`care.ref.att.${a.type}`)}: ${a.label}`}</Badge></li>)}</ul>
             </div>
           )}
           {r.decline_reason && <div className="mt-24"><Fact label={t("care.ref.decline_reason")}>{r.decline_reason}</Fact></div>}

@@ -66,7 +66,7 @@ export interface Brief {
 
 export interface VisitSummaryDoc {
   id: string; prescription_id: string; number: string | null; language: "en" | "hi"; status: "draft" | "released";
-  lines: { text: string; text_local?: string | null; cite: { type: string; id: string | null; field: string | null } }[];
+  lines: { text: string; text_local?: string | null; cite: { type: string; id: string | null; field: string | null } | null }[];
   machine_translated: boolean; released_at: string | null; language_options: string[];
 }
 

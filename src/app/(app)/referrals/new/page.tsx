@@ -88,7 +88,7 @@ function NewReferral() {
                   </Select>
                 </Field>
               ) : <p className="m-0 font-sans text-body font-semibold text-ink">{patientName ?? "?"}</p>}
-              <Segmented name="ref-kind" ariaLabel={t("care.ref.to_label")} value={kind} onChange={setKind} options={[{ value: "doctor", label: t("care.ref.kind.doctor") }, { value: "external", label: t("care.ref.kind.external") }]} />
+              <Segmented name="ref-kind" ariaLabel={t("care.ref.recipient")} value={kind} onChange={setKind} className="self-start" options={[{ value: "doctor", label: t("care.ref.kind.doctor") }, { value: "external", label: t("care.ref.kind.external") }]} />
               {kind === "doctor" ? (
                 <Field id="ref-doctor" label={t("care.ref.to_label")}>
                   <Select id="ref-doctor" value={toDoctor} onChange={(e) => setToDoctor(e.target.value)}>
@@ -134,7 +134,7 @@ function NewReferral() {
           <Panel>
             <PanelHeader title={t("care.ref.attachments")} />
             {!pid ? <p className="m-0 font-sans text-body-s text-dim-2">{t("care.ref.pick_patient")}</p> : (
-              <div className="flex flex-col gap-12">
+              <div className="flex max-h-[360px] flex-col gap-12 overflow-y-auto pr-8">
                 <label className={check}><input type="checkbox" className="size-16" checked={summaryOn} onChange={() => toggle({ type: "summary" })} />{t("care.ref.att.summary")}</label>
                 {summaryOn && <label className={`${check} pl-28`}><input type="checkbox" className="size-16" checked={summaryOk} onChange={(e) => setSummaryOk(e.target.checked)} />{t("care.ref.summary_confirm")}</label>}
                 {(labs.data ?? []).map((l) => (
