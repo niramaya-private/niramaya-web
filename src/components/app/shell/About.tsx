@@ -4,7 +4,7 @@ import { useT } from "@/i18n";
 import { Icon } from "@/components/app/icons";
 import { Modal } from "@/components/app/primitives";
 
-/** The one discreet place that says what Niramaya is and is not: an info button in the sidebar that opens five short lines. */
+/** The one discreet place that says what Niramaya is and is not: an info button in the sidebar that opens three short lines. */
 export function AboutButton() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -17,7 +17,7 @@ export function AboutButton() {
       </button>
       <Modal open={open} onClose={() => setOpen(false)} triggerRef={ref} title={t("about.title")} className="max-w-narrow">
         <ul className="m-0 flex list-none flex-col gap-12 p-0 font-sans text-body-s leading-normal text-ink">
-          {[1, 2, 3, 4, 5].map((n) => <li key={n}>{t(`about.l${n}`)}</li>)}
+          {[3, 4, 5].map((n) => <li key={n}>{t(`about.l${n}`)}</li>)}
         </ul>
       </Modal>
     </>

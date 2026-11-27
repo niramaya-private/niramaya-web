@@ -18,7 +18,6 @@ export function CheckIn({ arrival, next, minutes, device, busy, onStart, onStart
   const { t } = useT();
   const [scanning, setScanning] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const idleText = device === "connected" ? t("desk.checkin.idle_on") : device === "offline" ? t("desk.checkin.idle_off") : t("desk.checkin.idle_none");
 
   return (
     <section aria-labelledby="checkin-h" className="flex h-full flex-col rounded-panel panel-hero p-24">
@@ -37,7 +36,6 @@ export function CheckIn({ arrival, next, minutes, device, busy, onStart, onStart
             <Mark size={22} className={device === "connected" ? "" : "opacity-40 grayscale"} />
           </span>
           <h3 className="m-0 mt-12 font-serif text-h3 font-medium text-ink">{t("desk.checkin.idle_title")}</h3>
-          <p className="m-0 mt-8 max-w-[54ch] font-sans text-body-s text-dim-2">{idleText}</p>
           {next && (
             <div className="mt-16 flex w-full max-w-form items-center gap-16 rounded-lg border-hair border-rule bg-surface px-16 py-12 text-left">
               <Avatar name={next.name} seed={next.patient_id} age={next.age} size={44} />

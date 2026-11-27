@@ -48,7 +48,6 @@ export function ShortcutHelp({
       open={open}
       onClose={onClose}
       title={t("shortcuts.title")}
-      description={t("shortcuts.note")}
       className="max-w-prose"
     >
       <div className="md:columns-2 md:gap-x-32">

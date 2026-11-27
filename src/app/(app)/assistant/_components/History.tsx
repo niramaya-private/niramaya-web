@@ -82,8 +82,7 @@ export function HistoryPanel({ open, onClose, items, activeId, onOpen, onDelete,
 
   return (
     <SidePanel open={open} onClose={() => { setQ(""); onClose(); }} side="left" width={380} title={t("assistant.chats")} triggerRef={triggerRef} initialFocus={() => search.current}
-      actions={<button type="button" onClick={() => { onNew(); onClose(); }} className="inline-flex items-center gap-8 rounded-pill bg-ink px-16 py-8 font-sans text-caption font-semibold text-bg transition-colors duration-hover ease-out hover:bg-pine"><Icon name="plus" size={13} />{t("assistant.new_chat")}</button>}
-      footer={<p className="m-0 flex-1 text-left font-sans text-caption text-dim-2">{t("assistant.history.private")}</p>}>
+      actions={<button type="button" onClick={() => { onNew(); onClose(); }} className="inline-flex items-center gap-8 rounded-pill bg-ink px-16 py-8 font-sans text-caption font-semibold text-bg transition-colors duration-hover ease-out hover:bg-pine"><Icon name="plus" size={13} />{t("assistant.new_chat")}</button>}>
       <div onKeyDown={onKeyDown} className="flex h-full flex-col">
         <div className="flex-none px-16 pb-8 pt-2">
           <label className="relative block">

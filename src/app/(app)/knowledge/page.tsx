@@ -114,7 +114,7 @@ function Knowledge() {
 
   return (
     <PageShell width="reading">
-      <PageHeader title={t("nav.knowledge")} meta={<>{t("kb.purpose")}<span className="mt-4 block">{statsLine}</span></>}
+      <PageHeader title={t("nav.knowledge")} meta={statsLine}
         actions={<Button ref={addRef} size="default" onClick={() => openEditor(BLANK)}><Icon name="plus" size={16} />{t("kb.add")}</Button>} />
       <Stack>
         {tab === "rules" && <DescribeRule onSaved={loadRules} />}
@@ -140,7 +140,7 @@ function Knowledge() {
 
       {tab === "rules" ? (
         rules === null && !error ? <CardSkeletons /> : liveRules.length === 0 ? (
-          <Empty title={t("kb.empty_title")} body={t("kb.empty")} action={<Button onClick={() => openEditor(BLANK)}><Icon name="plus" size={15} />{t("kb.add")}</Button>} />
+          <Empty title={t("kb.empty_title")} action={<Button onClick={() => openEditor(BLANK)}><Icon name="plus" size={15} />{t("kb.add")}</Button>} />
         ) : shownRules.length === 0 ? (
           <Empty title={t("kb.no_match")} />
         ) : (
@@ -149,7 +149,6 @@ function Knowledge() {
               <button type="button" onClick={() => openEditor(BLANK)} className="flex h-full min-h-card w-full flex-col items-center justify-center gap-8 rounded-panel border-hair border-dashed border-pine-2 bg-[color-mix(in_srgb,var(--hero-field)_50%,transparent)] p-24 text-center transition-colors duration-hover ease-out hover:bg-hero-field">
                 <span className="grid h-44 w-44 place-items-center rounded-pill bg-surface text-pine"><Icon name="plus" size={18} /></span>
                 <span className="font-serif text-h3 font-medium text-ink">{t("kb.add")}</span>
-                <span className="max-w-[26ch] font-sans text-caption text-dim-2">{t("kb.add_card_body")}</span>
               </button>
             </li>
             {shownRules.map((r) => (
@@ -158,7 +157,7 @@ function Knowledge() {
           </ul>)
       ) : (
         <>
-          {cases === null && !error ? <CardSkeletons /> : liveCases.length === 0 ? <Empty title={t("kb.cases_empty")} body={t("kb.cases_empty_body")} /> : shownCases.length === 0 ? <Empty title={t("kb.no_match")} /> : (
+          {cases === null && !error ? <CardSkeletons /> : liveCases.length === 0 ? <Empty title={t("kb.cases_empty")} /> : shownCases.length === 0 ? <Empty title={t("kb.no_match")} /> : (
             <ul className={GRID}>{shownCases.map((c) => <li key={c.id} id={`case-${c.id}`} className={cn("rounded-panel transition-shadow duration-modal ease-out", flash === c.id && "shadow-overlay")}><CaseCard c={c} onDelete={() => removeCase(c)} /></li>)}</ul>)}
         </>)}
 

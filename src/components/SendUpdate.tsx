@@ -37,7 +37,7 @@ export function SendUpdateModal({ patientId, patientName, open, onClose, onSent,
   }
 
   return (
-    <Modal open={open} onClose={onClose} triggerRef={triggerRef} title={t("update.title", { name: patientName ?? "" })} description={t("update.note")}
+    <Modal open={open} onClose={onClose} triggerRef={triggerRef} title={t("update.title", { name: patientName ?? "" })}
       footer={<>
         <Button type="button" variant="ghost" onClick={onClose}>{t("common.cancel")}</Button>
         <Button type="submit" form="send-update-form" disabled={busy || !title.trim() || !body.trim()}>{busy ? t("update.sending") : t("update.send")}</Button>

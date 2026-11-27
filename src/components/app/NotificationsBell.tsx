@@ -49,9 +49,9 @@ export function NotificationsBell({ className }: { className?: string }) {
         ) : null}
       </button>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={t("notif.title")} description={t("notif.sub")} triggerRef={buttonRef} className="max-w-form">
+      <Modal open={open} onClose={() => setOpen(false)} title={t("notif.title")} triggerRef={buttonRef} className="max-w-form">
         {events.length === 0 ? (
-          <EmptyState icon="bell" className="py-12" title={t("notif.empty_title")} body={t("notif.empty")} />
+          <EmptyState icon="bell" className="py-12" title={t("notif.empty_title")} />
         ) : (
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {events.map((e) => {

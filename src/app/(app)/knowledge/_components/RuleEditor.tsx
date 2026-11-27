@@ -53,7 +53,7 @@ export function RuleEditor({ draft, onChange, onClose, onSave, busy, error, trig
                   className="rounded-pill border-hair border-rule bg-surface px-12 py-4 font-sans text-caption font-medium text-ink transition-colors duration-hover ease-out hover:border-pine-2 hover:bg-ink-wash">{t(x.title)}</button>))}
             </div>)}
           <Field id="kb-title" action={<DictateButton onText={(x) => onChange({ ...draft, title: appendText(draft.title, x) })} />} label={t("kb.field.title")}><Input id="kb-title" maxLength={160} value={draft.title} onChange={(e) => onChange({ ...draft, title: e.target.value })} /></Field>
-          <Field id="kb-body" action={<DictateButton onText={(x) => onChange({ ...draft, body: appendText(draft.body, x) })} />} label={t("kb.field.body")} helper={t("kb.helper")}><Textarea id="kb-body" rows={9} value={draft.body} onChange={(e) => onChange({ ...draft, body: e.target.value })} /></Field>
+          <Field id="kb-body" action={<DictateButton onText={(x) => onChange({ ...draft, body: appendText(draft.body, x) })} />} label={t("kb.field.body")}><Textarea id="kb-body" rows={9} value={draft.body} onChange={(e) => onChange({ ...draft, body: e.target.value })} /></Field>
           <div>
             <span className="mb-8 block font-sans text-caption font-medium text-ink">{t("kb.field.kind")}</span>
             <div role="radiogroup" aria-label={t("kb.field.kind")} className="inline-flex gap-4 rounded-pill border-hair border-line p-2">
@@ -68,7 +68,6 @@ export function RuleEditor({ draft, onChange, onClose, onSave, busy, error, trig
 
           <section aria-label={t("kb.try.title")} className="rounded-lg border-hair border-rule bg-bg p-16">
             <h3 className="m-0 font-sans text-body-s font-semibold text-ink">{t("kb.try.title")}</h3>
-            <Helper className="mt-2">{t("kb.try.note")}</Helper>
             <div className="mt-12 flex gap-8">
               <Input aria-label={t("kb.try.title")} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void tryIt(); } }} placeholder={t("kb.try.placeholder")} />
               <Button type="button" variant="ghost" disabled={trying || !q.trim()} onClick={() => void tryIt()}>{t("kb.try.go")}</Button>

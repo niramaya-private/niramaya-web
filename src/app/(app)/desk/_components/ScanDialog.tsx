@@ -82,7 +82,7 @@ function Viewfinder({ onDone, onClose }: { onDone: (a: Arrival) => void; onClose
     : phase === "failed" ? t("desk.scan.failed")
     : phase === "sending" ? t("desk.scan.sending")
     : phase === "success" ? t("desk.scan.done")
-    : problem ?? t("desk.scan.help");
+    : problem ?? "";
 
   return (
     <div>

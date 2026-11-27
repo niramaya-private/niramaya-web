@@ -59,7 +59,7 @@ export function SentSummary({ c, data }: { c: Consult; data: DraftData }) {
         <section className="rounded-panel border-hair border-ink bg-ink-wash p-24">
           <div className="flex items-center gap-8"><span className="grid h-32 w-32 place-items-center rounded-pill bg-ink text-bg"><Icon name="check" size={16} /></span>
             <div><h2 className="m-0 font-disp text-h4">{sent ? t("lc.sent_title") : t("lc.confirmed_title")}</h2>
-              <p className="m-0 mt-2 font-sans text-caption text-dim-2">{sent && wrap?.draft_message?.sent_at ? t("lc.sent_at", { name: c.patient_name ?? "", date: fmtDate(lang, wrap.draft_message.sent_at) }) : t("lc.confirmed_sub")}</p></div></div>
+              {sent && wrap?.draft_message?.sent_at && <p className="m-0 mt-2 font-sans text-caption text-dim-2">{t("lc.sent_at", { name: c.patient_name ?? "", date: fmtDate(lang, wrap.draft_message.sent_at) })}</p>}</div></div>
           <div className="mt-16 flex flex-wrap items-center gap-8">
             <StateBadge state="confirmed" />
             {wrap?.case_memory_saved ? <Badge tone="confirmed"><Icon name="check" size={10} />{t("lc.learned")}</Badge> : <Badge tone="draft">{t("lc.learning")}</Badge>}

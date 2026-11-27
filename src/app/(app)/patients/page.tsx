@@ -65,7 +65,7 @@ function Roster() {
 
   return (
     <PageShell>
-      <PageHeader title={t("nav.patients_short")} meta={t("patients.purpose")} />
+      <PageHeader title={t("nav.patients_short")} />
       <Stack>
         <StatStrip items={[
           { n: counts.patients, label: t("patients.stat.patients") }, { n: counts.attention, label: t("patients.stat.attention") },
