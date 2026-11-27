@@ -26,7 +26,7 @@ export function MonitoringPanel({ id }: { id: string }) {
     return () => { live = false; };
   }, [id, days]);
   const switcher = (
-    <div className="mb-16"><PillTabs label={t("monitor.range")} value={String(days)} onChange={(v) => setDays(Number(v) as Range)} items={RANGES.map((r) => ({ value: String(r), label: t(`monitor.range.d${r}`) }))} /></div>
+    <div className="mb-16"><PillTabs label={t("monitor.range_label")} value={String(days)} onChange={(v) => setDays(Number(v) as Range)} items={RANGES.map((r) => ({ value: String(r), label: t(`monitor.range.d${r}`) }))} /></div>
   );
   if (!series) return <div>{switcher}<div className="grid grid-cols-2 gap-24">{[0, 1].map((i) => <Skeleton key={i} className="h-card w-full rounded-panel" />)}</div></div>;
   if (series.length === 0) return <div>{switcher}<Panel><Helper>{t("monitor.no_readings")}</Helper></Panel></div>;
