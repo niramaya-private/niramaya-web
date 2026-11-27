@@ -111,7 +111,7 @@ function Today() {
         </div>
       </div>
       <p className="nl-ip-head">
-        {t("site.app.health")} <small>{t("site.app.sample")}</small>
+        {t("site.app.health")}
       </p>
       <div className="nl-ip-tiles">
         <div className="is-blue">
@@ -147,7 +147,6 @@ function Share() {
     <>
       <div className="nl-ip-title">
         <h4>{t("site.app.qr.title")}</h4>
-        <p>{t("site.app.qr.sub")}</p>
       </div>
       <div className="nl-ip-qr">
         <QrGlyph size={150} className="nl-ip-qr-glyph" />

@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useT } from "@/i18n";
 import { Art } from "@/components/art/art";
-import { ArrowIcon, HeartIcon } from "@/components/art/icons";
+import { ArrowIcon } from "@/components/art/icons";
 import { gsap } from "./gsap-setup";
 import { useMotion } from "./use-gsap";
 
@@ -30,10 +30,6 @@ export function Hero() {
         <Art name="hero-doctor" width={1200} height={900} eager position="30% 6%" alt={t("site.art.hero")} />
       </div>
       <div className="nl-hero-body">
-        <p className="nl-hero-pill" data-in>
-          <HeartIcon size={15} />
-          {t("site.hero.kicker")}
-        </p>
         <h1 className="nl-serif">
           <span data-h>{t("site.hero.title_a")}</span>
           <em data-h>{t("site.hero.title_b")}</em>

@@ -25,7 +25,6 @@ export function Closing() {
             <h2 className="nl-serif nl-h2" data-rise>
               {t("site.cta.title")}
             </h2>
-            <p className="nl-lead" data-rise>{t("site.cta.sub")}</p>
             <Link href="/login" className="nl-btn nl-btn-mint" data-rise>
               {t("site.hero.cta")} <ArrowIcon size={18} />
             </Link>
@@ -41,7 +40,6 @@ export function Closing() {
           <div className="nl-foot-top">
             <div className="nl-foot-brand">
               <Mark size={36} />
-              <p>{t("site.foot.tag")}</p>
             </div>
             <nav aria-label={t("site.foot.nav")}>
               <b>{t("site.foot.product")}</b>
@@ -54,10 +52,8 @@ export function Closing() {
             <nav aria-label={t("site.foot.access")}>
               <b>{t("site.foot.access")}</b>
               <Link href="/login">{t("site.nav.signin")}</Link>
-              <span>{t("site.foot.staff")}</span>
             </nav>
           </div>
-          <p className="nl-foot-disclaimer">{t("site.foot.disclaimer")}</p>
           <div className="nl-foot-word nl-serif" aria-hidden>
             {t("site.brand")}
           </div>

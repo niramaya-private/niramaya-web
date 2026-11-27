@@ -162,9 +162,9 @@ function LoginForm() {
             <span className="nl-serif">{t("site.brand")}</span>
           </div>
           <h1>{stage === "identifier" ? t("site.login.title") : t("site.login.code_title")}</h1>
-          <p className="nl-login-sub">
-            {stage === "identifier" ? t("site.login.sub") : <>{t("login.sent_to")} <b>{identifier.trim()}</b></>}
-          </p>
+          {stage !== "identifier" && (
+            <p className="nl-login-sub">{t("login.sent_to")} <b>{identifier.trim()}</b></p>
+          )}
 
           <div className="nl-login-body">
             {shown && <LoginNotice ref={noticeRef} error={shown} />}
@@ -195,11 +195,9 @@ function LoginForm() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   aria-invalid={error?.code === "INVALID_IDENTIFIER" || undefined}
-                  aria-describedby="login-hint"
                   disabled={busy}
                   autoFocus
                 />
-                <p id="login-hint" className="nl-hint">{t("site.login.email_hint")}</p>
                 <button type="submit" className="nl-btn nl-btn-dark nl-btn-block" disabled={busy}>
                   {busy ? t("login.sending") : t("login.send")}
                 </button>
@@ -232,7 +230,6 @@ function LoginForm() {
                       {busy ? t("login.sending") : t("login.resend")}
                     </button>
                   )}
-                  <p className="nl-hint">{t("login.resend_note")}</p>
                   <button type="button" className="nl-link" onClick={back} disabled={busy}>
                     {t("login.change")}
                   </button>
@@ -242,7 +239,6 @@ function LoginForm() {
           </div>
         </section>
 
-        <p className="nl-login-foot">{t("app.disclaimer")}</p>
       </main>
     </div>
   );

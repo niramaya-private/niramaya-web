@@ -34,7 +34,6 @@ export function Privacy() {
             <h2 className="nl-serif nl-h2" data-rise>
               {t("site.priv.title")}
             </h2>
-            <p className="nl-lead" data-rise>{t("site.priv.sub")}</p>
           </div>
           <div className="nl-priv-photo nl-photo">
             <Art name="privacy-corridor" width={1600} height={900} position="38% 40%" alt={t("site.art.privacy")} />

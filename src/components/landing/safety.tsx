@@ -45,7 +45,6 @@ export function Safety() {
           <h2 className="nl-serif nl-h2" data-rise>
             {t("site.safety.title")}
           </h2>
-          <p className="nl-lead" data-rise>{t("site.safety.sub")}</p>
           <ul className="nl-points">
             {points.map(([Icon, k]) => (
               <li key={k} data-rise>

@@ -88,7 +88,6 @@ export function Assistant() {
           <h2 className="nl-serif nl-h2" data-rise>
             {t("site.assist.title")}
           </h2>
-          <p className="nl-lead" data-rise>{t("site.assist.sub")}</p>
           <ul className="nl-points nl-points-light">
             {points.map(([Icon, k]) => (
               <li key={k} data-rise>

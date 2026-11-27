@@ -51,10 +51,6 @@ export function BrandPanel() {
         <Mark size={34} />
         <span className="nl-serif">{t("site.brand")}</span>
       </div>
-      <div className="nl-lp-copy">
-        <h2 className="nl-serif">{t("site.login.panel.title")}</h2>
-        <p>{t("site.login.panel.sub")}</p>
-      </div>
       <div className="nl-lp-card nl-lp-stop" data-depth="26">
         <div className="nl-float">
           <SafetyCard compact />

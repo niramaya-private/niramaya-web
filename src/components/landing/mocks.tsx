@@ -120,7 +120,6 @@ export function ChatMock() {
     <div className="nl-ui nl-chat" role="group" aria-label={t("site.mock.c.title")}>
       <div className="nl-ui-title">
         <span>{t("site.mock.c.title")}</span>
-        <small>{t("site.mock.example")}</small>
       </div>
       <div className="nl-bubble nl-bubble-me" data-turn="q1">
         <span className="nl-ghost">{t("site.mock.c.q")}</span>

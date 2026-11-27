@@ -4,7 +4,6 @@
     "reviewed": true
   },
   "app.name": "Niramaya",
-  "app.disclaimer": "Decision support only. Synthetic data only. A clinician must confirm everything the machine suggests.",
   "nav.desk": "Live desk",
   "nav.patients": "My patients",
   "nav.admin": "Admin",
@@ -422,7 +421,6 @@
   "login.sending": "Sending...",
   "login.verifying": "Verifying...",
   "login.short_code": "That code is too short.",
-  "login.resend_note": "Sending a new code replaces the one already on its way.",
   "login.blocked": "Blocked",
   "login.failed": "Didn't work",
   "login.hero_desc": "Four coloured circles, for the patient's words, risks, medicines and follow up, arranged around the Nirmaya mascot and joined to it by dotted lines.",

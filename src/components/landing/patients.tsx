@@ -41,7 +41,6 @@ export function Patients() {
           <h2 className="nl-serif nl-h2" data-rise>
             {t("site.pat.title")}
           </h2>
-          <p className="nl-lead" data-rise>{t("site.pat.sub")}</p>
           <ul className="nl-points nl-points-light">
             {points.map(([Icon, k]) => (
               <li key={k} data-rise>
@@ -68,7 +67,6 @@ export function Patients() {
               <IPhone screen="today" />
             </div>
           </div>
-          <p className="nl-pat-note">{t("site.app.sample")}</p>
         </div>
       </div>
     </section>
