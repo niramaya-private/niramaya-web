@@ -542,6 +542,7 @@
   "monitor.no_readings": "इस अवधि में कोई रीडिंग नहीं।",
   "monitor.range": "{min} से {max}",
   "monitor.synced": "आख़िरी सिंक {when}",
+  "monitor.range_label": "अवधि",
   "monitor.range.d14": "14 दिन",
   "monitor.range.d30": "30 दिन",
   "monitor.range.d90": "90 दिन",

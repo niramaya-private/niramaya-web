@@ -542,6 +542,7 @@
   "monitor.no_readings": "No readings in this range.",
   "monitor.range": "{min} to {max}",
   "monitor.synced": "Last synced {when}",
+  "monitor.range_label": "Range",
   "monitor.range.d14": "14 days",
   "monitor.range.d30": "30 days",
   "monitor.range.d90": "90 days",

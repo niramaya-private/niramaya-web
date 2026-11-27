@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useT } from "@/i18n";
+import { api } from "@/lib/api";
 import { fmtDate } from "@/lib/format";
-import type { Allergy, BodyArea, CareItem, Condition, Lab, Medication, MonitoringSeries, VitalSummary } from "@/lib/types";
+import type { Appt, Allergy, BodyArea, CareItem, Condition, Lab, Medication, MonitoringSeries, VitalSummary } from "@/lib/types";
 import { Button } from "@/components/ui";
 import { Helper, Panel, PanelHeader, Skeleton } from "@/components/app/primitives";
 import { isBloodThinner } from "@/lib/risk";
@@ -10,6 +11,23 @@ import { loadSeries } from "../../_components/series";
 import { Spark } from "../../_components/Spark";
 
 const ORDER = ["heart_rate", "blood_pressure", "blood_glucose", "steps", "sleep_hours"];
+const dayOf = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+const NEXT_DAYS = 30;
+const nextCache = new Map<string, Promise<Appt | null>>();
+/** The doctor's appointment list is per day, so look ahead a month and keep this patient's earliest one that is still ahead. */
+function loadNextAppointment(patientId: string): Promise<Appt | null> {
+  let p = nextCache.get(patientId);
+  if (!p) {
+    const now = Date.now();
+    p = Promise.all(Array.from({ length: NEXT_DAYS }, (_, i) => {
+      const date = dayOf(new Date(now + i * 86400000).toISOString());
+      return api<Appt[]>(`/api/appointments?date=${date}`).then((r) => r.data).catch(() => [] as Appt[]);
+    })).then((days) => days.flat().filter((a) => a.patient_id === patientId && (a.status === "booked" || a.status === "checked_in") && new Date(a.starts_at).getTime() >= now - 3600000)
+      .sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0] ?? null);
+    nextCache.set(patientId, p);
+  }
+  return p;
+}
 const OUT = (f?: string) => !!f && f !== "normal" && f !== "unknown";
 
 /** What matters now: risks, current medicines, latest vitals, what is next, results waiting. Everything else is a tab away. */
@@ -19,8 +37,13 @@ export function Overview({ id, allergies, conditions, meds, areas, vitals, care,
   const { t, lang } = useT();
   const [series, setSeries] = useState<MonitoringSeries[] | null>(null);
   useEffect(() => { loadSeries(id).then(setSeries).catch(() => setSeries([])); }, [id]);
+  const [appt, setAppt] = useState<Appt | null>(null);
+  useEffect(() => { loadNextAppointment(id).then(setAppt).catch(() => setAppt(null)); }, [id]);
   const waiting = labs.filter((l) => l.status === "draft");
-  const next = [...care].filter((c) => c.status === "pending" && c.due_on).sort((a, b) => (a.due_on ?? "").localeCompare(b.due_on ?? ""))[0];
+  const due = [...care].filter((c) => c.status === "pending" && c.due_on).sort((a, b) => (a.due_on ?? "").localeCompare(b.due_on ?? ""))[0];
+  // The earlier of the next booked appointment and the next care plan item that has a date.
+  const apptDay = appt ? dayOf(appt.starts_at) : null;
+  const next = appt && apptDay && (!due || apptDay <= (due.due_on ?? "")) ? { text: appt.reason ? t("pc.appointment.reason", { reason: appt.reason }) : t("pc.appointment"), due_on: appt.starts_at } : due;
   const thinners = meds.filter((m) => isBloodThinner(m.name));
   const unwell = areas.filter((a) => a.status === "unwell" || a.status === "implant" || a.status === "operated");
   const tiles = [...vitals].sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type)).slice(0, 6);
