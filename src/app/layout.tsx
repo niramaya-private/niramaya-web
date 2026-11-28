@@ -18,9 +18,15 @@ const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--
 const malayalam = Noto_Sans_Malayalam({ subsets: ["malayalam"], variable: "--font-malayalam", display: "swap" });
 const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], variable: "--font-tamil", display: "swap" });
 
+const SITE_TITLE = "Niramaya: the clinic desk that keeps you in charge";
+const SITE_DESCRIPTION = "Consent-aware records, medication safety and live consults for the clinic.";
+
 export const metadata: Metadata = {
-  title: { default: "Niramaya: the clinic desk that keeps you in charge", template: "%s · Niramaya" },
-  description: "Doctor dashboard for the clinic. Decision support only. Synthetic data only.",
+  metadataBase: new URL("https://nirmaya.omrajpal.in"),
+  title: { default: SITE_TITLE, template: "%s · Niramaya" },
+  description: SITE_DESCRIPTION,
+  openGraph: { title: SITE_TITLE, description: SITE_DESCRIPTION, siteName: "Niramaya", type: "website", url: "/" },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
