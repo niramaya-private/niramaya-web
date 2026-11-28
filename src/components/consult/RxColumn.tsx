@@ -15,8 +15,8 @@ import { medKey } from "./format";
 const FREQ: Record<number, string> = { 1: "once", 2: "twice", 3: "thrice", 4: "four" };
 
 /** The prescription as it will be printed. It fills itself as the conversation is understood; every line is editable. */
-export function RxColumn({ data, edit, locked, confirmed, flags, busy, sending, saving, attempted, onReason, onFocus, onSend }: {
-  data: DraftData; edit: (fn: (d: DraftData) => DraftData) => void; locked: boolean; confirmed: boolean; flags: RiskFlag[]; busy: boolean; sending: boolean; saving: boolean; attempted: boolean;
+export function RxColumn({ data, edit, locked, confirmed, flags, busy, sending, saving, attempted, reasons, onType, onReason, onFocus, onSend }: {
+  data: DraftData; edit: (fn: (d: DraftData) => DraftData) => void; locked: boolean; confirmed: boolean; flags: RiskFlag[]; busy: boolean; sending: boolean; saving: boolean; attempted: boolean; reasons: Record<string, string>; onType: (key: string, text: string) => void;
   onReason: (key: string, reason: string) => void; onFocus: (s: number) => void; onSend: () => void;
 }) {
   const { t } = useT();
@@ -66,7 +66,7 @@ export function RxColumn({ data, edit, locked, confirmed, flags, busy, sending, 
                     <label className="flex flex-col gap-8"><SectionLabel>{t("lc.instructions")}</SectionLabel>
                       <Input className="py-8 text-body-s" value={m.instructions ?? ""} onChange={(e) => setMed(i, [{ ...m, instructions: e.target.value }])} /></label>
                   </div>)}
-                {mine.length > 0 && <div className="mt-12 flex flex-col gap-8">{mine.map((f) => <FlagNote key={f.key} flag={f} busy={busy} onReason={locked ? undefined : onReason} />)}</div>}
+                {mine.length > 0 && <div className="mt-12 flex flex-col gap-8">{mine.map((f) => <FlagNote key={f.key} flag={f} busy={busy} reasons={reasons} onType={onType} onReason={locked ? undefined : onReason} />)}</div>}
               </li>);
           })}
         </ul>

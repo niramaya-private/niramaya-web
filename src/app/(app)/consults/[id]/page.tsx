@@ -11,10 +11,12 @@ import { useAgentScope } from "@/components/agent/scope";
 import { ConsultTopBar } from "@/components/consult/ConsultTopBar";
 import { NotesColumn } from "@/components/consult/NotesColumn";
 import { PILL_LANE, RecorderPill } from "@/components/consult/RecorderPill";
+import { reasonOk } from "@/components/consult/FlagChip";
 import { ReviewModal } from "@/components/consult/ReviewModal";
 import { RxColumn } from "@/components/consult/RxColumn";
 import { SentSummary } from "@/components/consult/SentSummary";
 import { TranscriptColumn } from "@/components/consult/TranscriptColumn";
+import { foldReport } from "@/components/consult/format";
 import { useDraft } from "@/components/consult/useDraft";
 import { useRecorder } from "@/components/consult/useRecorder";
 
@@ -32,6 +34,8 @@ export default function ConsultScreen() {
   const [hint, setHint] = useState("auto");
   const [review, setReview] = useState(false);
   const [attempted, setAttempted] = useState(false);
+  const [reasons, setReasons] = useState<Record<string, string>>({}); // typed reasons by flag key (medicine and alert), shared by the cards and the review list
+  const onType = useCallback((key: string, text: string) => setReasons((r) => ({ ...r, [key]: text })), []);
   const riskTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
@@ -42,7 +46,7 @@ export default function ConsultScreen() {
 
   const loadRisk = useCallback(() => {
     if (riskTimer.current) clearTimeout(riskTimer.current);
-    riskTimer.current = setTimeout(() => { api<RiskReport>(`/api/consults/${id}/risk`).then((r) => setRisk(r.data)).catch(() => undefined); }, 400);
+    riskTimer.current = setTimeout(() => { api<RiskReport>(`/api/consults/${id}/risk`).then((r) => setRisk(foldReport(r.data))).catch(() => undefined); }, 400);
   }, [id]);
   useEffect(() => () => { if (riskTimer.current) clearTimeout(riskTimer.current); }, []);
   const version = c?.draft?.version;
@@ -93,13 +97,15 @@ export default function ConsultScreen() {
   }, [rec.status, process]);
 
   const act = async (fn: () => Promise<unknown>) => { setBusy(true); setError(null); try { await fn(); await load(); } catch (x) { setError(err(x)); } finally { setBusy(false); } };
-  const reason = (key: string, text: string) => act(async () => { const r = await api<RiskReport>(`/api/consults/${id}/risk/override`, { body: { key, reason: text } }); setRisk(r.data); });
+  const aliasesOf = (key: string) => risk?.flags.find((f) => f.key === key)?.aliases ?? [];
+  const reason = (key: string, text: string) => act(async () => { let r: { data: RiskReport } | null = null; for (const k of [key, ...(aliasesOf(key))]) r = await api<RiskReport>(`/api/consults/${id}/risk/override`, { body: { key: k, reason: text } }); if (r) setRisk(foldReport(r.data)); });
 
   const send = async () => {
     setSending(true); setError(null);
     try {
       await draft.flush();
-      await api<FinalizeResult>(`/api/consults/${id}/finalize`, { body: { reasons: {} } });
+      const typed = Object.fromEntries((risk?.open ?? []).filter((k) => reasonOk(reasons[k])).flatMap((k) => [k, ...aliasesOf(k)].map((x) => [x, reasons[k].trim()])));
+      await api<FinalizeResult>(`/api/consults/${id}/finalize`, { body: { reasons: typed } });
       setReview(false);
       rec.finish();
       await load();
@@ -129,7 +135,7 @@ export default function ConsultScreen() {
       {error && <ErrorNote message={error} />}
       {done ? <SentSummary c={c} data={draft.data} /> : (
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.05fr)_minmax(0,1.2fr)_minmax(0,0.95fr)] gap-24">
-          <RxColumn data={draft.data} edit={draft.edit} locked={confirmed} confirmed={confirmed} flags={risk?.flags ?? []} busy={busy} sending={sending} saving={draft.saving} attempted={attempted}
+          <RxColumn data={draft.data} edit={draft.edit} locked={confirmed} confirmed={confirmed} flags={risk?.flags ?? []} busy={busy} sending={sending} saving={draft.saving} attempted={attempted} reasons={reasons} onType={onType}
             onReason={reason} onFocus={setFocusSeq} onSend={onSend} />
           <div className="min-h-0 overflow-y-auto rounded-panel border-hair border-rule bg-surface">
             <NotesColumn data={draft.data} edit={draft.edit} locked={confirmed} confirmed={confirmed} flags={risk?.flags ?? []} history={risk?.history ?? null} busy={busy} saving={draft.saving} updating={updating}
@@ -142,7 +148,7 @@ export default function ConsultScreen() {
         </div>)}
       {active && !confirmed && <RecorderPill status={rec.status} elapsed={rec.elapsed} updating={updating} bar={rec.bar} onStart={() => void rec.start()} onPause={onPause} onTick={onTick} onDiscard={() => rec.discard()} />}
       {active && !confirmed && <div aria-hidden className="flex-none" style={{ height: PILL_LANE - 24 }} />}
-      <ReviewModal open={review} onClose={() => setReview(false)} flags={risk?.flags ?? []} open_={risk?.open ?? []} busy={busy || sending} onReason={reason} onSend={send} />
+      <ReviewModal open={review} onClose={() => setReview(false)} flags={risk?.flags ?? []} open_={risk?.open ?? []} busy={busy || sending} reasons={reasons} onType={onType} onReason={reason} onSend={send} />
     </PageShell>
   );
 }
