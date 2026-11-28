@@ -16,6 +16,13 @@ function body(d: DraftData) {
   };
 }
 
+/** A medicine row that is not named yet is never sent (the server keeps only named medicines), so a refresh must not drop it. */
+const unsaved = (m: { name: string }) => m.name.trim().length < 2;
+function keepLocalRows(server: DraftData, local: DraftData): DraftData {
+  const rows = local.medicines.filter(unsaved);
+  return rows.length ? { ...server, medicines: [...server.medicines, ...rows] } : server;
+}
+
 /**
  * The draft as the doctor sees it. The machine keeps refreshing it from the transcript; the doctor's edits are sent
  * to the server a moment after they stop typing, and the server keeps what they added or changed and what they
@@ -32,7 +39,7 @@ export function useDraft(consultId: string, server: Draft | null, locked: boolea
   const latest = useRef(data);
   const touched = useRef<Set<string>>(new Set());  // what the doctor changed since the last save, so a refresh that lands meanwhile is not overwritten
 
-  useEffect(() => { if (!dirty.current && server) { latest.current = server.data; setData(server.data); } }, [server]);
+  useEffect(() => { if (!dirty.current && server) { const d = server.status === "confirmed" ? server.data : keepLocalRows(server.data, latest.current); latest.current = d; setData(d); } }, [server]);
 
   const save = useCallback(async () => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
@@ -44,7 +51,7 @@ export function useDraft(consultId: string, server: Draft | null, locked: boolea
       const r = await api<Draft>(`/api/consults/${consultId}/draft`, { method: "PATCH", body: { ...body(latest.current), touched: sentTouched } });
       setSaveError(null);
       sentTouched.forEach((k) => touched.current.delete(k));
-      if (rev.current === sent.current) { dirty.current = false; latest.current = r.data.data; setData(r.data.data); }
+      if (rev.current === sent.current) { dirty.current = false; const d = keepLocalRows(r.data.data, latest.current); latest.current = d; setData(d); }
       onSaved();
     } catch (x) { setSaveError((x as Error).message); }
     finally { setSaving(false); }

@@ -15,8 +15,8 @@ type Section = (typeof SECTIONS)[number];
 const row = "flex items-center justify-between gap-12 border-b border-rule py-12 font-sans text-body-s last:border-b-0";
 
 /** Results, prescriptions, visit summaries and documents: one section at a time. */
-export function RecordsTab({ labs, rxs, visits, docs, review, onVoid, onError }: {
-  labs: Lab[]; rxs: Rx[]; visits: VisitSummary[]; docs: Doc[]; review: (id: string, a: "confirm" | "discard") => void; onVoid: (id: string, reason: string) => Promise<void>; onError: (e: unknown) => void;
+export function RecordsTab({ labs, rxs, visits, docs, canWrite, review, onVoid, onError }: {
+  labs: Lab[]; rxs: Rx[]; visits: VisitSummary[]; docs: Doc[]; canWrite: boolean; review: (id: string, a: "confirm" | "discard") => void; onVoid: (id: string, reason: string) => Promise<void>; onError: (e: unknown) => void;
 }) {
   const { t } = useT();
   const [sec, setSec] = useState<Section>("results");
@@ -37,7 +37,7 @@ export function RecordsTab({ labs, rxs, visits, docs, review, onVoid, onError }:
               <span className="w-[110px] flex-none whitespace-nowrap font-semibold text-ink">{l.value} <span className="text-caption font-normal text-dim-2">{l.unit}</span></span>
               <RangeBar value={l.value} low={l.ref_low} high={l.ref_high} />
               <span className="flex w-[190px] flex-none items-center justify-end gap-8"><FlagBadge flag={l.flag} /><StateBadge state={l.status === "confirmed" ? "confirmed" : "draft"} /></span>
-              {l.status === "draft" && <span className="flex flex-none gap-8"><Button onClick={() => review(l.id, "confirm")}>{t("chart.confirm")}</Button><Button variant="ghost" onClick={() => review(l.id, "discard")}>{t("chart.discard")}</Button></span>}
+              {l.status === "draft" && <span className="flex flex-none gap-8"><Button disabled={!canWrite} title={canWrite ? undefined : t("chart.read_only")} onClick={() => review(l.id, "confirm")}>{t("chart.confirm")}</Button><Button variant="ghost" disabled={!canWrite} title={canWrite ? undefined : t("chart.read_only")} onClick={() => review(l.id, "discard")}>{t("chart.discard")}</Button></span>}
             </li>))}</ul>))}
         {sec === "prescriptions" && (rxs.length === 0 ? <Helper>{t("chart.rx_none")}</Helper> : (
           <ul className="m-0 list-none p-0">{rxs.map((r) => (
@@ -46,7 +46,7 @@ export function RecordsTab({ labs, rxs, visits, docs, review, onVoid, onError }:
               <span className="flex items-center gap-8"><Badge tone={r.status === "signed" ? "confirmed" : r.status === "voided" ? "danger" : "draft"}>{t(`rx.status.${r.status}`)}</Badge>
                 {r.status !== "draft" && <Button variant="ghost" onClick={() => openFile(`/api/prescriptions/${r.id}/pdf`).catch(onError)}>{t("chart.open_pdf")}</Button>}
                 {r.status === "signed" && <Button variant="ghost" onClick={() => setSummaryRx({ id: r.id, number: r.number })}>{t("care.summary.open")}</Button>}
-                {r.status === "signed" && voiding !== r.id && <Button variant="ghost" onClick={() => { setVoiding(r.id); setReason(""); }}>{t("rx.void")}</Button>}</span>
+                {r.status === "signed" && voiding !== r.id && <Button variant="ghost" disabled={!canWrite} title={canWrite ? undefined : t("chart.read_only")} onClick={() => { setVoiding(r.id); setReason(""); }}>{t("rx.void")}</Button>}</span>
               {voiding === r.id && (
                 <span className="flex w-full items-center gap-8 pt-8">
                   <input className="h-40 min-w-0 flex-1 rounded-pill border-panel border-rule bg-surface px-16 font-sans text-body-s text-ink" aria-label={t("rx.void_prompt")} placeholder={t("rx.void_prompt")} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />

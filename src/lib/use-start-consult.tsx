@@ -48,9 +48,8 @@ export function useStartConsult() {
     setBusy(true); setError(null);
     try {
       await api(`/api/consults/${clash.open.id}/end`, { method: "POST" });
-      const id = clash.patientId;
+      await create(clash.patientId);
       setClash(null);
-      await create(id);
     } catch (x) { setError(err(x)); } finally { setBusy(false); }
   }
 

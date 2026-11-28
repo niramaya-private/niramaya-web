@@ -22,7 +22,7 @@ export function ConsultTopBar({ c, risk, onEnd, busy, ending }: {
 }) {
   const { t } = useT();
   const active = c.status === "active";
-  const loud = (risk?.flags ?? []).filter((f) => f.severity !== "info");
+  const loud = (risk?.flags ?? []).filter((f) => f.severity !== "info").filter((f, i, all) => all.findIndex((g) => g.severity === f.severity && g.title === f.title) === i); // one pill for one sentence
   const shown = loud.slice(0, 3);
   const infoN = (risk?.flags ?? []).length - loud.length;
   return (

@@ -24,6 +24,9 @@ const CHIPS = {
   consult: ["pa.chip.c1", "pa.chip.c2", "pa.chip.c3"],
 } as const;
 
+/** Chips that open a question to finish (the doctor completes it and sends) instead of asking at once; the text is what goes in the box. */
+const FILL: Record<string, string> = { "pa.chip.g2": "assistant.chip.rules.text" };
+
 /** The pages that have no dock: the Assistant page is the agent, and the live desk is a kiosk surface. */
 const NO_DOCK = ["/assistant", "/desk"];
 
@@ -77,6 +80,12 @@ export function AgentDock() {
     // A spoken question gets the short spoken version; a typed one with Read aloud on gets the whole answer.
     if (r && (speak || voiceMode || aloud)) void speech.speak(r.answer, lang, `dock-${agent.turns.length + 1}`, speak ? r.spoken?.sentences : undefined);
   }
+  const fill = (k: string) => {
+    const tpl = FILL[k];
+    if (!tpl) { void ask(t(k)); return; }
+    setQ(t(tpl)); setSimulated(false);
+    requestAnimationFrame(() => { const el = field.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+  };
   const voice = useDictation({
     lang: replyLang,
     onHeard: (h) => { setQ(h.text); setSimulated(h.simulated); if (!h.simulated && h.text.trim()) void ask(h.text, h.language?.slice(0, 2), true); },
@@ -147,7 +156,7 @@ export function AgentDock() {
                 {agent.turns.length === 0 && !agent.busy ? (
                   <div className="flex flex-col items-center gap-12 py-16 text-center">
                     <Nirmaya state={mood} size={96} level={speech.speaking ? speech.level : undefined} />
-                    <ul className="m-0 flex list-none flex-col gap-8 p-0">{CHIPS[kind].map((k) => <li key={k}><button type="button" onClick={() => void ask(t(k))} className="inline-flex h-32 items-center rounded-pill border-hair border-rule bg-surface px-12 font-sans text-caption font-medium text-ink transition-colors duration-hover ease-out hover:border-pine-2 hover:bg-ink-wash">{t(k)}</button></li>)}</ul>
+                    <ul className="m-0 flex list-none flex-col gap-8 p-0">{CHIPS[kind].map((k) => <li key={k}><button type="button" onClick={() => fill(k)} className="inline-flex h-32 items-center rounded-pill border-hair border-rule bg-surface px-12 font-sans text-caption font-medium text-ink transition-colors duration-hover ease-out hover:border-pine-2 hover:bg-ink-wash">{t(k)}</button></li>)}</ul>
                   </div>
                 ) : (
                   <div className="flex flex-col gap-12">

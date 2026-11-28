@@ -121,7 +121,7 @@ function Assistant() {
   const chip = (c: (typeof CHIPS)[number]) => {
     if (c.run) { void ask(t(c.text)); return; }
     setQ(t(c.text));
-    requestAnimationFrame(() => { const el = field.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+    requestAnimationFrame(() => { const el = field.current; if (el) { el.focus(); const blank = el.value.indexOf("..."); if (blank >= 0) el.setSelectionRange(blank, blank + 3); else el.setSelectionRange(el.value.length, el.value.length); } }); // a template with a blank selects it, so typing fills it in
   };
 
   async function ask(text: string, heard?: string, byVoice = false) {
