@@ -152,6 +152,7 @@
   "consult.speaker.unknown": "Speaker",
   "consult.type_line": "Type a line of the conversation",
   "consult.add_line": "Add",
+  "chart.read_only": "This chart is read only. Ask the patient for write access.",
   "chart.start_consult": "Start consult",
   "chart.prescriptions": "Prescriptions",
   "chart.open_pdf": "Open PDF",

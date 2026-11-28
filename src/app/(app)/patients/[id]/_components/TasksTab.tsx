@@ -8,7 +8,7 @@ import { Notice } from "@/components/app/primitives";
 import { ListSkeleton, ReadingLine, TaskModal, TaskStateBadge, useWhen } from "@/components/care/parts";
 
 /** Follow-up tasks this doctor set for the patient. */
-export function TasksTab({ patientId }: { patientId: string }) {
+export function TasksTab({ patientId, canWrite }: { patientId: string; canWrite: boolean }) {
   const { t, err } = useT();
   const when = useWhen();
   const { data, error, reload } = useLoad<CareTask[]>(`/api/patients/${patientId}/tasks`);
@@ -20,7 +20,7 @@ export function TasksTab({ patientId }: { patientId: string }) {
   }
   return (
     <div className="flex flex-col gap-16">
-      <div className="flex justify-end"><Button variant="ghost" onClick={() => setCreating(true)}>{t("care.task.new")}</Button></div>
+      <div className="flex justify-end"><Button variant="ghost" disabled={!canWrite} title={canWrite ? undefined : t("chart.read_only")} onClick={() => setCreating(true)}>{t("care.task.new")}</Button></div>
       {error && <ErrorNote message={error} onRetry={reload} />}
       {actionError && <Notice title={actionError} />}
       {!data && !error && <ListSkeleton />}
@@ -36,7 +36,7 @@ export function TasksTab({ patientId }: { patientId: string }) {
                 </span>
                 <span className="flex flex-none items-center gap-8">
                   <TaskStateBadge task={k} />
-                  {(k.state === "open" || k.state === "overdue") && <Button size="xs" variant="ghost" onClick={() => cancel(k.id)}>{t("care.task.cancel")}</Button>}
+                  {(k.state === "open" || k.state === "overdue") && <Button size="xs" variant="ghost" disabled={!canWrite} title={canWrite ? undefined : t("chart.read_only")} onClick={() => cancel(k.id)}>{t("care.task.cancel")}</Button>}
                 </span>
               </div>
               {k.instructions && <p className="m-0 whitespace-pre-wrap break-words font-sans text-caption text-dim-2">{k.instructions}</p>}

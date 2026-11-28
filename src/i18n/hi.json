@@ -152,6 +152,7 @@
   "consult.speaker.unknown": "वक्ता",
   "consult.type_line": "बातचीत की एक पंक्ति लिखें",
   "consult.add_line": "जोड़ें",
+  "chart.read_only": "यह चार्ट केवल पढ़ने के लिए है। मरीज़ से लिखने की अनुमति माँगें।",
   "chart.start_consult": "परामर्श शुरू करें",
   "chart.prescriptions": "पर्चे",
   "chart.open_pdf": "PDF खोलें",

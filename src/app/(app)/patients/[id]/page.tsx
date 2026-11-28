@@ -3,7 +3,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useStartConsult } from "@/lib/use-start-consult";
 import { api, ApiError } from "@/lib/api";
-import type { Allergy, BodyArea, CareItem, Condition, Doc, Lab, Medication, PatientProfile, Rx, VisitSummary, VitalSummary } from "@/lib/types";
+import type { Allergy, BodyArea, CareItem, Condition, Doc, DoctorPatient, Lab, Medication, PatientProfile, Rx, VisitSummary, VitalSummary } from "@/lib/types";
 import { useT } from "@/i18n";
 import { ConsentRequired, ErrorNote, Loading } from "@/components/ui";
 import { PageShell, PillTabs } from "@/components/app/primitives";
@@ -37,7 +37,7 @@ function age(dob: string | null): number | null {
 export default function PatientPage() {
   const { id } = useParams<{ id: string }>();
   const { t, err } = useT();
-  const { start: startConsult, busy: starting, dialog: startDialog } = useStartConsult();
+  const { start: startConsult, busy: starting, dialog: startDialog, error: startError } = useStartConsult();
   const [chart, setChart] = useState<Chart | null>(null);
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +47,7 @@ export default function PatientPage() {
   const [sending, setSending] = useState(false);
   const [msgKey, setMsgKey] = useState(0);
   const [resumeId, setResumeId] = useState<string | null>(null);
+  const [canWrite, setCanWrite] = useState(true); // the API still decides; this only stops offering actions the grant cannot do
 
   const load = useCallback(async () => {
     setError(null);
@@ -68,6 +69,10 @@ export default function PatientPage() {
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     api<{ id: string; patient_id: string }[]>("/api/consults?status=active").then((r) => setResumeId(r.data.find((c) => c.patient_id === id)?.id ?? null)).catch(() => setResumeId(null));
+  }, [id]);
+
+  useEffect(() => {
+    api<DoctorPatient[]>("/api/doctor/patients").then((r) => { const g = r.data.find((x) => x.id === id); if (g) setCanWrite(g.scopes.includes("write")); }).catch(() => undefined);
   }, [id]);
 
   async function review(labId: string, action: "confirm" | "discard") {
@@ -95,12 +100,12 @@ export default function PatientPage() {
   const body: Record<Tab, React.ReactNode> = {
     overview: <Overview id={id} allergies={chart.allergies} conditions={chart.conditions} meds={chart.meds} areas={chart.areas} vitals={chart.vitals} care={chart.care} labs={chart.labs} go={(x) => setTab(x as Tab)} />,
     medicines: <MedicinesTab id={id} meds={chart.meds} />,
-    records: <RecordsTab labs={chart.labs} rxs={chart.rxs} visits={chart.visits} docs={chart.docs} review={review} onVoid={voidRx} onError={(x) => setActionError(err(x))} />,
+    records: <RecordsTab labs={chart.labs} rxs={chart.rxs} visits={chart.visits} docs={chart.docs} canWrite={canWrite} review={review} onVoid={voidRx} onError={(x) => setActionError(err(x))} />,
     careplan: <CarePlanTab care={chart.care} />,
     monitoring: <MonitoringPanel id={id} />,
     messages: <MessagesTab patientId={id} refreshKey={msgKey} />,
     checkin: <CheckinTab patientId={id} />,
-    tasks: <TasksTab patientId={id} />,
+    tasks: <TasksTab patientId={id} canWrite={canWrite} />,
   };
 
   const tabs = (
@@ -110,8 +115,9 @@ export default function PatientPage() {
 
   return (
     <PageShell>
-      <ChartHeader id={id} p={p} age={a} allergies={chart.allergies} meds={chart.meds} conditions={chart.conditions} resumeId={resumeId} starting={starting} onStart={() => void startConsult(id)} onSend={() => setSending(true)} tabs={tabs} />
+      <ChartHeader id={id} p={p} age={a} allergies={chart.allergies} meds={chart.meds} conditions={chart.conditions} resumeId={resumeId} canWrite={canWrite} starting={starting} onStart={() => void startConsult(id)} onSend={() => setSending(true)} tabs={tabs} />
       {startDialog}
+      {startError && <div className="mb-24"><ErrorNote message={startError} /></div>}
       <SendUpdateModal open={sending} patientId={id} patientName={p.name} onClose={() => setSending(false)} onSent={() => { setMsgKey((k) => k + 1); setTab("messages"); }} />
       {actionError && <div className="mb-24"><ErrorNote message={actionError} /></div>}
       <div key={tab} role="tabpanel" className="reveal-in min-w-0">{body[tab]}</div>
