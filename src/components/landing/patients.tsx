@@ -5,7 +5,7 @@ import * as React from "react";
 import { useT } from "@/i18n";
 import { Art } from "@/components/art/art";
 import { HeartIcon, PhoneIcon, QrIcon } from "@/components/art/icons";
-import { gsap, ScrollTrigger } from "./gsap-setup";
+import { gsap } from "./gsap-setup";
 import { useMotion, rise } from "./use-gsap";
 import { IPhone } from "./phone";
 import "./phone.css";
@@ -21,10 +21,6 @@ export function Patients() {
     // The picture and the phones move at different speeds while the section passes: depth, transform only.
     const trig = { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true };
     gsap.fromTo(q(".nl-pat-main"), { yPercent: 3 }, { yPercent: -3, ease: "none", scrollTrigger: trig });
-    // The Taken button ticks once when the phone comes into view.
-    const tick = q(".nl-pat-main .nl-ip-btn-fill svg");
-    gsap.set(tick, { scale: 0.3, opacity: 0 });
-    ScrollTrigger.create({ trigger: q(".nl-pat-main")[0], start: "top 75%", once: true, onEnter: () => gsap.to(tick, { scale: 1, opacity: 1, duration: 0.35, delay: 0.5, ease: "nmOut" }) });
     gsap.fromTo(q(".nl-pat-photo img"), { yPercent: -3, scale: 1.08 }, { yPercent: 3, scale: 1.08, ease: "none", scrollTrigger: trig });
   });
 
