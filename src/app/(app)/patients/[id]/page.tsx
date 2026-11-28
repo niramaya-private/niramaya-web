@@ -76,6 +76,12 @@ export default function PatientPage() {
     catch (x) { setActionError(err(x)); if (x instanceof ApiError && x.code === "LAB_ALREADY_REVIEWED") await load(); }
   }
 
+  async function voidRx(rxId: string, reason: string) {
+    setActionError(null);
+    try { await api(`/api/prescriptions/${rxId}/void`, { method: "POST", body: { reason } }); await load(); }
+    catch (x) { setActionError(err(x)); }
+  }
+
   useAgentScope(chart ? { patient_id: id, label: chart.profile.name ?? undefined } : { patient_id: id });
 
   if (consent) return <PageShell width="reading"><ConsentRequired patientId={id} onOpened={load} /></PageShell>;
@@ -89,7 +95,7 @@ export default function PatientPage() {
   const body: Record<Tab, React.ReactNode> = {
     overview: <Overview id={id} allergies={chart.allergies} conditions={chart.conditions} meds={chart.meds} areas={chart.areas} vitals={chart.vitals} care={chart.care} labs={chart.labs} go={(x) => setTab(x as Tab)} />,
     medicines: <MedicinesTab id={id} meds={chart.meds} />,
-    records: <RecordsTab labs={chart.labs} rxs={chart.rxs} visits={chart.visits} docs={chart.docs} review={review} onError={(x) => setActionError(err(x))} />,
+    records: <RecordsTab labs={chart.labs} rxs={chart.rxs} visits={chart.visits} docs={chart.docs} review={review} onVoid={voidRx} onError={(x) => setActionError(err(x))} />,
     careplan: <CarePlanTab care={chart.care} />,
     monitoring: <MonitoringPanel id={id} />,
     messages: <MessagesTab patientId={id} refreshKey={msgKey} />,
