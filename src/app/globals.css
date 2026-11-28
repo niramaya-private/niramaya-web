@@ -1,0 +1,561 @@
+/* Design tokens first: every Tailwind utility below resolves to one of these
+   custom properties. Generated from the brand kit; see scripts/sync-tokens.mjs. */
+@import "./tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* NO SCROLLBARS, ANYWHERE. Every scrollable surface (the page, the sidebar, tables, lists,
+     dialogs, native selects) still scrolls with the wheel, trackpad, touch and keyboard; only the
+     bar itself is hidden, so the page has the same clean edge in every browser. */
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* THE APP'S TOP BAR, AS ONE NUMBER.
+     Below `lg` the DOCUMENT scrolls (see ProtectedLayout) and the top bar with
+     the navigation in it is sticky over it, so anything else that sticks to
+     the top of the scrollport has to start below the bar rather than under it:
+     a data table's header row, above all. The bar takes its own height FROM
+     this value, so the two can never drift apart. At `lg` the bar is gone and
+     `<main>` is the scrollport again, so the offset collapses to zero. */
+  :root {
+    --app-bar-h: 73px;
+  }
+  @media (min-width: 1024px) {
+    :root {
+      --app-bar-h: 0px;
+    }
+  }
+
+  /* Point the kit's font tokens at the self-hosted next/font families.
+     tokens.css only declared `local()` sources, so without this the whole
+     product renders in system fallbacks. Declared after the @import so these
+     win, and the kit stays the source of truth for everything else. */
+  :root {
+    --disp: var(--font-geist-sans), var(--font-devanagari), var(--font-malayalam), var(--font-tamil), system-ui, sans-serif;
+    /* Page titles and the wordmark: the landing page's serif. Fraunces has no Indic glyphs, so they fall through. */
+    --serif: var(--font-fraunces), var(--font-devanagari), var(--font-malayalam), var(--font-tamil), Georgia, "Times New Roman", serif;
+    /* Geist has no Indic glyphs: Devanagari, Malayalam and Tamil fall through to the Noto families. */
+    --ui: var(--font-geist-sans), var(--font-devanagari), var(--font-malayalam), var(--font-tamil), system-ui, -apple-system, "Segoe UI", sans-serif;
+    /* Figures are upright, lining and tabular, in the body face: no mono, no old-style digits. */
+    --num: var(--font-geist-sans), system-ui, sans-serif;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    caret-color: var(--pine-2);
+  }
+
+  /* From lg the app shell is exactly one window tall and <main> scrolls, so the page behind it
+     has nothing to scroll: no chaining, no rubber-band bounce of the whole app at a list's end. */
+  @media (min-width: 1024px) {
+    html {
+      overscroll-behavior: none;
+    }
+  }
+
+  body {
+    font-family: var(--ui);
+    font-size: var(--type-body);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  /* LOCKED · focus rings are always drawn OUTWARD onto the paper, in pine (mint inside the rail).
+     An inset ring on a filled control would vanish. Never `outline:none` without an equivalent
+     replacement in the same rule. */
+  :focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* ONE focus treatment for every text field: the field's own border turns pine and a flat 2px mint ring sits just
+     outside it. No stacked browser outline, no glow, and the radius is the field's own. A field that lives inside a
+     container which draws the focus itself (the ask bars) opts out with data-bare. */
+  input:is([type="text"], [type="search"], [type="email"], [type="tel"], [type="number"], [type="password"], [type="url"], :not([type])):not([data-bare]):focus-visible,
+  textarea:not([data-bare]):focus-visible,
+  select:focus-visible {
+    outline: none;
+    border-color: var(--pine-2);
+    box-shadow: 0 0 0 2px var(--mint-soft);
+  }
+
+  /* The browser's blue clear cross in search fields is not part of the design: fields have their own controls. */
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* Titles in the serif keep upright lining figures too. */
+  .font-serif {
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "lnum", "tnum";
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   AUTHENTICATED APP · the two entrances the shell is allowed
+   ══════════════════════════════════════════════════════════════════════════
+   Both are opacity-and-translate only, both are short, and both are removed
+   entirely under reduced motion. Nothing behind the login door moves unless a
+   person just caused it to.
+   ══════════════════════════════════════════════════════════════════════════ */
+@layer utilities {
+  /* Redesign: a bordered container, pill, input or ghost button used to carry a 1.5px INK outline,
+     which read as sketchy. `border-panel border-ink` now draws a 1px --line hairline. Selected and
+     emphasised states use bg-ink or border-ink WITHOUT border-panel, so they keep their weight. */
+  .border-panel.border-ink {
+    border-color: var(--line);
+  }
+  .border-panel.border-ink:is(a, button):hover:not([disabled]) {
+    border-color: var(--ink);
+  }
+
+  /* A toast arriving. It is the only thing on these screens that appears
+     without being where the eye already was, so it gets 8px of travel to say
+     "this is new", and no more. */
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Overlays. A dialog scales up from 97% and fades (180ms); on a phone it rises from the bottom
+     edge instead, as a sheet. A menu does the same from its trigger corner, shorter. The scrim only
+     fades. All three are removed under reduced motion. */
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      opacity: 0.6;
+      transform: translateY(28px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes scrim-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes panel-from-left {
+    from {
+      opacity: 0;
+      transform: translateX(-18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes panel-from-right {
+    from {
+      opacity: 0;
+      transform: translateX(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes panel-to-left {
+    to {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+  }
+  @keyframes panel-to-right {
+    to {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+  }
+  .panel-in-left {
+    animation: panel-from-left 220ms var(--ease-out) both;
+  }
+  .panel-in-right {
+    animation: panel-from-right 220ms var(--ease-out) both;
+  }
+  .panel-out-left {
+    animation: panel-to-left 150ms ease-in both;
+  }
+  .panel-out-right {
+    animation: panel-to-right 150ms ease-in both;
+  }
+  .modal-in {
+    animation: pop-in 180ms var(--ease-out) both;
+  }
+  .scrim-in {
+    animation: scrim-in 180ms var(--ease-out) both;
+  }
+  .menu-in {
+    transform-origin: top left;
+    animation: pop-in 140ms var(--ease-out) both;
+  }
+  .menu-in-right {
+    transform-origin: top right;
+  }
+  @media (max-width: 639px) {
+    .modal-in,
+    .menu-in {
+      transform-origin: bottom center;
+      animation: sheet-up 260ms var(--ease-drawer) both;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .modal-in,
+    .scrim-in,
+    .menu-in {
+      animation: none;
+    }
+    .panel-in-left,
+    .panel-in-right {
+      animation: row-in 160ms ease-out both;
+    }
+    .panel-out-left,
+    .panel-out-right {
+      animation: panel-fade-out 120ms ease-in both;
+    }
+    @keyframes panel-fade-out {
+      to {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* The skeleton→data swap. Opacity only, 190ms, staggered 24ms per row by an
+     inline `--i`. It runs on the SWAP and never on a refetch or a route
+     return: re-animating a list the user is already reading is a flicker, not
+     a transition. */
+  @keyframes row-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* The delay is CAPPED at 12 steps (288ms). Uncapped, `--i` is a row's list
+     position, so on a long list row 500 sat invisible for twelve seconds
+     (fill-mode `both` holds it at opacity 0 for the whole delay). Past the
+     first dozen rows, which is all the eye can take in as a cascade anyway,
+     the rest arrive together. Rows appended by "Load more" skip the class
+     entirely: see `useStaggerCutoff` in primitives.tsx. */
+  [data-stagger] > .row-stagger {
+    animation: row-in 190ms var(--ease-out) both;
+    animation-delay: calc(min(var(--i, 0), 12) * 24ms);
+  }
+
+  /* A single element mounting where a person just caused it to: an inline
+     edit form opening, a collapsed section expanding, a live preview
+     appearing as they type. Same opacity-only fade as `row-in`, just
+     without the per-row stagger delay, there's only one thing appearing,
+     not a list of them. Also what a loading-skeleton→real-content swap
+     uses: the newly-mounted content block gets this once, not per row
+     (the rows inside it get their own `row-stagger` instead). */
+  .reveal-in {
+    animation: row-in 190ms var(--ease-out) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-stagger] > .row-stagger,
+    .row-stagger,
+    .reveal-in {
+      animation: none;
+    }
+  }
+
+  /* A 44px hit area around a small control, without drawing it any bigger.
+     Row checkboxes, "Edit" links and reorder arrows are 14 to 22px, which a
+     mouse lands easily and a thumb does not. The invisible ::after is centred
+     on the control and at least 44px each way, so the tap target meets the
+     platform guideline while the row keeps its density. Only where a thumb is
+     likely (a coarse pointer, or a phone-width screen): with a mouse the
+     overlapping areas of neighbouring links would steal each other's clicks. */
+  .tap {
+    position: relative;
+  }
+  @media (pointer: coarse), (max-width: 639px) {
+    .tap::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THE SHELL · ink rail, page transition, shared states
+   ══════════════════════════════════════════════════════════════════════════ */
+@layer components {
+  /* A highlighted panel (the check in card, the consult happening now, the rule writer): flat mint wash and a hairline.
+     Flat on purpose: no gradient, no glow. */
+  .panel-hero {
+    background: color-mix(in srgb, var(--hero-field) 55%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--pine-2) 18%, transparent);
+  }
+
+  /* THE RAIL SURFACE. The rail is ink in both themes, so the tokens that mean
+     "text on the page" are remapped for everything inside it. The bell, the
+     sign-out link and the shortcut hint need no changes of their own. */
+  .rail-surface {
+    --bg: var(--rail);
+    --ink: var(--rail-ink);
+    --line: var(--rail-wash);
+    --rule: var(--rail-wash);
+    --ink-wash: var(--rail-wash);
+    --dim: var(--rail-dim);
+    --dim-2: var(--rail-dim);
+    --focus: var(--mint);
+    background: linear-gradient(180deg, var(--rail) 0%, var(--rail-2) 100%);
+    color: var(--rail-ink);
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+  }
+  .rail-surface::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ink-stage: a dark block inside a light page. It remaps the page tokens to the rail
+     tokens exactly as .rail-surface does (so text, hairlines, figures and focus rings read
+     correctly inside), WITHOUT the rail's scrollbar and overscroll rules. Use it on a
+     rounded container (e.g. `ink-stage rounded-card p-24`); never hand-pick cream-on-dark. */
+  .ink-stage {
+    --bg: var(--rail);
+    --ink: var(--rail-ink);
+    --line: var(--rail-wash);
+    --rule: var(--rail-wash);
+    --ink-wash: var(--rail-wash);
+    --dim: var(--rail-dim);
+    --dim-2: var(--rail-dim);
+    --focus: var(--mint);
+    background: var(--rail);
+    color: var(--rail-ink);
+  }
+
+  /* Clinical severity, drawn the same everywhere a finding or a risk chip appears. Colour is never the only
+     signal: callers pair these with a glyph and a word. Not checked is a dashed outline, never a colour. */
+  .sev-stop {
+    background: var(--stop-bg);
+    border-color: var(--alert);
+    color: var(--ink);
+  }
+  .sev-check {
+    background: var(--check-bg);
+    border-color: var(--caution);
+    color: var(--ink);
+  }
+  .sev-info {
+    background: var(--info-bg);
+    border-color: var(--info);
+    color: var(--ink);
+  }
+  .sev-not-checked {
+    background: transparent;
+    border-color: var(--dim);
+    border-style: dashed;
+    color: var(--dim-2);
+  }
+
+  /* A card arriving where the eye already is (a patient scanning in). A short fade and a rise of 10px, each
+     section 45ms behind the one before (`--d`), transform and opacity only. Reduced motion keeps the fade only. */
+  @keyframes arrive-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .arrive-in {
+    animation: arrive-in 280ms var(--ease-out) both;
+    animation-delay: calc(var(--d, 0) * 45ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arrive-in {
+      animation-name: row-in;
+      animation-duration: 160ms;
+    }
+  }
+
+  /* The quiet pulse on the idle check in panel when the desk device is connected: two rings widening and fading. */
+  @keyframes pulse-ring {
+    0% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.9);
+    }
+  }
+  .pulse-ring::before,
+  .pulse-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    border: 1.5px solid var(--pine-2);
+    animation: pulse-ring 3.2s var(--ease-out) infinite;
+  }
+  .pulse-ring::after {
+    animation-delay: 1.6s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-ring::before,
+    .pulse-ring::after {
+      animation: none;
+      opacity: 0.25;
+      transform: scale(1.3);
+    }
+    .pulse-ring::after {
+      transform: scale(1.7);
+      opacity: 0.12;
+    }
+  }
+
+  /* The sliding pill sits behind the links and is moved by transform only. */
+  .rail-pill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    border-radius: 999px;
+    background: var(--rail-pill);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition:
+      transform 240ms cubic-bezier(0.77, 0, 0.175, 1),
+      height 240ms cubic-bezier(0.77, 0, 0.175, 1),
+      opacity 160ms ease-out;
+  }
+  .rail-pill[data-ready="true"] {
+    opacity: 1;
+  }
+  .rail-pill[data-instant="true"] {
+    transition: none;
+  }
+
+  /* The rail has one size at every window height: a 40px row, a 12px group title, no steps. */
+  .rail-link {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: var(--control-md);
+    border-radius: 999px;
+    padding: 0 16px;
+    color: var(--rail-dim);
+    font-size: var(--type-body-s);
+    line-height: 1.25;
+    text-decoration: none;
+    transition:
+      color 150ms ease-out,
+      background-color 150ms ease-out;
+  }
+  .rail-link:hover {
+    background: var(--rail-wash);
+    color: var(--rail-ink);
+  }
+  .rail-link[aria-current="page"] {
+    background: transparent;
+    color: var(--rail-pill-ink);
+    font-weight: 600;
+    transition: color 120ms ease-out 80ms;
+  }
+  .rail-link[data-pill="off"][aria-current="page"] {
+    background: var(--rail-pill);
+    transition: none;
+  }
+  .rail-group-title {
+    margin: 0 16px 8px;
+    font-size: var(--type-xs);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--rail-dim);
+  }
+}
+
+@layer utilities {
+  /* Skeleton shimmer: a moving highlight over --wash-like ink-wash. */
+  @keyframes sk-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+  .sk {
+    background: linear-gradient(
+      90deg,
+      var(--ink-wash) 25%,
+      color-mix(in srgb, var(--ink-wash) 55%, var(--surface)) 50%,
+      var(--ink-wash) 75%
+    );
+    background-size: 300% 100%;
+    animation: sk-shimmer 1.15s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sk {
+      animation: none;
+    }
+  }
+
+  /* useReveal: rests visible, hidden only while explicitly not yet revealed. */
+  .reveal-up {
+    transition:
+      opacity 520ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 520ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .reveal-up[data-revealed="false"] {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-up {
+      transition: none;
+    }
+    .reveal-up[data-revealed="false"] {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

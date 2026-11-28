@@ -1,0 +1,69 @@
+/* An iPhone in CSS. 1em = 1/25 of the phone width; set font-size on .nl-iphone to scale the whole device. */
+.nl-iphone {
+  --paper-app: #faf5f2;
+  position: relative;
+  box-sizing: border-box;
+  width: 25em;
+  aspect-ratio: 9 / 19.5;
+  font-size: 11.5px;
+  line-height: 1.25;
+  padding: 0.94em;
+  border-radius: 4.4em;
+  background: linear-gradient(140deg, #b9b9b2 0%, #85867f 30%, #a9a9a2 55%, #7b7c75 80%, #a6a69f 100%);
+  box-shadow: 0 3.2em 4.6em -1.6em rgba(4, 33, 29, 0.55), 0 1em 1.6em -0.6em rgba(4, 33, 29, 0.3);
+  color: #1a1a1a;
+  font-family: var(--sans);
+  text-align: left;
+}
+.nl-iphone > i {
+  position: absolute;
+  width: 0.28em;
+  border-radius: 0.14em;
+  background: linear-gradient(180deg, #bdbcb6, #8a8b84);
+}
+.nl-ip-btn-l1 {
+  left: -0.26em;
+  top: 8em;
+  height: 2.2em;
+}
+.nl-ip-btn-l2 {
+  left: -0.26em;
+  top: 11.2em;
+  height: 3.4em;
+  box-shadow: 0 4.6em 0 0 #9a9b94;
+}
+.nl-ip-btn-r {
+  right: -0.26em;
+  top: 11em;
+  height: 5.4em;
+}
+/* One clipped screen. The black bezel is a spread shadow around it, so there is no second layer to leave a seam. */
+.nl-ip-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 3.45em;
+  background: var(--paper-app);
+  box-shadow: 0 0 0 0.56em #050505;
+  display: flex;
+  flex-direction: column;
+}
+.nl-ip-island {
+  position: absolute;
+  z-index: 3;
+  top: 0.9em;
+  left: 50%;
+  width: 6.9em;
+  height: 2.1em;
+  margin-left: -3.45em;
+  border-radius: 1.2em;
+  background: #000;
+}
+.nl-ip-shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}

@@ -1,0 +1,368 @@
+/* Niramaya app tokens. One identity with the landing page: pine green, mint, paper, serif titles.
+   Every colour, radius and duration the app uses is named here. Components never carry a hex. */
+
+/* ══════════════════════════════════════════════════════════════════════
+   design tokens
+   Drop this file in once, above everything else. Nothing in the product
+   should contain a hex value, a cubic-bezier, or a bare pixel radius.
+   Contrast ratios in the comments are measured (WCAG 2.1 relative
+   luminance); see design/brand-kit/README.md for the full matrix.
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── surface ────────────────────────────────────────────────────────
+     Warm cream is load-bearing. A cold blue-on-white SaaS base is an
+     explicit anti-pattern for this product. */
+  --bg: #f6f5ef; /* the landing paper. Every screen starts here.       */
+  --ink: #0a2a25; /* deep pine: text, the filled button, selected tabs. */
+  --rule: #dde7e0; /* 1px row dividers. 1.30:1, decorative only,       */
+  /* never a component boundary, never carries state. */
+  --ink-wash: #e6f2ec; /* nav row hover/active fill. 1.12:1 on --bg,       */
+  /* a whisper, not a surface. Ink on it: 14.40:1     */
+  --hero-field: #d4e9df; /* the login hero panel only. Ink on it: 14.16:1    */
+  /* ── redesign 2026-10: softer containers ─────────────────────────────
+     Panels sit on --surface (a half step lighter than --bg) with a 1px
+     --rule hairline. --line is the border for inputs, pills and ghost
+     buttons: stronger than --rule, far softer than ink. --rail* paint the
+     ink sidebar and the ink page header field. */
+  --surface: #ffffff;
+  --line: #c9d9cf;
+  --rail: #04211d;
+  --rail-2: #0a3d35; /* the bottom of the sidebar gradient */
+  --rail-ink: #e9f6f0;
+  --rail-dim: #9cc3b6;
+  --rail-wash: #0b3a33;
+  --rail-pill: #62ebb3; /* the active row, mint */
+  --rail-pill-ink: #04211d;
+
+  /* Pine: the primary button on hover, accents. Mint: the accent that says "alive". */
+  --pine: #0c4a41;
+  --pine-2: #0f6154;
+  --mint: #62ebb3;
+  --mint-soft: #b9f5db;
+
+  /* ── secondary text · READ THIS BEFORE YOU PICK ONE ─────────────────
+     These two are NOT interchangeable. The split is the single most
+     misusable thing in the system.
+
+       --dim    4.37:1  FAILS AA at body size.
+                Permitted ONLY on mono micro-labels: uppercase, >=0.13em
+                tracking, at --type-micro / --type-label / --type-meta.
+                Those are glanced, not read, and the tracking buys back
+                the legibility the ratio loses. Never on a sentence.
+
+       --dim-2  5.71:1  PASSES AA at every size.
+                REQUIRED for any secondary text a person actually reads:
+                helper copy, sub-headings, notice detail, empty-state
+                sentences, nav labels, table meta prose.
+
+     If you are about to set --dim on something with a verb in it, you
+     want --dim-2. */
+  --dim: #5a716a;
+  --dim-2: #4b625c;
+
+  /* ── the four lane hues ─────────────────────────────────────────────
+     Colour is for the CLOSED set; language is for the unbounded one. In Niramaya these four name the four lanes of
+     a consult (what the patient says, allergies and risks, medicines, follow up) and nothing else. The token names
+     are kept from the kit so the preset stays an exact copy; the landing page maps them in
+     components/landing/data.ts. Amber is only ever clinical risk, so it belongs to the risks lane.
+
+     All 6 pairs satisfy the separation rule (>=45deg hue OR >=25pt L), and every pair passes on HUE ALONE.
+     Every hue is textSafe (>=4.5:1), and the icon always reinforces it. */
+  --bucket-fixed: #f1a007; /* fixed_costs · H39  S94 L49 · ink 8.10:1 */
+  --bucket-invest: #23b471; /* investments · H152 S67 L42 · ink 6.50:1 */
+  --bucket-savings: #5483d3; /* savings     · H218 S59 L58 · ink 4.61:1 */
+  --bucket-guiltfree: #62ebb3; /* the hero accent: mint */
+
+  /* Text drawn ON a bucket fill. The fills are bright in BOTH themes (they are identity, not
+     chrome), so the text on them must stay near-black in both: `--ink` turns light in the dark
+     theme and would leave cream on yellow. */
+  --on-bucket: #0a2a25;
+
+  /* The dim layer behind a dialog, palette or drawer: a colour plus how strong it is. Light
+     washes the page with ink; dark needs real black at a higher strength, because cream or
+     grey over a dark page lifts it into a muddy grey instead of dimming it. */
+  --scrim: #04211d;
+  --scrim-modal: 0.38;
+  --scrim-drawer: 0.34;
+
+  /* ── direction · for rows that have no bucket ───────────────────────
+     RecurringItem has no category, and income has no destination
+     bucket. Both use a hollow chip with an arrow, never a fill.
+     Chips never guess. */
+  --direction-stroke: var(--ink);
+
+  /* ── system colours · never a category ──────────────────────────────
+     These two are reserved. A chip may never be assigned either one, and
+     neither may ever be used decoratively. */
+  --focus: #0f6154; /* pine, 6.4:1 on --bg. Drawn outside the element. */
+  --alert: #c93232; /* clinical stop. Never a brand colour. */
+
+  /* ── card credit limit and credit balance · system, never a category ──
+     --caution: a card's limit is half used (the amber step of the utilisation bar).
+     --credit:  money the card issuer owes you (a card in credit).
+     Both are readable as text (4.63:1 and 6.01:1 on --bg) but a sentence still sets
+     them in ink: the words and the percent carry the meaning, the colour only echoes it. */
+  /* Clinical severity, the only place red, amber and blue appear: Stop, Check, Info. Never brand colours. */
+  --stop-bg: #fdeded;
+  --check-bg: #fff3d6;
+  --info: #2459c4;
+  --info-bg: #e8f0fe;
+  --caution: #8a5a0a;
+  --credit: #0f6154;
+
+  /* ── landing page only · never behind the login ─────────────────────
+     Two extra hues for the landing page's six capability rows (the lane palette only has four). Ink on them
+     measures 3.32:1 and 3.46:1, so they carry CREAM (5.42:1 and 5.21:1). They live here with every other colour,
+     so the app has ONE place that names a hex, and on :root because a custom property is only as available as
+     the element it is declared on. They never return to a chip, a lane or anything behind the login. */
+  --cap-violet: #8a4bd1;
+  --cap-crimson: #c43c63;
+
+  /* The hero board's cell tile: ink lifted just enough to read as a
+     physical flap in a grid rather than as floating characters. Derived,
+     not picked, so it tracks --ink if the ink ever moves. Plain fallback
+     first for browsers without color-mix(). */
+  --board-cell: #232323;
+  --board-cell: color-mix(in srgb, var(--bg) 6%, var(--ink));
+
+  /* ── typefaces ──────────────────────────────────────────────────────
+     Three roles, no overlap. --disp is never used below 22px. --num is
+     used for every figure without exception, so amounts align in
+     a column and the eye can scan a list vertically. */
+  --disp: "Geist", system-ui, sans-serif;
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --ui: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --num: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --tracking-disp: -0.02em;
+  --tracking-num: -0.02em; /* Geist Mono at figure sizes only.               */
+  --tracking-label: 0.16em; /* mono micro-labels, uppercase.                  */
+  --tracking-micro: 0.13em; /* row sub-labels, uppercase.                     */
+
+  --weight-disp: 600;
+  --weight-strong: 600;
+  --weight-num: 500;
+  --weight-body: 400;
+
+  /* ── type scale · 12 rungs ──────────────────────────────────────────
+     The two load-bearing rungs are --type-figure-1 (the Headline
+     number, the emotional centre of the product) and --type-body. */
+  --type-xs: 12px; /* ui · the smallest text anywhere: counts, units, timestamps  */
+  --type-micro: 12px; /* ui · uppercase badge and chip text, --tracking-micro    */
+  --type-label: 12px; /* ui · uppercase section labels, --tracking-label         */
+  --type-meta: 12px; /* ui · timestamps and numbers beside a name               */
+  --type-caption: 13px; /* ui · helper copy, notice body, buttons                */
+  --type-body-s: 14px; /* ui · row names, nav labels                              */
+  --type-body: 15px; /* ui · default paragraph                                    */
+  --type-input: 16px; /* ui · form fields                                         */
+  --type-h4: 20px; /* disp · panel titles                                         */
+  --type-h3: 24px; /* disp · section titles                                       */
+  --type-h2: 28px; /* serif · empty state and dialog titles                       */
+  --type-h1: 40px; /* serif · the one page title                                  */
+  --type-figure-2: 52px; /* num  · the second figure on a screen.                 */
+  --type-figure-1: 108px; /* num  · the one big number                             */
+  --type-wordmark: 180px; /* disp · cover lockup only                              */
+
+  --leading-tight: 1.05;
+  --leading-snug: 1.25;
+  --leading-body: 1.55;
+
+  /* ── spacing · one 4px scale ──────────────────────────────────────
+     The Tailwind preset mirrors this: the class number is the pixel value (p-16 = 16px). Nothing between rungs. */
+  --sp-1: 1px;
+  --sp-2: 2px;
+  --sp-4: 4px;
+  --sp-8: 8px;
+  --sp-12: 12px;
+  --sp-16: 16px;
+  --sp-20: 20px;
+  --sp-24: 24px;
+  --sp-32: 32px;
+  --sp-40: 40px;
+  --sp-48: 48px;
+  --sp-64: 64px;
+  --sp-96: 96px;
+  /* page frame */
+  --page-gutter: 40px; /* side padding of every page                           */
+  --page-top: 32px; /* space above the page header                             */
+  --page-dock: 104px; /* room left clear at the bottom for the agent button    */
+  --page-gap: 24px; /* vertical rhythm between header, sections and panels     */
+  --panel-pad: 24px; /* inside every Panel                                     */
+  --control-sm: 32px; /* chips, icon buttons, small buttons                    */
+  --control-md: 40px; /* buttons and fields                                    */
+  --control-lg: 48px; /* the primary call to action, the ask bar               */
+
+  /* ── stroke ─────────────────────────────────────────────────────────
+     Niramaya has no shadows (one documented exception, below). Every edge
+     in the product is a stroke, so these weights carry the whole sense
+     of depth and hierarchy. */
+  --stroke-hair: 1px; /* row dividers in --rule                          */
+  --stroke-panel: 1.5px; /* THE structural weight: panels, fields, pills,   */
+  /* chips, sidebar. If it is a boundary, it is 1.5. */
+  --stroke-tether: 1.6px; /* the dotted connector. Deliberately 0.1 above    */
+  /* the panel weight so it reads as drawn, not      */
+  /* built. dasharray: 4 6, round caps.              */
+  --stroke-icon: 2px; /* icon glyphs on a 24-unit grid → 1.42px at 17px  */
+  --stroke-focus: 2.5px; /* focus ring. Never thinner.                      */
+  --stroke-display: 4px; /* hero chips                                      */
+  --stroke-core: 4.5px; /* hero core ring                                 */
+
+  --dash-tether: 4 6;
+
+  /* ── radius ─────────────────────────────────────────────────────────
+     Everything interactive is a pill. Everything containing is 22.
+     There is no sharp corner anywhere in Niramaya. */
+  --r-xs: 4px; /* focus-ring corner on inline text                */
+  --r-sm: 8px; /* small blocks inside a panel                      */
+  --r-md: 12px; /* fields and wells inside a panel                  */
+  --r-lg: 16px; /* inner cards, bubbles, notices                    */
+  --r-panel: 24px; /* THE container radius: panels, modules, cards     */
+  --r-pill: 999px; /* buttons, chips, bars, nav rows                   */
+
+  /* ── shadow · the single exception ──────────────────────────────────
+     There are no shadows in Niramaya. No blur, no spread, no elevation,
+     no ambient occlusion, nothing that fakes light. The one exception
+     is the stamp: a hard 2px ink offset with zero blur and zero spread,
+     permitted ONLY on the primary pill CTA. It is not a lift. It is a
+     stamp: the button sits on the paper and can be pressed into it.
+     Read --dur-press and the press rule below before you use it. */
+  --shadow-overlay: 0 16px 40px -16px color-mix(in srgb, var(--scrim) 38%, transparent); /* menus, palette, dialogs, agent panel, toasts: the only elevation */
+  --stamp: 0 2px 0 var(--ink);
+  --stamp-pressed: 0 0 0 var(--ink);
+  --stamp-offset: 2px; /* MUST equal the translateY of the press state. */
+
+  /* ── focus ring ─────────────────────────────────────────────────────
+     MEASURED FINDING: --focus against --ink is 1.37:1. A focus ring drawn
+     *inside* or directly against an ink fill is effectively invisible.
+     So the ring is always drawn outside the element, on the cream, where
+     it measures 11.77:1. Always use outline-offset, never an inset ring,
+     and never box-shadow-as-ring on an ink-filled control. */
+  --focus-ring: var(--stroke-focus) solid var(--focus);
+  --focus-offset: 3px;
+
+  /* ── motion ─────────────────────────────────────────────────────────
+     Three curves. No fourth. No springs, no bounce, no overshoot: the
+     register is playful-premium, and the playfulness lives in the colour
+     taxonomy, not in the timing function. A dose or a count that
+     overshoots its final value has lied to the user for 80ms. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* enter, press, reveal   */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* on-screen movement     */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* drawers and sheets     */
+
+  --dur-press: 110ms; /* stamp press + release                        */
+  --dur-hover: 150ms; /* colour and background only                   */
+  --dur-tooltip: 160ms; /* tooltips, small popovers                     */
+  --dur-dropdown: 200ms; /* selects, menus, chip pickers                 */
+  --dur-drawer: 320ms; /* with --ease-drawer                           */
+  --dur-modal: 400ms; /* with --ease-out, origin centre               */
+  --dur-skeleton: 1150ms; /* the chip-rhythm loading pulse                */
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   THE STAMP PRESS · locked motion rule
+   ══════════════════════════════════════════════════════════════════════
+   Any component carrying --stamp presses by translating down exactly the
+   shadow offset while the shadow collapses to zero, over --dur-press with
+   --ease-out, BOTH PROPERTIES TRANSITIONED TOGETHER.
+
+     NEVER add scale().
+       Scaling a 1.5px hard-edged border alongside a box-shadow collapse
+       desyncs. The shadow repaint and the GPU-composited scale run on
+       different pipelines, so the border appears to shrink or glitch on
+       press instead of reading as one clean motion.
+
+     ALWAYS transition box-shadow with transform.
+       translateY and the shadow offset are complementary: at every frame
+       of a shared curve, translate + offset = 2px, so the shadow's lower
+       edge stays pinned exactly where it started and the button descends
+       into it. Transition transform alone and the shadow snaps to zero on
+       frame 1: the silhouette jumps 2px shorter, then the button drifts
+       down to meet nothing. That is the flicker. This is the settled
+       answer to the open question, and it ships here.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.stamp {
+  box-shadow: var(--stamp);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    box-shadow var(--dur-press) var(--ease-out);
+}
+.stamp:active:not([disabled]) {
+  transform: translateY(var(--stamp-offset));
+  box-shadow: var(--stamp-pressed);
+}
+
+/* ── reduced motion ───────────────────────────────────────────────────
+   Reduced motion means fewer and gentler, not zero. Colour and opacity
+   transitions survive because they aid comprehension. Movement does not.
+   The stamp press keeps its shadow collapse (the state change is still
+   legible) and drops the translate. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-press: 1ms;
+    --dur-tooltip: 1ms;
+    --dur-dropdown: 1ms;
+    --dur-drawer: 1ms;
+    --dur-modal: 1ms;
+    /* --dur-hover survives: a 150ms colour fade is not vestibular motion. */
+  }
+  .stamp:active:not([disabled]) {
+    transform: none;
+    box-shadow: var(--stamp-pressed);
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ── global floor ─────────────────────────────────────────────────────
+   Two lines that must be present in the app shell. Focus is visible on
+   every focusable thing, always, and it is offset so it lands on cream. */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+::selection {
+  background: var(--bucket-guiltfree);
+  color: var(--ink);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   DARK THEME · the app behind the login only
+   Set by data-theme="dark" on <html> (lib/theme.ts). A deep green night, never pure black.
+   ══════════════════════════════════════════════════════════════════════ */
+:root[data-theme="dark"] {
+  color-scheme: dark; /* native date pickers, selects and scrollbars follow */
+  --bg: #07140f;
+  --ink: #e4f2ec;
+  --rule: #1d3630;
+  --ink-wash: #12302a;
+  --dim: #8fb0a4;
+  --dim-2: #b3cdc3;
+  --focus: #62ebb3;
+  --alert: #f58a94;
+  --caution: #f0b44c;
+  --credit: #52c98c;
+  --stop-bg: #3a1a1e;
+  --check-bg: #33270f;
+  --info: #8fb0f2;
+  --info-bg: #15233f;
+  --surface: #0d1f1b;
+  --line: #2f5148;
+  --rail: #030f0d;
+  --rail-2: #06201b;
+  --rail-ink: #e4f2ec;
+  --rail-dim: #8fb0a4;
+  --rail-wash: #0b2a24;
+  --pine: #62ebb3;
+  --scrim: #000;
+  --scrim-modal: 0.66;
+  --scrim-drawer: 0.6;
+  --bucket-fixed: #d99a2b;
+  --bucket-invest: #3aa874;
+  --bucket-savings: #7096dc;
+}
