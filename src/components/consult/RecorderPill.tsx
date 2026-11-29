@@ -19,9 +19,11 @@ const text = "inline-flex h-[28px] flex-none items-center rounded-pill px-10 fon
  * listening, amber while the notes update, grey when paused), also spoken through the label. Space pauses or resumes, Enter ticks,
  * Escape asks about the cross. It never ends the consult.
  */
-export function RecorderPill({ status, elapsed, updating, bar, onStart, onPause, onTick, onDiscard }: {
+export function RecorderPill({ status, elapsed, updating, bar, onStart, onPause, onTick, onDiscard, inline }: {
   status: RecorderStatus; elapsed: number; updating: boolean; bar: (i: number) => (el: HTMLSpanElement | null) => void;
   onStart: () => void; onPause: () => void; onTick: () => void; onDiscard: () => void;
+  /** Sit in the flow of a bar (the consult footer) instead of floating over the page. */
+  inline?: boolean;
 }) {
   const { t } = useT();
   const [ask, setAsk] = useState(false);
@@ -32,10 +34,11 @@ export function RecorderPill({ status, elapsed, updating, bar, onStart, onPause,
 
   useLayoutEffect(() => { // centre over the page content, not the window: the rail makes them differ
     const place = () => { const m = document.getElementById("main"); if (m) { const r = m.getBoundingClientRect(); setBox({ left: r.left, width: r.width }); } };
+    if (inline) return;
     place();
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
-  }, []);
+  }, [inline]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
@@ -64,9 +67,9 @@ export function RecorderPill({ status, elapsed, updating, bar, onStart, onPause,
     </span>
   );
   return (
-    <div className="pointer-events-none fixed bottom-24 z-30 flex justify-center" style={box ? { left: box.left, width: box.width } : { left: 0, right: 0 }}>
+    <div className={inline ? "flex justify-center" : "pointer-events-none fixed bottom-24 z-30 flex justify-center"} style={inline ? undefined : box ? { left: box.left, width: box.width } : { left: 0, right: 0 }}>
       <div className="pointer-events-auto relative">
-        {problem && <p role="alert" className="absolute bottom-full left-0 right-0 mb-8 rounded-[12px] bg-[#141414] px-10 py-6 text-center font-sans text-micro leading-[1.4] text-white">{problem}</p>}
+        {problem && <p role="alert" className={cn("absolute rounded-[12px] bg-[#141414] px-12 py-4 font-sans text-micro leading-[1.4] text-white", inline ? "right-full top-1/2 mr-8 w-max max-w-[16rem] -translate-y-1/2 text-left" : "bottom-full left-0 right-0 mb-8 text-center")}>{problem}</p>}
         <div role="group" aria-label={`${t("lc.pill.label")}: ${state}`} title={state} className="flex h-[44px] items-center gap-8 rounded-pill bg-[#141414] px-8 text-white shadow-overlay">
           {ask ? (
             <>

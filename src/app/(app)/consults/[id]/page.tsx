@@ -5,12 +5,13 @@ import { api, ApiError } from "@/lib/api";
 import { LiveFeed } from "@/lib/ws";
 import type { Consult, FinalizeResult, RiskReport, UnresolvedFlag } from "@/lib/types";
 import { useT } from "@/i18n";
-import { ConsentRequired, ErrorNote, Loading } from "@/components/ui";
+import { Badge, Button, ConsentRequired, ErrorNote, Loading } from "@/components/ui";
 import { PageShell } from "@/components/app/primitives";
 import { useAgentScope } from "@/components/agent/scope";
 import { ConsultTopBar } from "@/components/consult/ConsultTopBar";
+import { HistoryGlance } from "@/components/consult/HistoryGlance";
 import { NotesColumn } from "@/components/consult/NotesColumn";
-import { PILL_LANE, RecorderPill } from "@/components/consult/RecorderPill";
+import { RecorderPill } from "@/components/consult/RecorderPill";
 import { reasonOk } from "@/components/consult/FlagChip";
 import { ReviewModal } from "@/components/consult/ReviewModal";
 import { RxColumn } from "@/components/consult/RxColumn";
@@ -20,7 +21,10 @@ import { foldReport } from "@/components/consult/format";
 import { useDraft } from "@/components/consult/useDraft";
 import { useRecorder } from "@/components/consult/useRecorder";
 
-/** The live consult: prescription on the left, the notes the agent drafts in the middle, the conversation on the right. */
+/**
+ * The live consult, one window tall with no page scroll. Left: the patient glance rail (allergies first). Middle: the notes the agent
+ * drafts over the conversation. Right: the prescription. The header pins who and the risks; the footer pins the recorder and the send action.
+ */
 export default function ConsultScreen() {
   const { id } = useParams<{ id: string }>();
   const { t, err } = useT();
@@ -129,25 +133,36 @@ export default function ConsultScreen() {
   if (!c) return <PageShell>{error ? <ErrorNote message={error} onRetry={load} /> : <Loading />}</PageShell>;
   const done = c.status === "ended" && confirmed;
   return (
-    <PageShell fill className="gap-24">
+    <PageShell fill className="gap-12 pb-16 pt-16">
       <ConsultTopBar c={c} risk={risk} busy={busy} ending={busy}
         onEnd={() => act(async () => { rec.finish(); await rec.drain(); await draft.flush(); await api(`/api/consults/${id}/end`, { method: "POST" }); })} />
       {error && <ErrorNote message={error} />}
-      {done ? <SentSummary c={c} data={draft.data} /> : (
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.05fr)_minmax(0,1.2fr)_minmax(0,0.95fr)] gap-24">
-          <RxColumn data={draft.data} edit={draft.edit} locked={confirmed} confirmed={confirmed} flags={risk?.flags ?? []} busy={busy} sending={sending} saving={draft.saving} attempted={attempted} reasons={reasons} onType={onType}
-            onReason={reason} onFocus={setFocusSeq} onSend={onSend} />
-          <div className="min-h-0 overflow-y-auto rounded-panel border-hair border-rule bg-surface">
-            <NotesColumn data={draft.data} edit={draft.edit} locked={confirmed} confirmed={confirmed} flags={risk?.flags ?? []} history={risk?.history ?? null} busy={busy} saving={draft.saving} updating={updating}
+      {done ? <SentSummary c={c} data={draft.data} /> : (<>
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(11.5rem,0.65fr)_minmax(0,2.3fr)_minmax(15rem,1fr)] gap-12">
+          <HistoryGlance h={risk?.history ?? null} />
+          <div className="grid min-h-0 min-w-0 grid-rows-[minmax(0,1.65fr)_minmax(0,1fr)] gap-12">
+            <NotesColumn data={draft.data} edit={draft.edit} locked={confirmed} confirmed={confirmed} flags={risk?.flags ?? []} busy={busy}
               onFocus={(s) => { setFocusSeq(s); setTimeout(() => setFocusSeq(null), 3500); }}
               onRefresh={() => act(async () => { await draft.flush(); await api(`/api/consults/${id}/draft/extract`, { method: "POST" }); })} />
+            <TranscriptColumn segments={c.segments} active={active} locked={confirmed} focusSeq={focusSeq} listening={rec.status === "listening"} failed={rec.failed} hint={hint} onHint={setHint}
+              onAdd={async (text, speaker) => { await act(() => api(`/api/consults/${id}/segments`, { body: { text, speaker } })); }}
+              onFlip={(seq, speaker) => act(() => api(`/api/consults/${id}/segments/${seq}`, { method: "PATCH", body: { speaker } }))} />
           </div>
-          <TranscriptColumn segments={c.segments} active={active} locked={confirmed} focusSeq={focusSeq} listening={rec.status === "listening"} failed={rec.failed} hint={hint} onHint={setHint}
-            onAdd={async (text, speaker) => { await act(() => api(`/api/consults/${id}/segments`, { body: { text, speaker } })); }}
-            onFlip={(seq, speaker) => act(() => api(`/api/consults/${id}/segments/${seq}`, { method: "PATCH", body: { speaker } }))} />
-        </div>)}
-      {active && !confirmed && <RecorderPill status={rec.status} elapsed={rec.elapsed} updating={updating} bar={rec.bar} onStart={() => void rec.start()} onPause={onPause} onTick={onTick} onDiscard={() => rec.discard()} />}
-      {active && !confirmed && <div aria-hidden className="flex-none" style={{ height: PILL_LANE - 24 }} />}
+          <RxColumn data={draft.data} edit={draft.edit} locked={confirmed} confirmed={confirmed} flags={risk?.flags ?? []} busy={busy} attempted={attempted} reasons={reasons} onType={onType}
+            onReason={reason} onFocus={setFocusSeq} />
+        </div>
+        {!confirmed && (
+          <footer className="grid flex-none grid-cols-[1fr_auto_1fr] items-center gap-16 rounded-panel border-hair border-rule bg-surface px-16 py-4">
+            <span className="flex min-w-0 items-center gap-8 font-sans text-caption text-dim-2" aria-live="polite">
+              {draft.data.engine && <Badge>{t("consult.engine", { engine: draft.data.engine })}</Badge>}
+              {updating ? t("lc.updating") : draft.saving ? t("lc.saving") : ""}
+            </span>
+            <div className="min-h-[44px]">
+              {active && <RecorderPill inline status={rec.status} elapsed={rec.elapsed} updating={updating} bar={rec.bar} onStart={() => void rec.start()} onPause={onPause} onTick={onTick} onDiscard={() => rec.discard()} />}
+            </div>
+            <div className="flex justify-end"><Button disabled={sending || busy} onClick={onSend}>{sending ? t("lc.sending") : t("lc.confirm_send")}</Button></div>
+          </footer>)}
+      </>)}
       <ReviewModal open={review} onClose={() => setReview(false)} flags={risk?.flags ?? []} open_={risk?.open ?? []} busy={busy || sending} reasons={reasons} onType={onType} onReason={reason} onSend={send} />
     </PageShell>
   );

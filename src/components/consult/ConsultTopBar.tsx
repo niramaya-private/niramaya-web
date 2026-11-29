@@ -26,31 +26,27 @@ export function ConsultTopBar({ c, risk, onEnd, busy, ending }: {
   const shown = loud.slice(0, 3);
   const infoN = (risk?.flags ?? []).length - loud.length;
   return (
-    <header className="flex flex-none flex-col gap-12 rounded-panel border-hair border-rule bg-surface px-24 py-16">
-      <div className="flex flex-wrap items-center gap-x-16 gap-y-8">
-        <Link href={`/patients/${c.patient_id}`} aria-label={t("chart.back")} title={t("chart.back")} className="grid h-32 w-32 flex-none place-items-center rounded-pill border-panel border-rule text-ink transition-colors duration-hover ease-out hover:bg-ink-wash"><Icon name="chevronLeft" size={14} /></Link>
-        <Avatar name={c.patient_name ?? "?"} seed={c.avatar_seed ?? c.patient_id} age={c.age} size={44} />
-        <div className="min-w-0">
-          <h1 className="m-0 truncate font-disp text-h3 leading-[1.1]">{c.patient_name ?? t("consult.title")}</h1>
-          <div className="mt-2 font-sans text-caption text-dim-2">{[c.age != null ? t("lc.age_years", { n: c.age }) : null, c.sex].filter(Boolean).join(", ")}</div>
-        </div>
-        <div className="flex items-center gap-8">
-          <Timer from={c.started_at} to={c.ended_at} />
-          <Badge tone={active ? "confirmed" : "neutral"}>{t(`consult.status.${c.status}`)}</Badge>
-          {c.language && <Badge tone="neutral"><Icon name="globe" size={10} />{c.language}</Badge>}
-        </div>
-        <div className="ml-auto flex items-center gap-8">
-          {active && <Button variant="ghost" disabled={busy || ending} onClick={onEnd}>{t("consult.end")}</Button>}
-        </div>
+    <header className="flex flex-none flex-wrap items-center gap-x-16 gap-y-8 rounded-panel border-hair border-rule bg-surface px-16 py-8">
+      <Link href={`/patients/${c.patient_id}`} aria-label={t("chart.back")} title={t("chart.back")} className="grid h-32 w-32 flex-none place-items-center rounded-pill border-panel border-rule text-ink transition-colors duration-hover ease-out hover:bg-ink-wash"><Icon name="chevronLeft" size={14} /></Link>
+      <Avatar name={c.patient_name ?? "?"} seed={c.avatar_seed ?? c.patient_id} age={c.age} size={36} />
+      <div className="min-w-0 max-w-[16rem]">
+        <h1 className="m-0 truncate font-disp text-h4 leading-[1.1]" title={c.patient_name ?? undefined}>{c.patient_name ?? t("consult.title")}</h1>
+        <div className="mt-2 truncate font-sans text-caption text-dim-2">{[c.age != null ? t("lc.age_years", { n: c.age }) : null, c.sex].filter(Boolean).join(", ")}</div>
       </div>
-      <div className="flex flex-wrap items-center gap-8" aria-label={t("risk.title")}>
-        <span className="mr-4 font-num text-micro uppercase tracking-label text-dim-2">{t("lc.risks")}</span>
+      <div className="flex flex-none items-center gap-8">
+        <Timer from={c.started_at} to={c.ended_at} />
+        <Badge tone={active ? "confirmed" : "neutral"}>{t(`consult.status.${c.status}`)}</Badge>
+        {c.language && <Badge tone="neutral"><Icon name="globe" size={10} />{c.language}</Badge>}
+      </div>
+      <div className="order-last flex min-w-0 basis-full flex-wrap items-center gap-8 border-t border-rule pt-8" role="group" aria-label={t("risk.title")}>
+        <span className="font-num text-micro uppercase tracking-label text-dim-2">{t("lc.risks")}</span>
         {!risk && <span className="font-sans text-caption text-dim-2">{t("lc.checking")}</span>}
-        {risk && loud.length === 0 && <span className="font-sans text-caption text-dim-2">{t("lc.no_flags")}</span>}
-        {shown.map((f) => <span key={f.key} className="max-w-[22rem] min-w-0"><FlagChip flag={f} /></span>)}
+        {risk && loud.length === 0 && <span className="min-w-0 truncate font-sans text-caption text-dim-2" title={t("lc.no_flags")}>{t("lc.no_flags")}</span>}
+        {shown.map((f) => <span key={f.key} className="max-w-[17rem] min-w-0"><FlagChip flag={f} /></span>)}
         {loud.length > shown.length && <Badge>{t("lc.more_flags", { n: loud.length - shown.length })}</Badge>}
         {infoN > 0 && <Badge tone="info">{t("lc.info_n", { n: infoN })}</Badge>}
       </div>
+      {active && <Button variant="ghost" size="xs" className="ml-auto flex-none" disabled={busy || ending} onClick={onEnd}>{t("consult.end")}</Button>}
     </header>
   );
 }
