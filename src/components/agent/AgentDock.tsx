@@ -11,8 +11,7 @@ import { useBargeIn } from "@/lib/voice/use-barge-in";
 import { Switch } from "@/components/app/Switch";
 import { ListenButton, SpeechNotice, VoiceNotice } from "./Listen";
 import { AssistantBar } from "@/app/(app)/assistant/_components/AssistantBar";
-import { StepList, TranslatedNote } from "@/components/agent/parts";
-import { AnswerText, SourcesRow } from "@/components/agent/citations";
+import { AnswerBody, ThinkingLine } from "@/components/agent/answer";
 import { Nirmaya, type NirmayaState } from "@/components/mascot/Nirmaya";
 import { Select } from "@/components/app/form";
 import { Icon } from "@/components/app/icons";
@@ -163,14 +162,11 @@ export function AgentDock() {
                     {agent.turns.map((x, i) => (
                       <div key={i} className={cn("flex", x.role === "user" ? "justify-end" : "justify-start")}>
                         <div className={cn("min-w-0 max-w-[92%] rounded-lg px-16 py-12 font-sans text-body-s", x.role === "user" ? "bg-ink text-bg" : "border-hair border-rule bg-ink-wash text-ink")}>
-                          <AnswerText text={x.text} sources={x.reply?.sources ?? []} patientId={patientId} className="m-0 whitespace-pre-wrap break-words leading-normal" />
-                          {x.reply?.answer_en && <TranslatedNote english={x.reply.answer_en} sources={x.reply.sources} patientId={patientId} />}
-                          {x.reply && <SourcesRow sources={x.reply.sources} patientId={patientId} />}
+                          {x.role === "user" ? <p className="m-0 whitespace-pre-wrap break-words leading-normal">{x.text}</p> : <AnswerBody text={x.text} reply={x.reply} steps={x.steps} patientId={patientId} />}
                           {x.role === "assistant" && x.reply && <div className="mt-8"><ListenButton speech={speech} id={`dock-${i}`} text={x.text} /></div>}
-                          {x.steps && x.steps.length > 0 && <details className="group mt-8"><summary className="inline-flex cursor-pointer list-none items-center gap-8 rounded-pill bg-surface px-12 py-2 text-caption font-medium text-dim-2 [&::-webkit-details-marker]:hidden"><Icon name="check" size={11} />{t("assistant.steps_n", { n: x.steps.length })}</summary><div className="mt-8"><StepList steps={x.steps} live={false} /></div></details>}
                         </div>
                       </div>))}
-                    {agent.busy && <div role="status" className="rounded-lg border-hair border-rule p-12"><StepList steps={agent.live.length === 0 ? [{ name: "plan", done: false }] : agent.live} live /></div>}
+                    {agent.busy && <ThinkingLine steps={agent.live} />}
                     {agent.error != null && <p role="alert" className="m-0 font-sans text-caption text-alert">{err(agent.error)}</p>}
                     <div ref={end} />
                   </div>)}

@@ -725,7 +725,7 @@
   "assistant.placeholder": "निर्मया से कुछ भी पूछें",
   "patients.nothing": "कुछ चिह्नित नहीं",
   "assistant.translated": "अनुवादित",
-  "assistant.show_english": "अंग्रेज़ी दिखाएँ",
+  "assistant.show_english": "अंग्रेज़ी में दिखाएँ",
   "assistant.hide_english": "अंग्रेज़ी छिपाएँ",
   "chart.tab.records": "रिकॉर्ड",
   "chart.tab.messages": "संदेश",
@@ -962,5 +962,14 @@
   "rx.review.dose_missing": "मात्रा नहीं भरी है",
   "rx.review.frequency_missing": "एक चुनें",
   "lc.incomplete": "{drug}: {fields} नहीं भरा है।",
-  "error.ADMIN_REQUIRES_AUTHENTICATOR": "एडमिन खाते एडमिन कंसोल पर ऑथेंटिकेटर कोड से साइन इन करते हैं।"
+  "error.ADMIN_REQUIRES_AUTHENTICATOR": "एडमिन खाते एडमिन कंसोल पर ऑथेंटिकेटर कोड से साइन इन करते हैं।",
+  "assistant.show_all": "सब दिखाएँ ({n} वाक्य)",
+  "assistant.show_less": "कम दिखाएँ",
+  "assistant.how": "यह उत्तर कैसे बना",
+  "assistant.took": "{n} सेकंड में उत्तर दिया",
+  "assistant.step_n": "चरण {n}",
+  "assistant.state.listening": "सुन रहा है",
+  "assistant.state.transcribing": "आवाज़ को लिखित रूप में बदल रहा है",
+  "assistant.state.answering": "उत्तर तैयार कर रहा है",
+  "assistant.state.speaking": "बोल रहा है"
 }
