@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLoad, type Referral, type ReferralStatus } from "@/lib/care";
 import { useT } from "@/i18n";
 import { fmtDate } from "@/lib/format";
@@ -14,7 +15,8 @@ const INBOX: (ReferralStatus | "all")[] = ["all", "patient_accepted", "doctor_ac
 
 export function ReferralList({ box }: { box: "sent" | "inbox" }) {
   const { t, lang } = useT();
-  const [status, setStatus] = useState<ReferralStatus | "all">("all");
+  const asked = useSearchParams().get("status") ?? "";  // the desk tile opens the inbox narrowed to referrals waiting for this doctor
+  const [status, setStatus] = useState<ReferralStatus | "all">((box === "sent" ? SENT : INBOX).includes(asked as ReferralStatus) ? (asked as ReferralStatus) : "all");
   const { data, error, reload } = useLoad<Referral[]>(`/api/referrals/${box}${status === "all" ? "" : `?status=${status}`}`);
   return (
     <div className="flex flex-col gap-16">

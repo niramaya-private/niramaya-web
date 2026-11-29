@@ -44,6 +44,8 @@
   "care.appt.moved": "Moved from {from}",
   "care.thread.empty": "No messages",
   "care.thread.pick": "Choose a conversation",
+  "care.thread.access_ended": "access ended",
+  "attention.access_ended": "Access ended",
   "care.thread.unread": "unread",
   "care.thread.write": "Write a reply",
   "care.thread.send": "Send",

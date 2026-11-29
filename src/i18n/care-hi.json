@@ -48,6 +48,8 @@
   "care.appt.moved": "{from} से बदला गया",
   "care.thread.empty": "कोई संदेश नहीं",
   "care.thread.pick": "बातचीत चुनें",
+  "care.thread.access_ended": "पहुँच समाप्त",
+  "attention.access_ended": "पहुँच समाप्त",
   "care.thread.unread": "अपठित",
   "care.thread.write": "जवाब लिखें",
   "care.thread.send": "भेजें",

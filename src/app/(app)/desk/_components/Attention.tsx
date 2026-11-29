@@ -16,6 +16,7 @@ function Who({ it, tile }: { it: AttentionItem; tile: AttentionTile }) {
   return (
     <Link href={it.href} className={cn("inline-flex items-center gap-4 font-sans text-caption font-medium text-ink no-underline hover:underline", focus)}>
       <span className="truncate">{it.name ?? "?"}</span>
+      {it.access_ended && <span className="rounded-pill border-hair border-rule px-8 font-sans text-xs text-dim-2">{t("attention.access_ended")}</span>}
       {flagged && <span className={cn("rounded-pill border-hair px-8 font-sans text-xs", it.flag === "critical" ? "sev-stop" : "sev-check")}>{t(`attention.flag.${it.flag}`)}</span>}
     </Link>
   );

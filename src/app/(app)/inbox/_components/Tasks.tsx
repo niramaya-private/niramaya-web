@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { refreshBadges, useLoad, type CareTask } from "@/lib/care";
 import { useT } from "@/i18n";
@@ -14,7 +15,8 @@ const STATES = ["all", "open", "overdue", "done", "cancelled"] as const;
 export function Tasks() {
   const { t, err } = useT();
   const when = useWhen();
-  const [state, setState] = useState<(typeof STATES)[number]>("all");
+  const asked = useSearchParams().get("state") ?? "";  // the desk tile opens the list narrowed to what it counted
+  const [state, setState] = useState<(typeof STATES)[number]>((STATES as readonly string[]).includes(asked) ? (asked as (typeof STATES)[number]) : "all");
   const [creating, setCreating] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const { data, error, reload } = useLoad<CareTask[]>(`/api/doctor/tasks?state=${state}`, ["task.update"]);

@@ -21,6 +21,8 @@ export function Threads() {
   const sel = sp.get("patient");
   const { data, error, reload } = useLoad<ThreadRow[]>("/api/doctor/threads", ["message.new", "message.read"]);
   const pick = (id: string) => { const n = new URLSearchParams(sp.toString()); n.set("patient", id); router.replace(`${path}?${n}`, { scroll: false }); };
+  const onlyUnread = sp.get("unread") === "1";  // the desk tile opens only the conversations it counted
+  const shown = onlyUnread ? data?.filter((r) => r.unread > 0 || r.patient.id === sel) : data;
   const row = data?.find((r) => r.patient.id === sel) ?? null;
   // A message or a read mark arrived: refresh the list once, however many frames came. The new line is marked for a moment.
   const [fresh, setFresh] = useState<string | null>(null);
@@ -38,13 +40,13 @@ export function Threads() {
         {error && <ErrorNote message={error} onRetry={reload} />}
         {!data && !error && <ListSkeleton />}
         {data && data.length === 0 && <EmptyState message={t("care.thread.empty")} />}
-        {data?.map((r) => (
+        {shown?.map((r) => (
           <button key={r.patient.id} type="button" onClick={() => pick(r.patient.id)} aria-current={sel === r.patient.id ? "true" : undefined}
             className={cn("flex w-full min-w-0 items-start justify-between gap-12 rounded-lg border-hair px-16 py-12 text-left transition-colors duration-hover ease-out hover:bg-ink-wash", fresh === r.patient.id ? "border-ink" : "border-rule", sel === r.patient.id ? "bg-ink-wash" : "bg-surface")}>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-sans text-body-s font-semibold text-ink">{r.patient.name ?? "?"}</span>
-              <span className="block truncate font-sans text-caption text-dim-2">{r.last_message ? r.last_message.body : "–"}</span>
-              {r.last_message && <span className="block font-sans text-xs text-dim-2">{timeAgo(r.last_message.created_at, lang)}</span>}
+              <span className="block truncate font-sans text-caption text-dim-2">{!r.consent_active ? t("care.thread.access_ended") : r.last_message ? r.last_message.body : "–"}</span>
+              {r.last_message && r.consent_active && <span className="block font-sans text-xs text-dim-2">{timeAgo(r.last_message.created_at, lang)}</span>}
             </span>
             {fresh === r.patient.id && <span role="status" className="sr-only">{t("care.thread.new_message", { name: r.patient.name ?? "" })}</span>}
             {r.unread > 0 && <span className="rounded-pill bg-bucket-guiltfree px-8 py-2 font-num text-micro font-medium text-on-bucket">{r.unread}<span className="sr-only"> {t("care.thread.unread")}</span></span>}

@@ -7,7 +7,7 @@ import type { IconName } from "@/components/app/icons";
 /** GET /api/doctor/attention: what needs this doctor now. The server decides what counts, filters by consent and audits the read. */
 export type TileKey = "appointments" | "refills" | "messages" | "tasks" | "results" | "documents" | "vitals" | "doses" | "checkins" | "vaccinations" | "referrals";
 
-export interface AttentionItem { patient_id: string; name: string | null; label: string | null; at: string | null; href: string; flag?: string; state?: string }
+export interface AttentionItem { patient_id: string; name: string | null; label: string | null; at: string | null; href: string; flag?: string; state?: string; access_ended?: boolean }
 export interface AttentionTile { key: TileKey; count: number; href: string; items: AttentionItem[] }
 export interface Attention { generated_at: string; total: number; tiles: AttentionTile[] }
 
