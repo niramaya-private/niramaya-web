@@ -201,5 +201,20 @@
   "error.PRESCRIPTION_NOT_SIGNED": "Sign the prescription first.",
   "error.SUMMARY_NO_CONTENT": "The prescription has nothing to summarise.",
   "error.SUMMARY_RELEASED": "This summary was already released.",
-  "error.CHECKIN_LOCKED": "This check-in is locked."
+  "error.CHECKIN_LOCKED": "This check-in is locked.",
+  "care.thread.seen": "Seen",
+  "care.thread.new_message": "New message from {name}",
+  "notif.open": "Open",
+  "notif.kind.doctor_update": "{from} sent you an update: {title}",
+  "notif.kind.refill_requested": "{who} asked for a refill of {medicine}",
+  "notif.kind.refill_decided": "{who} answered the refill request for {medicine}",
+  "notif.kind.appointment_booked": "{who} booked an appointment for {when}",
+  "notif.kind.appointment_confirmed": "{who} confirmed the appointment on {when}",
+  "notif.kind.appointment_declined": "{who} could not take the appointment on {when}",
+  "notif.kind.appointment_rescheduled": "{who} asked to move the appointment to {when}",
+  "notif.kind.appointment_cancelled": "{who} cancelled the appointment on {when}",
+  "notif.kind.task_assigned": "{who} gave a task: {title}",
+  "notif.kind.task_done": "{who} completed a task: {title}",
+  "notif.kind.referral_update": "A referral changed: {status}",
+  "notif.kind.summary_released": "A visit summary was released"
 }
