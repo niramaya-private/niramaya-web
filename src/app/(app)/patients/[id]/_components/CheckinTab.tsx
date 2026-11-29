@@ -11,7 +11,7 @@ import { Fact, ListSkeleton, useWhen } from "@/components/care/parts";
 /** What the patient filled in before a visit, and the Draft brief made from it. The brief is a draft until the doctor confirms it. */
 export function CheckinTab({ patientId }: { patientId: string }) {
   const { t } = useT();
-  const { data, error, reload } = useLoad<Checkin[]>(`/api/patients/${patientId}/checkins`);
+  const { data, error, reload } = useLoad<Checkin[]>(`/api/patients/${patientId}/checkins`, ["checkin.new"]);
   if (error) return <ErrorNote message={error} onRetry={reload} />;
   if (!data) return <ListSkeleton />;
   if (data.length === 0) return <EmptyState message={t("care.checkin.empty")} />;

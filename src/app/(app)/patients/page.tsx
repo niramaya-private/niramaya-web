@@ -25,6 +25,9 @@ function Roster() {
   const sp = useSearchParams();
   const q = sp.get("q") ?? "";
   const filter = (FILTERS as readonly string[]).includes(sp.get("filter") ?? "") ? (sp.get("filter") as Filter) : "all";
+  const onlyRaw = sp.get("only") ?? "";
+  const only = useMemo(() => onlyRaw.split(",").filter(Boolean), [onlyRaw]);
+  const why = sp.get("why") ?? "";
   const sort = (SORTS as readonly string[]).includes(sp.get("sort") ?? "") ? (sp.get("sort") as (typeof SORTS)[number]) : "synced";
   const [rows, setRows] = useState<RosterRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +55,7 @@ function Roster() {
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const keep = (r: RosterRow) =>
+      (only.length === 0 || only.includes(r.patient_id)) &&
       (!needle || (r.name ?? "").toLowerCase().includes(needle)) &&
       (filter === "all" || (filter === "attention" && needsAttention(r)) || (filter === "stale" && isStaleSync(r)) || (filter === "ended" && !r.access.active) || (filter === "questions" && r.access.active && (r.open_flags ?? 0) > 0));
     const ts = (r: RosterRow) => (r.last_synced_at ? new Date(r.last_synced_at).getTime() : 0);
@@ -59,7 +63,7 @@ function Roster() {
       sort === "name" ? (a.name ?? "").localeCompare(b.name ?? "")
       : sort === "flags" ? (b.open_flags ?? 0) - (a.open_flags ?? 0) || ts(b) - ts(a)
       : Number(b.access.active) - Number(a.access.active) || ts(b) - ts(a));
-  }, [all, q, filter, sort]);
+  }, [all, q, filter, sort, only]);
 
   const GRID = "m-0 grid list-none grid-cols-2 gap-24 p-0 min-[1100px]:grid-cols-3 min-[1600px]:grid-cols-4";
 
@@ -71,6 +75,12 @@ function Roster() {
           { n: counts.patients, label: t("patients.stat.patients") }, { n: counts.attention, label: t("patients.stat.attention") },
           { n: counts.stale, label: t("patients.stat.stale") }, { n: counts.questions, label: t("patients.stat.questions") },
         ]} />
+
+        {only.length > 0 && (
+          <div className="flex items-center gap-12 rounded-pill border-hair border-rule bg-ink-wash px-16 py-8 font-sans text-body-s text-ink">
+            <span>{t("patients.only", { n: only.length, why: t(`attention.tile.${why}`) })}</span>
+            <button type="button" className="rounded-xs bg-transparent p-0 font-semibold text-ink underline underline-offset-4" onClick={() => { const n = new URLSearchParams(sp.toString()); n.delete("only"); n.delete("why"); router.replace(n.toString() ? `${path}?${n}` : path, { scroll: false }); }}>{t("patients.only_clear")}</button>
+          </div>)}
 
         <div className="flex flex-col gap-12">
           <div className="flex items-center justify-between gap-16">

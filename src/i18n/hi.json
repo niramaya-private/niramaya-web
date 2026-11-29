@@ -748,6 +748,7 @@
   "pc.rec.prescriptions": "पर्चे",
   "pc.rec.visits": "विज़िट",
   "pc.rec.documents": "दस्तावेज़",
+  "pc.rec.vaccines": "टीकाकरण",
   "pc.ref": "सीमा {low} से {high}",
   "pc.no_ref": "कोई संदर्भ सीमा नहीं",
   "pc.no_docs": "अभी कोई दस्तावेज़ नहीं।",

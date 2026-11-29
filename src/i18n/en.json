@@ -748,6 +748,7 @@
   "pc.rec.prescriptions": "Prescriptions",
   "pc.rec.visits": "Visits",
   "pc.rec.documents": "Documents",
+  "pc.rec.vaccines": "Vaccinations",
   "pc.ref": "Range {low} to {high}",
   "pc.no_ref": "No reference range",
   "pc.no_docs": "No documents yet.",

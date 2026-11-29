@@ -19,7 +19,7 @@ export function Threads() {
   const path = usePathname();
   const sp = useSearchParams();
   const sel = sp.get("patient");
-  const { data, error, reload } = useLoad<ThreadRow[]>("/api/doctor/threads");
+  const { data, error, reload } = useLoad<ThreadRow[]>("/api/doctor/threads", ["message.new", "message.read"]);
   const pick = (id: string) => { const n = new URLSearchParams(sp.toString()); n.set("patient", id); router.replace(`${path}?${n}`, { scroll: false }); };
   const row = data?.find((r) => r.patient.id === sel) ?? null;
   // A message or a read mark arrived: refresh the list once, however many frames came. The new line is marked for a moment.
@@ -60,7 +60,7 @@ export function Threads() {
 
 function ThreadView({ patientId, name, onChanged }: { patientId: string; name: string | null; onChanged: () => void }) {
   const { t, err, lang } = useT();
-  const { data, error, reload } = useLoad<ThreadMessage[]>(`/api/doctor/threads/${patientId}`);
+  const { data, error, reload } = useLoad<ThreadMessage[]>(`/api/doctor/threads/${patientId}`, ["message.new", "message.read"]);
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);

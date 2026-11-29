@@ -17,11 +17,11 @@ export function Refills() {
   const { t, lang } = useT();
   const [status, setStatus] = useState<(typeof STATUSES)[number]>("requested");
   const [open, setOpen] = useState<RefillRequest | null>(null);
-  const { data, error, reload } = useLoad<RefillRequest[]>(`/api/doctor/refill-requests?status=${status}`);
+  const { data, error, reload } = useLoad<RefillRequest[]>(`/api/doctor/refill-requests?status=${status}`, ["refill.update"]);
   return (
     <div className="flex flex-col gap-16">
       <ul className="m-0 flex list-none flex-wrap gap-8 p-0" aria-label={t("care.tab.refills")}>
-        {STATUSES.map((s) => <li key={s}><FilterChip active={status === s} onClick={() => setStatus(s)}>{t(`care.refill.status.${s}`)}</FilterChip></li>)}
+        {STATUSES.map((s) => <li key={s}><FilterChip active={status === s} onClick={() => setStatus(s)}>{s === "requested" ? t("care.refill.display.sent") : t(`care.refill.status.${s}`)}</FilterChip></li>)}
       </ul>
       {error && <ErrorNote message={error} onRetry={reload} />}
       {!data && !error && <ListSkeleton />}
@@ -36,7 +36,7 @@ export function Refills() {
                   <span className="block truncate font-sans text-caption text-dim-2">{r.medicine.name} {r.medicine.dose_text} · {timeAgo(r.created_at, lang)}</span>
                 </span>
                 <span className="flex flex-none items-center gap-8">
-                  {r.status !== "requested" && <Badge tone={r.status === "approved" ? "confirmed" : "neutral"}>{t(`care.refill.status.${r.status}`)}</Badge>}
+                  <Badge tone={r.status === "approved" ? "confirmed" : r.status === "requested" ? "draft" : "neutral"}>{t(`care.refill.display.${r.display_status ?? "sent"}`)}</Badge>
                   <SeverityChip severity={r.safety.max_severity} count={r.safety.alert_count} />
                 </span>
               </button>
@@ -77,7 +77,7 @@ function RefillPanel({ r, onClose, onDone }: { r: RefillRequest; onClose: () => 
           <Fact label={t("care.refill.medicine")}>{r.medicine.name} {r.medicine.dose_text}{r.medicine.generic ? ` (${r.medicine.generic})` : ""}</Fact>
           <Fact label={t("care.refill.requested")}>{timeAgo(r.created_at, lang)}</Fact>
           <Fact label={t("care.refill.reason")}>{r.reason ?? "–"}</Fact>
-          <Fact label={t("care.refill.status")}>{t(`care.refill.status.${cur.status}`)}</Fact>
+          <Fact label={t("care.refill.status")}>{t(`care.refill.display.${cur.display_status ?? "sent"}`)}</Fact>
         </div>
         <SafetyAlerts alerts={r.safety.alerts} checkedAt={r.safety.checked_at} />
         {!r.consent_active && !closed && <Notice title={t("error.CONSENT_REQUIRED")} />}

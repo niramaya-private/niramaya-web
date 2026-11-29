@@ -34,7 +34,7 @@ function Loading() {
   return <div className="flex flex-col gap-16 py-8">{[0, 1].map((i) => <Skeleton key={i} className="h-32 w-full" />)}</div>;
 }
 
-export function WaitingList({ waiters, ready, now, busy, onStart }: { waiters: Waiter[]; ready: boolean; now: number; busy: boolean; onStart: (id: string) => void }) {
+export function WaitingList({ waiters, ready, now, busy, onStart, compact = false }: { waiters: Waiter[]; ready: boolean; now: number; busy: boolean; onStart: (id: string) => void; compact?: boolean }) {
   const { t } = useT();
   return (
     <Panel aria-label={t("desk.waiting")}>
@@ -45,10 +45,10 @@ export function WaitingList({ waiters, ready, now, busy, onStart }: { waiters: W
             <Row key={w.patient_id} className={cn(rowHover, "py-8", w.live && "reveal-in")}>
               <Avatar name={w.name} seed={w.patient_id} age={w.age} size={36} />
               <RowName name={w.name} href={`/patients/${w.patient_id}`}
-                sub={[w.age ? t("desk.age", { age: w.age }) : null, w.reason].filter(Boolean).join(" · ")} />
+                sub={compact ? t("desk.minutes_waiting", { n: Math.max(0, Math.round((now - w.since) / 60000)) }) : [w.age ? t("desk.age", { age: w.age }) : null, w.reason].filter(Boolean).join(" · ")} />
               <span className="flex items-center gap-8">
-                <span className="mr-8"><WaitPill minutes={Math.max(0, Math.round((now - w.since) / 60000))} /></span>
-                <Link href={`/patients/${w.patient_id}`} className={linkBtn}>{t("desk.open_chart")}</Link>
+                {!compact && <span className="mr-8"><WaitPill minutes={Math.max(0, Math.round((now - w.since) / 60000))} /></span>}
+                {!compact && <Link href={`/patients/${w.patient_id}`} className={linkBtn}>{t("desk.open_chart")}</Link>}
                 <Button size="xs" disabled={busy} onClick={() => onStart(w.patient_id)}>{t("desk.start_consult")}</Button>
               </span>
             </Row>))}
@@ -109,6 +109,10 @@ export function InProgressList({ rows, onEnded }: { rows: ActiveConsult[] | null
 
 const STATUS_STYLE: Record<string, string> = {
   booked: "border-rule bg-ink-wash text-dim-2",
+  requested: "border-dashed border-dim text-dim-2",
+  rescheduled: "border-dashed border-dim text-dim-2",
+  confirmed: "border-rule bg-ink-wash text-dim-2",
+  completed: "border-transparent text-dim-2",
   checked_in: "border-pine-2 bg-[color-mix(in_srgb,var(--mint)_28%,transparent)] text-pine",
   done: "border-transparent text-dim-2",
   no_show: "border-dashed border-dim text-dim-2",
@@ -129,7 +133,7 @@ function ApptRow({ a, lang, t }: { a: Appt; lang: string; t: (k: string) => stri
     <li className={cn("flex items-center gap-8 border-b border-rule py-8 last:border-b-0", rowHover)}>
       <span className="w-[4rem] flex-none font-sans text-caption font-medium text-dim-2">{hhmm(a.starts_at, lang)}</span>
       <Link href={`/patients/${a.patient_id}`} className="min-w-0 flex-1 truncate font-sans text-body-s font-semibold text-ink no-underline hover:underline" title={[a.patient_name, a.reason].filter(Boolean).join(" · ")}>{a.patient_name ?? "?"}</Link>
-      <span className={cn("inline-flex flex-none items-center whitespace-nowrap rounded-pill border-hair px-12 py-2 font-sans text-xs font-medium", STATUS_STYLE[a.status] ?? STATUS_STYLE.booked)}>{t(`desk.appt.status.${a.status}`)}</span>
+      <span className={cn("inline-flex flex-none items-center whitespace-nowrap rounded-pill border-hair px-12 py-2 font-sans text-xs font-medium", STATUS_STYLE[a.display_status ?? a.status] ?? STATUS_STYLE.booked)}>{t(`appt.status.${a.display_status ?? "confirmed"}`)}</span>
     </li>
   );
 }

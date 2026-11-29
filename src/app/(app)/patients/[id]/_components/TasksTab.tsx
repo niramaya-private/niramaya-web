@@ -11,7 +11,7 @@ import { ListSkeleton, ReadingLine, TaskModal, TaskStateBadge, useWhen } from "@
 export function TasksTab({ patientId, canWrite }: { patientId: string; canWrite: boolean }) {
   const { t, err } = useT();
   const when = useWhen();
-  const { data, error, reload } = useLoad<CareTask[]>(`/api/patients/${patientId}/tasks`);
+  const { data, error, reload } = useLoad<CareTask[]>(`/api/patients/${patientId}/tasks`, ["task.update"]);
   const [creating, setCreating] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   async function cancel(id: string) {
