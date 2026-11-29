@@ -7,6 +7,8 @@ import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/app/icons";
 import { useNotificationFeed } from "@/components/app/notification-feed";
+import { notificationHref, notificationText } from "@/lib/notif";
+import { timeAgo } from "@/lib/format";
 import { EmptyState, Modal } from "@/components/app/primitives";
 import { useShortcut } from "@/components/app/shortcuts";
 
@@ -15,8 +17,8 @@ import { useShortcut } from "@/components/app/shortcuts";
  * started, a prescription signed. `n` opens it too.
  */
 export function NotificationsBell({ className }: { className?: string }) {
-  const { t } = useT();
-  const { events, unread, markSeen } = useNotificationFeed();
+  const { t, lang } = useT();
+  const { events, notifications, unread, markSeen } = useNotificationFeed();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -50,10 +52,22 @@ export function NotificationsBell({ className }: { className?: string }) {
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title={t("notif.title")} triggerRef={buttonRef} className="max-w-form">
-        {events.length === 0 ? (
+        {events.length === 0 && notifications.length === 0 ? (
           <EmptyState icon="bell" className="py-12" title={t("notif.empty_title")} />
         ) : (
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {notifications.map((n) => {
+              const href = notificationHref(n);
+              return (
+                <li key={n.id} className="rounded-md px-12 py-12 transition-colors duration-hover ease-out hover:bg-ink-wash">
+                  <p className="m-0 text-body-s font-semibold">{notificationText(n, t, lang)}</p>
+                  <p className="m-0 mt-4 flex items-center justify-between gap-12 font-sans text-caption text-dim-2">
+                    <span className="font-num">{timeAgo(n.created_at, lang)}</span>
+                    {href ? <Link href={href} onClick={() => setOpen(false)} className="rounded-xs text-ink underline underline-offset-4">{t("notif.open")}</Link> : null}
+                  </p>
+                </li>
+              );
+            })}
             {events.map((e) => {
               const d = e.data as { patient_id?: string; name?: string; number?: string };
               return (

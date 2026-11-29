@@ -24,6 +24,12 @@ export interface PendingAppointment {
 }
 
 export interface ThreadMessage { id: string; sender: "patient" | "doctor"; body: string; created_at: string; read_at: string | null }
+
+/** A system item (not a conversation): GET /api/me/notifications. The server sends the kind and short params, this app writes the words. */
+export interface AppNotification {
+  id: string; kind: string; params: Record<string, string>; target: { screen: string; id: string } | null;
+  patient_id: string | null; created_at: string; read_at: string | null; unread: boolean;
+}
 export interface ThreadRow { patient: { id: string; name: string | null }; last_message: ThreadMessage | null; unread: number; consent_active: boolean }
 
 export type TaskState = "open" | "overdue" | "done" | "cancelled";
@@ -76,7 +82,7 @@ export interface AbnormalResult {
   age_hours: number; created_at: string; document_id: string | null;
 }
 
-export interface Badges { threads_unread: number; refills_requested: number; appointments_pending: number; tasks_overdue: number; tasks_done_recent: number }
+export interface Badges { threads_unread: number; refills_requested: number; appointments_pending: number; tasks_overdue: number; tasks_done_recent: number; messages_unread?: number; notifications_unread?: number }
 export const inboxBadge = (b: Badges | null) => (b ? b.threads_unread + b.refills_requested + b.appointments_pending + b.tasks_overdue : 0);
 
 /** Tell the rail to refetch its counts after something in the inbox changed. */

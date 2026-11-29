@@ -93,7 +93,7 @@ export function ProtectedLayout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <NotificationFeedProvider>
+    <NotificationFeedProvider onBadges={setBadges}>
       <AgentScopeProvider>
         <ShortcutProvider>
           <div className="relative flex h-screen overflow-hidden bg-bg text-ink">

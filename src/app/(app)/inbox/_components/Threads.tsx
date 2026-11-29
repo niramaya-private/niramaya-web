@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useCoalesced, useLiveEvents } from "@/lib/live";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { refreshBadges, useLoad, type ThreadMessage, type ThreadRow } from "@/lib/care";
@@ -21,6 +22,16 @@ export function Threads() {
   const { data, error, reload } = useLoad<ThreadRow[]>("/api/doctor/threads");
   const pick = (id: string) => { const n = new URLSearchParams(sp.toString()); n.set("patient", id); router.replace(`${path}?${n}`, { scroll: false }); };
   const row = data?.find((r) => r.patient.id === sel) ?? null;
+  // A message or a read mark arrived: refresh the list once, however many frames came. The new line is marked for a moment.
+  const [fresh, setFresh] = useState<string | null>(null);
+  const refetch = useCoalesced(reload, 150);
+  useLiveEvents((e) => {
+    if (e.type === "message.new" || e.type === "message.read" || e.type === "resync") refetch();
+    if (e.type === "message.new") {
+      const id = String((e.data as { thread_id?: string }).thread_id ?? "");
+      if (id !== sel) { setFresh(id); setTimeout(() => setFresh((f) => (f === id ? null : f)), 4000); }
+    }
+  });
   return (
     <div className="grid grid-cols-[320px_minmax(0,1fr)] items-start gap-24">
       <div className="flex flex-col gap-12">
@@ -29,12 +40,13 @@ export function Threads() {
         {data && data.length === 0 && <EmptyState message={t("care.thread.empty")} />}
         {data?.map((r) => (
           <button key={r.patient.id} type="button" onClick={() => pick(r.patient.id)} aria-current={sel === r.patient.id ? "true" : undefined}
-            className={cn("flex w-full min-w-0 items-start justify-between gap-12 rounded-lg border-hair border-rule px-16 py-12 text-left transition-colors duration-hover ease-out hover:bg-ink-wash", sel === r.patient.id ? "bg-ink-wash" : "bg-surface")}>
+            className={cn("flex w-full min-w-0 items-start justify-between gap-12 rounded-lg border-hair px-16 py-12 text-left transition-colors duration-hover ease-out hover:bg-ink-wash", fresh === r.patient.id ? "border-ink" : "border-rule", sel === r.patient.id ? "bg-ink-wash" : "bg-surface")}>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-sans text-body-s font-semibold text-ink">{r.patient.name ?? "?"}</span>
               <span className="block truncate font-sans text-caption text-dim-2">{r.last_message ? r.last_message.body : "–"}</span>
               {r.last_message && <span className="block font-sans text-xs text-dim-2">{timeAgo(r.last_message.created_at, lang)}</span>}
             </span>
+            {fresh === r.patient.id && <span role="status" className="sr-only">{t("care.thread.new_message", { name: r.patient.name ?? "" })}</span>}
             {r.unread > 0 && <span className="rounded-pill bg-bucket-guiltfree px-8 py-2 font-num text-micro font-medium text-on-bucket">{r.unread}<span className="sr-only"> {t("care.thread.unread")}</span></span>}
           </button>
         ))}
@@ -54,6 +66,12 @@ function ThreadView({ patientId, name, onChanged }: { patientId: string; name: s
   const [sendError, setSendError] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const markedFor = useRef<string | null>(null);
+  // This conversation is open: a new message appears in place and is marked read at once. A read mark shows "Seen".
+  const refetch = useCoalesced(() => { markedFor.current = null; void reload(); }, 100);
+  useLiveEvents((e) => {
+    const id = String((e.data as { thread_id?: string }).thread_id ?? "");
+    if (e.type === "resync" || ((e.type === "message.new" || e.type === "message.read") && id === patientId)) refetch();
+  });
 
   useEffect(() => {
     if (!data || markedFor.current === patientId) return;
@@ -63,6 +81,7 @@ function ThreadView({ patientId, name, onChanged }: { patientId: string; name: s
     }
   }, [data, patientId, onChanged]);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [data?.length]);
+  const lastDoctor = data ? [...data].reverse().find((m) => m.sender === "doctor") : undefined;
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -84,7 +103,7 @@ function ThreadView({ patientId, name, onChanged }: { patientId: string; name: s
           {data.map((m) => (
             <li key={m.id} className={cn("flex max-w-[80%] flex-col gap-4 rounded-lg px-16 py-8", m.sender === "doctor" ? "self-end bg-ink text-bg" : "self-start border-hair border-rule bg-ink-wash text-ink")}>
               <span className="whitespace-pre-wrap break-words font-sans text-body-s">{m.body}</span>
-              <span className="font-sans text-xs opacity-70">{t(`care.thread.${m.sender}`)} · {timeAgo(m.created_at, lang)}</span>
+              <span className="font-sans text-xs opacity-70">{t(`care.thread.${m.sender}`)} · {timeAgo(m.created_at, lang)}{m.id === lastDoctor?.id && m.read_at ? ` · ${t("care.thread.seen")}` : ""}</span>
             </li>
           ))}
           <div ref={end} />

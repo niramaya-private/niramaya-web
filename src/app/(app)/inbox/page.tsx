@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BADGES_EVENT, type Badges } from "@/lib/care";
 import { api } from "@/lib/api";
+import { useLiveEvents } from "@/lib/live";
 import { useT } from "@/i18n";
 import { PageHeader, PageShell, PillTabs, Stack } from "@/components/app/primitives";
 import { Appointments } from "./_components/Appointments";
@@ -28,6 +29,8 @@ function Inbox() {
     window.addEventListener(BADGES_EVENT, load);
     return () => window.removeEventListener(BADGES_EVENT, load);
   }, []);
+  // The rail's socket sends the new counts, so the tabs follow without another request.
+  useLiveEvents((e) => { if (e.type === "badge.update") setBadges(e.data as unknown as Badges); });
   const count: Record<Tab, number> = {
     refills: badges?.refills_requested ?? 0, appointments: badges?.appointments_pending ?? 0, messages: badges?.threads_unread ?? 0,
     tasks: badges?.tasks_overdue ?? 0, results: 0,
