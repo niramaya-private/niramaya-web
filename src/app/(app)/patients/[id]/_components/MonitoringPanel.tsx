@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n";
 import { fmtDate, timeAgo } from "@/lib/format";
 import type { MonitoringSeries } from "@/lib/types";
@@ -15,16 +15,17 @@ const RANGES = [14, 30, 90, 365] as const;
 type Range = (typeof RANGES)[number];
 
 /** Every reading the patient's devices sent in the chosen range (14 days to a year), one flat chart each. */
-export function MonitoringPanel({ id }: { id: string }) {
+export function MonitoringPanel({ id, liveKey = 0 }: { id: string; liveKey?: number }) {
   const { t, lang } = useT();
   const [days, setDays] = useState<Range>(14);
   const [series, setSeries] = useState<MonitoringSeries[] | null>(null);
+  const shown = useRef("");
   useEffect(() => {
     let live = true;
-    setSeries(null);
+    if (shown.current !== `${id}-${days}`) { shown.current = `${id}-${days}`; setSeries(null); }   // a refresh after a live frame keeps the charts on screen
     loadSeriesRange(id, days).then((s) => { if (live) setSeries(s); }).catch(() => { if (live) setSeries([]); });
     return () => { live = false; };
-  }, [id, days]);
+  }, [id, days, liveKey]);
   const switcher = (
     <div className="mb-16"><PillTabs label={t("monitor.range_label")} value={String(days)} onChange={(v) => setDays(Number(v) as Range)} items={RANGES.map((r) => ({ value: String(r), label: t(`monitor.range.d${r}`) }))} /></div>
   );

@@ -15,7 +15,7 @@ const STATUSES = ["draft", "confirmed", "all"] as const;
 export function Results() {
   const { t } = useT();
   const [status, setStatus] = useState<(typeof STATUSES)[number]>("draft");
-  const { data, meta, error, reload } = useLoad<AbnormalResult[]>(`/api/doctor/abnormal-results?status=${status}`);
+  const { data, meta, error, reload } = useLoad<AbnormalResult[]>(`/api/doctor/abnormal-results?status=${status}`, ["results.ready", "document.new"]);
   const skipped = Number(meta.skipped_no_consent ?? 0);
   return (
     <div className="flex flex-col gap-16">

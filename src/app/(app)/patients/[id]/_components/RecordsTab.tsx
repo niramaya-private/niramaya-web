@@ -1,29 +1,31 @@
 "use client";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { openFile } from "@/lib/api";
 import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
-import type { Doc, Lab, Rx, VisitSummary } from "@/lib/types";
+import type { Doc, Lab, Rx, Vax, VisitSummary } from "@/lib/types";
 import { Badge, Button, FlagBadge, StateBadge } from "@/components/ui";
 import { Icon } from "@/components/app/icons";
 import { FilterChip, Helper, Panel } from "@/components/app/primitives";
 import { RangeBar } from "./charts";
 import { VisitSummaryModal } from "./VisitSummaryModal";
 
-const SECTIONS = ["results", "prescriptions", "visits", "documents"] as const;
+const SECTIONS = ["results", "prescriptions", "visits", "documents", "vaccines"] as const;
 type Section = (typeof SECTIONS)[number];
 const row = "flex items-center justify-between gap-12 border-b border-rule py-12 font-sans text-body-s last:border-b-0";
 
 /** Results, prescriptions, visit summaries and documents: one section at a time. */
-export function RecordsTab({ labs, rxs, visits, docs, canWrite, review, onVoid, onError }: {
-  labs: Lab[]; rxs: Rx[]; visits: VisitSummary[]; docs: Doc[]; canWrite: boolean; review: (id: string, a: "confirm" | "discard") => void; onVoid: (id: string, reason: string) => Promise<void>; onError: (e: unknown) => void;
+export function RecordsTab({ vax, onConfirmVax, labs, rxs, visits, docs, canWrite, review, onVoid, onError }: {
+  vax: Vax[]; onConfirmVax: (id: string) => void; labs: Lab[]; rxs: Rx[]; visits: VisitSummary[]; docs: Doc[]; canWrite: boolean; review: (id: string, a: "confirm" | "discard") => void; onVoid: (id: string, reason: string) => Promise<void>; onError: (e: unknown) => void;
 }) {
   const { t } = useT();
-  const [sec, setSec] = useState<Section>("results");
+  const wanted = useSearchParams().get("section") ?? "";
+  const [sec, setSec] = useState<Section>((SECTIONS as readonly string[]).includes(wanted) ? (wanted as Section) : "results");
   const [voiding, setVoiding] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [summaryRx, setSummaryRx] = useState<{ id: string; number: string | null } | null>(null);
-  const counts: Record<Section, number> = { results: labs.length, prescriptions: rxs.length, visits: visits.length, documents: docs.length };
+  const counts: Record<Section, number> = { results: labs.length, prescriptions: rxs.length, visits: visits.length, documents: docs.length, vaccines: vax.length };
   return (
     <div>
       <ul className="m-0 mb-24 flex list-none flex-wrap gap-8 p-0" aria-label={t("chart.tab.records")}>
@@ -66,6 +68,14 @@ export function RecordsTab({ labs, rxs, visits, docs, canWrite, review, onVoid, 
             <li key={d.id} className={row}>
               <span className="inline-flex min-w-0 items-center gap-8"><Icon name="consult" size={15} /><span className="truncate">{d.filename}</span></span>
               <span className="flex items-center gap-8"><Badge tone={d.status === "failed" ? "danger" : d.status === "processed" ? "confirmed" : "draft"}>{t(`chart.doc.status.${d.status}`)}</Badge>{d.note && <span className="max-w-[16rem] truncate text-caption text-dim-2" title={d.note}>{d.note}</span>}</span>
+            </li>))}</ul>))}
+        {sec === "vaccines" && (vax.length === 0 ? <Helper>{t("chart.vax.empty")}</Helper> : (
+          <ul className="m-0 list-none p-0">{vax.map((v) => (
+            <li key={v.id} className={cn(row, v.status === "draft" && "-mx-12 bg-ink-wash px-12")}>
+              <span className="min-w-0 flex-1"><span className="block truncate font-semibold text-ink">{v.vaccine}{v.dose_number ? ` · ${t("chart.vax.dose", { n: v.dose_number })}` : ""}</span>
+                <span className="text-caption text-dim-2">{new Date(v.administered_on).toLocaleDateString()}{v.source === "patient" ? ` · ${t("chart.vax.by_patient")}` : ""}</span></span>
+              <span className="flex items-center gap-8"><StateBadge state={v.status === "confirmed" ? "confirmed" : "draft"} />
+                {v.status === "draft" && <Button disabled={!canWrite} title={canWrite ? undefined : t("chart.read_only")} onClick={() => onConfirmVax(v.id)}>{t("chart.vax.confirm")}</Button>}</span>
             </li>))}</ul>))}
       </Panel>
       {summaryRx && <VisitSummaryModal rxId={summaryRx.id} number={summaryRx.number} onClose={() => setSummaryRx(null)} />}

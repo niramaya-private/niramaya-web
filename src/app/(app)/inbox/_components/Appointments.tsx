@@ -8,10 +8,11 @@ import { Textarea } from "@/components/shadcn/textarea";
 import { Field } from "@/components/app/form";
 import { Notice } from "@/components/app/primitives";
 import { ListSkeleton, useWhen } from "@/components/care/parts";
+import { MoveAppointment } from "./MoveAppointment";
 
 export function Appointments() {
   const { t } = useT();
-  const { data, error, reload } = useLoad<PendingAppointment[]>("/api/appointments/pending");
+  const { data, error, reload } = useLoad<PendingAppointment[]>("/api/appointments/pending", ["appointment.update"]);
   return (
     <div className="flex flex-col gap-16">
       {error && <ErrorNote message={error} onRetry={reload} />}
@@ -30,6 +31,7 @@ function Row({ a, onDone }: { a: PendingAppointment; onDone: () => void }) {
   const { t, err } = useT();
   const when = useWhen();
   const [declining, setDeclining] = useState(false);
+  const [moving, setMoving] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,9 +49,10 @@ function Row({ a, onDone }: { a: PendingAppointment; onDone: () => void }) {
           {a.rescheduled_from && <span className="block font-sans text-caption text-dim-2">{t("care.appt.moved", { from: when(a.rescheduled_from) })}</span>}
         </span>
         <span className="flex flex-none items-center gap-8">
-          <Badge tone="draft">{t("care.appt.pending")}</Badge>
+          <Badge tone="draft">{t(`appt.status.${a.display_status ?? "requested"}`)}</Badge>
           {!declining && <>
             <Button size="xs" disabled={busy} onClick={() => act("confirm")}>{t("care.appt.confirm")}</Button>
+            <Button size="xs" variant="ghost" disabled={busy} onClick={() => setMoving(true)}>{t("care.appt.move")}</Button>
             <Button size="xs" variant="ghost" disabled={busy} onClick={() => setDeclining(true)}>{t("care.decline")}</Button>
           </>}
         </span>
@@ -64,6 +67,7 @@ function Row({ a, onDone }: { a: PendingAppointment; onDone: () => void }) {
         </div>
       )}
       {error && <Notice title={error} />}
+      <MoveAppointment id={a.id} open={moving} onClose={() => setMoving(false)} onMoved={onDone} />
     </div>
   );
 }

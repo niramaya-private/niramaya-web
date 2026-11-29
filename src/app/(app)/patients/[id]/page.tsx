@@ -1,9 +1,10 @@
 "use client";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { useCoalesced, useLiveEvents } from "@/lib/live";
 import { useStartConsult } from "@/lib/use-start-consult";
 import { api, ApiError } from "@/lib/api";
-import type { Allergy, BodyArea, CareItem, Condition, Doc, DoctorPatient, Lab, Medication, PatientProfile, Rx, VisitSummary, VitalSummary } from "@/lib/types";
+import type { Allergy, Vax, BodyArea, CareItem, Condition, Doc, DoctorPatient, Lab, Medication, PatientProfile, Rx, VisitSummary, VitalSummary } from "@/lib/types";
 import { useT } from "@/i18n";
 import { ConsentRequired, ErrorNote, Loading } from "@/components/ui";
 import { PageShell, PillTabs } from "@/components/app/primitives";
@@ -25,7 +26,7 @@ const TAB_ICON = { overview: "overview", medicines: "card", records: "consult", 
 
 interface Chart {
   profile: PatientProfile; allergies: Allergy[]; conditions: Condition[]; meds: Medication[];
-  vitals: VitalSummary[]; labs: Lab[]; docs: Doc[]; rxs: Rx[]; areas: BodyArea[]; care: CareItem[]; visits: VisitSummary[];
+  vitals: VitalSummary[]; labs: Lab[]; docs: Doc[]; rxs: Rx[]; areas: BodyArea[]; care: CareItem[]; visits: VisitSummary[]; vax: Vax[];
 }
 
 function age(dob: string | null): number | null {
@@ -55,18 +56,25 @@ export default function PatientPage() {
       const get = <T,>(p: string) => api<T>(`/api/patients/${id}${p}`).then((r) => r.data);
       // Ask for the profile alone first. If consent is missing this is one denied (and audited) request, not ten.
       const profile = await get<PatientProfile>("");
-      const [allergies, conditions, meds, vitals, labs, docs, rxs, areas, plan, visits] = await Promise.all([
+      const [allergies, conditions, meds, vitals, labs, docs, rxs, areas, plan, visits, vax] = await Promise.all([
         get<Allergy[]>("/allergies"), get<Condition[]>("/conditions"),
         get<Medication[]>("/medications?status=active"), get<VitalSummary[]>("/vitals/summary"),
         get<Lab[]>("/labs"), get<Doc[]>("/documents"), get<Rx[]>("/prescriptions"),
-        get<BodyArea[]>("/body-areas"), get<{ items: CareItem[] }>("/care-plan"), get<VisitSummary[]>("/visit-summaries")]);
-      setChart({ profile, allergies, conditions, meds, vitals, labs, docs, rxs, areas, care: plan.items, visits });
+        get<BodyArea[]>("/body-areas"), get<{ items: CareItem[] }>("/care-plan"), get<VisitSummary[]>("/visit-summaries"), get<Vax[]>("/vaccinations")]);
+      setChart({ profile, allergies, conditions, meds, vitals, labs, docs, rxs, areas, care: plan.items, visits, vax });
       setConsent(false);
     } catch (x) {
       if (x instanceof ApiError && x.code === "CONSENT_REQUIRED") { setConsent(true); setChart(null); } else setError(err(x));
     }
   }, [id, err]);
   useEffect(() => { load(); }, [load]);
+  // What this patient sends lands on the chart as it happens: one refetch after a burst of frames about them.
+  const [liveKey, setLiveKey] = useState(0);
+  const refresh = useCoalesced(() => { void load(); setLiveKey((k) => k + 1); }, 300);
+  useLiveEvents((e) => {
+    const mine = (e.data as { patient_id?: string }).patient_id === id;
+    if (e.type === "resync" || (mine && ["document.new", "results.ready", "vitals.abnormal", "dose.summary", "vaccination.new", "checkin.new", "task.update", "refill.update", "appointment.update", "prescription.update"].includes(e.type))) refresh();
+  });
   useEffect(() => {
     api<{ id: string; patient_id: string }[]>("/api/consults?status=active").then((r) => setResumeId(r.data.find((c) => c.patient_id === id)?.id ?? null)).catch(() => setResumeId(null));
   }, [id]);
@@ -79,6 +87,12 @@ export default function PatientPage() {
     setActionError(null);
     try { await api(`/api/labs/${labId}/${action}`, { method: "POST" }); await load(); }
     catch (x) { setActionError(err(x)); if (x instanceof ApiError && x.code === "LAB_ALREADY_REVIEWED") await load(); }
+  }
+
+  async function confirmVax(vaxId: string) {
+    setActionError(null);
+    try { await api(`/api/patients/${id}/vaccinations/${vaxId}/confirm`, { method: "POST" }); await load(); }
+    catch (x) { setActionError(err(x)); }
   }
 
   async function voidRx(rxId: string, reason: string) {
@@ -94,15 +108,15 @@ export default function PatientPage() {
   if (!chart) return <PageShell><Loading /></PageShell>;
   const { profile: p } = chart;
   const a = age(p.date_of_birth);
-  const waiting = chart.labs.filter((l) => l.status === "draft").length;
+  const waiting = chart.labs.filter((l) => l.status === "draft").length + chart.vax.filter((v) => v.status === "draft").length;
   const counts: Partial<Record<Tab, number>> = { medicines: chart.meds.length, records: chart.labs.length + chart.rxs.length + chart.docs.length, careplan: chart.care.length };
 
   const body: Record<Tab, React.ReactNode> = {
     overview: <Overview id={id} allergies={chart.allergies} conditions={chart.conditions} meds={chart.meds} areas={chart.areas} vitals={chart.vitals} care={chart.care} labs={chart.labs} go={(x) => setTab(x as Tab)} />,
     medicines: <MedicinesTab id={id} meds={chart.meds} />,
-    records: <RecordsTab labs={chart.labs} rxs={chart.rxs} visits={chart.visits} docs={chart.docs} canWrite={canWrite} review={review} onVoid={voidRx} onError={(x) => setActionError(err(x))} />,
+    records: <RecordsTab vax={chart.vax} onConfirmVax={confirmVax} labs={chart.labs} rxs={chart.rxs} visits={chart.visits} docs={chart.docs} canWrite={canWrite} review={review} onVoid={voidRx} onError={(x) => setActionError(err(x))} />,
     careplan: <CarePlanTab care={chart.care} />,
-    monitoring: <MonitoringPanel id={id} />,
+    monitoring: <MonitoringPanel id={id} liveKey={liveKey} />,
     messages: <MessagesTab patientId={id} refreshKey={msgKey} />,
     checkin: <CheckinTab patientId={id} />,
     tasks: <TasksTab patientId={id} canWrite={canWrite} />,

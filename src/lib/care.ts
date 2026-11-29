@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "./api";
+import { useCoalesced, useLiveEvents } from "./live";
 import { useT } from "@/i18n";
 import type { Alert, Coverage } from "./types";
 
@@ -9,7 +10,7 @@ import type { Alert, Coverage } from "./types";
 export type AlertSeverity = "none" | "info" | "warning" | "critical";
 
 export interface RefillRequest {
-  id: string; status: "requested" | "approved" | "declined" | "cancelled"; status_key: string;
+  id: string; status: "requested" | "approved" | "declined" | "cancelled"; display_status?: "sent" | "approved" | "declined" | "cancelled"; status_key: string;
   reason: string | null; doctor_note: string | null; created_at: string; decided_at: string | null;
   medicine: { id: string; name: string; generic: string | null; dose_text: string; times: string[] };
   patient: { id: string; name: string | null; age: number | null };
@@ -20,14 +21,14 @@ export interface RefillRequest {
 
 export interface PendingAppointment {
   id: string; starts_at: string; status: string; reason: string | null; confirmation: "pending" | "confirmed" | "declined";
-  confirmation_key: string; decline_note: string | null; rescheduled_from: string | null; patient_id: string; patient_name: string | null; age: number | null;
+  confirmation_key: string; display_status?: string; decline_note: string | null; rescheduled_from: string | null; patient_id: string; patient_name: string | null; age: number | null;
 }
 
 export interface ThreadMessage { id: string; sender: "patient" | "doctor"; body: string; created_at: string; read_at: string | null }
 
 /** A system item (not a conversation): GET /api/me/notifications. The server sends the kind and short params, this app writes the words. */
 export interface AppNotification {
-  id: string; kind: string; params: Record<string, string>; target: { screen: string; id: string } | null;
+  id: string; kind: string; params: Record<string, string>; target: { screen: string; id: string; tab?: string; section?: string } | null;
   patient_id: string | null; created_at: string; read_at: string | null; unread: boolean;
 }
 export interface ThreadRow { patient: { id: string; name: string | null }; last_message: ThreadMessage | null; unread: number; consent_active: boolean }
@@ -90,7 +91,7 @@ export const BADGES_EVENT = "niramaya:badges";
 export const refreshBadges = () => window.dispatchEvent(new Event(BADGES_EVENT));
 
 /** One list from the API with its loading and failure state. `null` means not loaded yet. */
-export function useLoad<T>(path: string | null) {
+export function useLoad<T>(path: string | null, live: string[] = []) {
   const { err } = useT();
   const [data, setData] = useState<T | null>(null);
   const [meta, setMeta] = useState<Record<string, unknown>>({});
@@ -103,6 +104,9 @@ export function useLoad<T>(path: string | null) {
     catch (x) { setError(err(x)); setCode((x as { code?: string }).code ?? null); setData((d) => d); }
   }, [path, err]);
   useEffect(() => { setData(null); void load(); }, [load]);
+  // Frames that change this list refetch it once after a burst, and after a reconnect that may have missed some.
+  const later = useCoalesced(() => { void load(); }, 250);
+  useLiveEvents((e) => { if (e.type === "resync" || live.includes(e.type)) later(); });
   return { data, meta, error, code, reload: load };
 }
 

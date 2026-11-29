@@ -17,7 +17,7 @@ export function Tasks() {
   const [state, setState] = useState<(typeof STATES)[number]>("all");
   const [creating, setCreating] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const { data, error, reload } = useLoad<CareTask[]>(`/api/doctor/tasks?state=${state}`);
+  const { data, error, reload } = useLoad<CareTask[]>(`/api/doctor/tasks?state=${state}`, ["task.update"]);
   const roster = useLoad<{ patient_id: string; name: string | null; access: { active: boolean } }[]>(creating ? "/api/doctor/roster" : null);
   const patients = (roster.data ?? []).filter((r) => r.access.active).map((r) => ({ id: r.patient_id, name: r.name }));
 

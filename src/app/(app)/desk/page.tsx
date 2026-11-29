@@ -3,13 +3,15 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { LiveFeed } from "@/lib/ws";
+import { useLiveEvents } from "@/lib/live";
 import { useStartConsult } from "@/lib/use-start-consult";
 import type { Appt, LiveEvent } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { ErrorNote } from "@/components/ui";
 import { PageHeader, PageShell } from "@/components/app/primitives";
+import { useAttention } from "@/lib/attention";
+import { Attention } from "./_components/Attention";
 import { type Arrival } from "./_components/Arrival";
 import { CheckIn, type DeviceState } from "./_components/CheckIn";
 import { FigureCards } from "./_components/FigureCards";
@@ -24,6 +26,7 @@ export default function Desk() {
   const [live, setLive] = useState<LiveEvent[]>([]);
   const [arrival, setArrival] = useState<Arrival | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const att = useAttention();
   const { start: startConsult, busy, error: startError, dialog } = useStartConsult();
   const [now, setNow] = useState(() => Date.now());
   const [dev, setDev] = useState<{ paired: number; connected: boolean } | null>(null);
@@ -40,18 +43,21 @@ export default function Desk() {
 
   useEffect(() => {
     loadQueue(); loadActive(); loadDevice();
-    const feed = new LiveFeed((e) => {
-      if (e.type !== "qr_scan") return;
-      const d = e.data as unknown as Arrival;
-      if (!d.patient_id) return;
-      setLive((prev) => [e, ...prev].slice(0, 50));
-      setArrival((cur) => (cur?.patient_id === d.patient_id ? { ...cur, ...d } : d));
-      loadQueue();
-    }, () => undefined);
-    feed.start();
     const tick = setInterval(() => { setNow(Date.now()); loadDevice(); loadActive(); }, 30000);
-    return () => { feed.stop(); clearInterval(tick); };
+    return () => clearInterval(tick);
   }, [loadQueue, loadActive, loadDevice]);
+
+  // The shell's one socket feeds this page: a scan fills the arrival card, an appointment or consult change refetches the lists.
+  useLiveEvents((e) => {
+    if (e.type === "appointment.update" || e.type === "resync") loadQueue();
+    if (e.type === "consult_started" || e.type === "consult_ended" || e.type === "resync") loadActive();
+    if (e.type !== "qr_scan") return;
+    const d = e.data as unknown as Arrival;
+    if (!d.patient_id) return;
+    setLive((prev) => [e, ...prev].slice(0, 50));
+    setArrival((cur) => (cur?.patient_id === d.patient_id ? { ...cur, ...d } : d));
+    loadQueue();
+  });
 
   // A camera scan answers with the patient; the live event follows with the language and the device. Both land in the same card.
   const scanned = useCallback((a: Arrival) => { setArrival((cur) => (cur?.patient_id === a.patient_id ? { ...cur, ...a } : a)); loadQueue(); }, [loadQueue]);
@@ -95,10 +101,11 @@ export default function Desk() {
             labels={{ today: t("desk.appointments_today"), waiting: t("desk.waiting_now"), device: t("desk.device") }} />
         </div>
         <div className="col-span-8 flex flex-col gap-24">
-          <WaitingList waiters={waiters} ready={queue !== null} now={now} busy={busy} onStart={startConsult} />
-          <InProgressList rows={active} onEnded={loadActive} />
+          <Attention tiles={att.tiles} total={att.data?.total ?? 0} error={att.error} />
+          {active && active.length > 0 && <InProgressList rows={active} onEnded={loadActive} />}
         </div>
-        <div className="col-span-4">
+        <div className="col-span-4 flex flex-col gap-24">
+          <WaitingList compact waiters={waiters} ready={queue !== null} now={now} busy={busy} onStart={startConsult} />
           <TodayList queue={queue} now={now} />
         </div>
       </div>

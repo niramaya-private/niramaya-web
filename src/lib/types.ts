@@ -62,7 +62,8 @@ export interface Rx {
   id: string; number: string | null; patient_id: string; consult_id?: string | null; status: "draft" | "signed" | "voided"; language: string;
   diagnosis: string[]; advice: string[]; tests?: string[]; follow_up_days: number | null; items: RxItem[]; safety?: Safety; created_at: string; signed_at: string | null;
 }
-export interface Appt { id: string; starts_at: string; status: string; reason: string | null; patient_id: string; patient_name: string | null; age: number | null }
+export interface Vax { id: string; vaccine: string; dose_number: number | null; administered_on: string; provider: string | null; source: "patient" | "doctor"; status: "draft" | "confirmed" }
+export interface Appt { id: string; starts_at: string; status: string; display_status?: string; reason: string | null; patient_id: string; patient_name: string | null; age: number | null }
 export interface BodyArea { id: string; area: string; side: "left" | "right" | "both" | null; status: "unwell" | "operated" | "implant"; note: string | null; source: string; confirmed: boolean; noted_at: string }
 export interface CareItem { id: string; kind: "advice" | "test" | "follow_up"; text: string; due_on: string | null; status: string }
 export interface VisitSummary { id: string; number: string | null; language: string; lines: string[]; machine_translated: boolean; created_at: string }
