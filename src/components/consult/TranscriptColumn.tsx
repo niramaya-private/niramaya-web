@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Segment } from "@/lib/types";
 import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { Badge, Button, Card, StateBadge } from "@/components/ui";
+import { Badge, Button, StateBadge } from "@/components/ui";
 import { Input } from "@/components/shadcn/input";
 import { Select } from "@/components/app/form";
 import { Icon } from "@/components/app/icons";
@@ -43,17 +43,18 @@ export function TranscriptColumn({ segments, active, locked, focusSeq, listening
   const msg = failed ? t("mic.upload_failed", { message: failed }) : null;
   const langs = Array.from(new Set(segments.map((s) => s.lang).filter(Boolean)));
   return (
-    <Card title={t("consult.transcript")} meta={<span className="inline-flex items-center gap-8">
-      <StateBadge state="draft" /></span>} className="h-full min-h-0">
-      <div className="flex flex-wrap items-center gap-8 pb-12">
+    <section aria-label={t("consult.transcript")} className="flex h-full min-h-0 min-w-0 flex-col rounded-panel border-hair border-rule bg-surface px-16 py-8">
+      <div className="flex flex-none flex-wrap items-center gap-8 pb-8">
+        <h2 className="m-0 mr-4 font-disp text-h4">{t("consult.transcript")}</h2>
+        <StateBadge state="draft" />
         {langs.map((l) => <Badge key={l} tone="neutral"><Icon name="globe" size={10} />{l}</Badge>)}
         {active && !locked && <VoiceChip disabled={listening} />}
         {active && !locked && (
-          <Select aria-label={t("mic.language")} value={hint} onChange={(e) => onHint(e.target.value)} disabled={listening} className="ml-auto min-w-[9rem] py-8 pl-12 pr-28 text-caption">
+          <Select aria-label={t("mic.language")} value={hint} onChange={(e) => onHint(e.target.value)} disabled={listening} className="ml-auto min-w-[9rem] py-4 pl-12 pr-28 text-caption">
             {HINTS.map((h) => <option key={h} value={h}>{h === "auto" ? t("mic.lang.auto") : t(`lang.${HINT_KEY[h]}`)}</option>)}
           </Select>)}
       </div>
-      {msg && <p role="alert" className="m-0 mb-12 text-caption font-semibold text-alert">{msg}</p>}
+      {msg && <p role="alert" className="m-0 mb-8 text-caption font-semibold text-alert">{msg}</p>}
       <div ref={list} className="min-h-0 flex-1 overflow-y-auto pr-4" aria-live="polite" onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48; }}>
         {segments.length === 0 && <Helper>{t("consult.transcript_empty")}</Helper>}
         <ul className="m-0 flex list-none flex-col gap-4 p-0">
@@ -62,32 +63,29 @@ export function TranscriptColumn({ segments, active, locked, focusSeq, listening
             const doc = s.speaker === "doctor";
             return (
               <li key={s.seq} data-seq={s.seq} className={cn("rounded-lg border-hair px-12 py-8 transition-colors duration-hover ease-out", focusSeq === s.seq ? "border-ink bg-ink-wash" : "border-transparent", fresh.current.has(s.seq) && "reveal-in")}>
-                <div className="flex items-center gap-8">
-                  <button type="button" disabled={locked} onClick={() => onFlip(s.seq, NEXT[s.speaker] ?? "doctor")} title={`${t(`lc.by.${s.speaker_by ?? "typed"}`)}${locked ? "" : `. ${t("lc.flip")}`}`}
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-8">
+                  <span className="flex items-center gap-4"><button type="button" disabled={locked} onClick={() => onFlip(s.seq, NEXT[s.speaker] ?? "doctor")} title={`${t(`lc.by.${s.speaker_by ?? "typed"}`)}${locked ? "" : `. ${t("lc.flip")}`}`}
                     className={cn("inline-flex items-center gap-4 rounded-pill border-panel px-12 py-2 font-num text-micro uppercase tracking-micro transition-colors duration-hover ease-out",
                       doc ? "border-ink bg-ink text-bg" : s.speaker === "patient" ? "border-ink bg-transparent text-ink" : "border-dashed border-dim text-dim-2", !locked && "hover:opacity-80", guess && "border-dashed")}>
                     {t(`consult.speaker.${s.speaker}`)}{guess && <span className="normal-case tracking-normal opacity-75">{t("lc.guess")}</span>}
                   </button>
-                  <span className="font-num text-micro text-dim-2">{s.seq}</span>
-                  {s.text.startsWith("[simulated") && <Badge tone="unknown"><Icon name="unknown" size={10} />{t("mic.simulated")}</Badge>}
+                  <span className="font-num text-micro text-dim-2">{s.seq}</span></span>
+                  <p className="m-0 break-words text-body-s leading-snug">{s.text.startsWith("[simulated") && <Badge tone="unknown"><Icon name="unknown" size={10} />{t("mic.simulated")}</Badge>} {s.text}</p>
                 </div>
-                <p className="m-0 mt-4 break-words text-body-s leading-normal">{s.text}</p>
               </li>);
           })}
         </ul>
       </div>
       {active && !locked && (
-        <form className="mt-12 flex flex-col gap-8 border-t border-rule pt-12" onSubmit={async (e) => { e.preventDefault(); setBusy(true); try { await onAdd(text, speaker); setText(""); } finally { setBusy(false); } }}>
-          <div className="flex items-center gap-8" role="group" aria-label={t("consult.speaker")}>
+        <form className="mt-8 flex flex-none items-center gap-8 border-t border-rule pt-8" onSubmit={async (e) => { e.preventDefault(); setBusy(true); try { await onAdd(text, speaker); setText(""); } finally { setBusy(false); } }}>
+          <div className="flex flex-none items-center gap-4" role="group" aria-label={t("consult.speaker")}>
             {(["doctor", "patient"] as const).map((sp) => (
               <button key={sp} type="button" aria-pressed={speaker === sp} onClick={() => setSpeaker(sp)}
-                className={cn("rounded-pill border-panel border-ink px-12 py-4 font-num text-micro uppercase tracking-micro transition-colors duration-hover ease-out", speaker === sp ? "bg-ink text-bg" : "bg-transparent text-ink hover:bg-ink-wash")}>{t(`consult.speaker.${sp}`)}</button>))}
+                className={cn("rounded-pill border-panel border-ink px-8 py-4 font-num text-micro uppercase tracking-micro transition-colors duration-hover ease-out", speaker === sp ? "bg-ink text-bg" : "bg-transparent text-ink hover:bg-ink-wash")}>{t(`consult.speaker.${sp}`)}</button>))}
           </div>
-          <div className="flex gap-8">
-            <Input className="min-w-0 flex-1 py-8 text-body-s" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("consult.type_line")} aria-label={t("consult.type_line")} />
-            <Button type="submit" variant="ghost" disabled={busy || !text.trim()}>{t("consult.add_line")}</Button>
-          </div>
+          <Input className="min-h-32 min-w-0 flex-1 px-12 py-4 text-body-s" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("consult.type_line")} aria-label={t("consult.type_line")} />
+          <Button type="submit" variant="ghost" size="xs" disabled={busy || !text.trim()}>{t("consult.add_line")}</Button>
         </form>)}
-    </Card>
+    </section>
   );
 }
