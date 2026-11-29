@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { OverlayPortal } from "@/components/app/overlay";
+import { Icon } from "@/components/app/icons";
 import type { Source } from "./parts";
 
 /** Where a record source lives in the chart. */
@@ -71,7 +72,7 @@ function SourceButton({ s, n, patientId, row = false }: { s: Source; n: number; 
         aria-label={t("cite.source", { n, title: label })} aria-disabled={!target.href || undefined} aria-expanded={!!at}
         className={cn("font-sans font-semibold transition-colors duration-hover ease-out",
           row ? "inline-flex max-w-full items-center gap-8 rounded-pill border-hair border-rule bg-surface px-12 py-2 text-caption text-ink hover:border-pine-2 hover:bg-ink-wash"
-            : "mx-2 inline-grid h-20 min-w-20 translate-y-[-1px] place-items-center rounded-pill bg-mint-soft px-4 align-baseline text-xs leading-none text-pine hover:bg-mint",
+            : "mx-px inline rounded-xs bg-transparent px-2 align-super text-xs font-semibold leading-none text-pine-2 hover:bg-mint-soft hover:text-pine",
           !target.href && "cursor-default opacity-80")}>
         {row ? <><span className="grid h-16 min-w-16 place-items-center rounded-pill bg-mint-soft px-4 text-xs text-pine">{n}</span><span className="min-w-0 truncate">{label}</span></> : n}
       </button>
@@ -93,12 +94,17 @@ function SourceButton({ s, n, patientId, row = false }: { s: Source; n: number; 
 export function AnswerText({ text, sources, patientId = null, className }: { text: string; sources: Source[]; patientId?: string | null; className?: string }) {
   const byN = new Map(sources.map((s) => [s.n, s]));
   const parts = text.split(/(\[\d+\])/g);
+  let prev = -1; // the same marker twice in a row says nothing new: show it once
   return (
     <p className={className}>
       {parts.map((p, i) => {
         const m = p.match(/^\[(\d+)\]$/);
         const s = m ? byN.get(Number(m[1])) : undefined;
-        return s ? <SourceButton key={i} s={s} n={Number(m![1])} patientId={patientId} /> : <span key={i}>{p}</span>;
+        if (!s) { if (p.trim()) prev = -1; return <span key={i}>{p}</span>; }
+        const n = Number(m![1]);
+        if (n === prev) return null;
+        prev = n;
+        return <SourceButton key={i} s={s} n={n} patientId={patientId} />;
       })}
     </p>
   );
@@ -113,5 +119,41 @@ export function SourcesRow({ sources, patientId = null }: { sources: Source[]; p
     <ul className="m-0 mt-12 flex list-none flex-wrap gap-8 p-0" aria-label={t("cite.sources")}>
       {seen.map((s) => <li key={`${s.n}-${s.id}`} className="min-w-0 max-w-full"><SourceButton s={s} n={s.n!} patientId={patientId} row /></li>)}
     </ul>
+  );
+}
+
+/** Sources as a quiet list: kind, title and a one line snippet, each opening its record. Collapsed by default when there are more than four. */
+export function SourcesBlock({ sources, patientId = null }: { sources: Source[]; patientId?: string | null }) {
+  const { t } = useT();
+  const router = useRouter();
+  const list = sources.filter((s, i) => s.n != null && sources.findIndex((o) => o.n === s.n) === i);
+  const [open, setOpen] = useState(list.length <= 4);
+  if (list.length === 0) return null;
+  return (
+    <div className="mt-16 border-t-hair border-rule pt-12">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="inline-flex items-center gap-8 rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink">
+        {t("cite.sources")}<span className="font-medium text-dim-2">{list.length}</span><Icon name="chevronDown" size={12} className={cn("transition-transform duration-hover", open && "rotate-180")} />
+      </button>
+      {open && (
+        <ol className="m-0 mt-8 flex list-none flex-col p-0">
+          {list.map((s) => {
+            const kind = kindOf(s);
+            const target = targetOf(s, patientId);
+            const snippet = cleanSnippet(s.snippet) || hostOf(s.url) || "";
+            const go = () => { if (!target.href) return; if (target.external) window.open(target.href, "_blank", "noopener,noreferrer"); else router.push(target.href); };
+            return (
+              <li key={s.n}>
+                <button type="button" onClick={go} aria-disabled={!target.href || undefined} title={target.href ? t(target.external ? "cite.open_web" : "cite.open") : t(target.why ?? "cite.no_link")}
+                  className={cn("grid w-full grid-cols-[24px_minmax(0,1fr)] items-baseline gap-x-8 rounded-lg bg-transparent px-8 py-8 text-left font-sans hover:bg-surface", !target.href && "cursor-default")}>
+                  <span className="text-caption font-semibold text-pine-2">{s.n}</span>
+                  <span className="min-w-0">
+                    <span className="flex items-baseline gap-8"><span className="min-w-0 truncate text-caption font-semibold text-ink">{s.label || t(`cite.kind.${kind}`)}</span><span className="flex-none text-xs text-dim-2">{t(`cite.kind.${kind}`)}</span></span>
+                    {snippet && <span className="block truncate text-caption text-dim-2">{snippet}</span>}
+                  </span>
+                </button>
+              </li>);
+          })}
+        </ol>)}
+    </div>
   );
 }

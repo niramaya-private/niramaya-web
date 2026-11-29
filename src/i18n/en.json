@@ -725,7 +725,7 @@
   "assistant.placeholder": "Ask Nirmaya anything",
   "patients.nothing": "Nothing flagged",
   "assistant.translated": "Translated",
-  "assistant.show_english": "Show English",
+  "assistant.show_english": "Show in English",
   "assistant.hide_english": "Hide English",
   "chart.tab.records": "Records",
   "chart.tab.messages": "Messages",
@@ -962,5 +962,14 @@
   "rx.review.dose_missing": "Dose is missing",
   "rx.review.frequency_missing": "choose one",
   "lc.incomplete": "{drug}: {fields} is missing.",
-  "error.ADMIN_REQUIRES_AUTHENTICATOR": "Admin accounts sign in on the admin console with an authenticator code."
+  "error.ADMIN_REQUIRES_AUTHENTICATOR": "Admin accounts sign in on the admin console with an authenticator code.",
+  "assistant.show_all": "Show all ({n} sentences)",
+  "assistant.show_less": "Show less",
+  "assistant.how": "How this was answered",
+  "assistant.took": "Answered in {n} s",
+  "assistant.step_n": "step {n}",
+  "assistant.state.listening": "Listening",
+  "assistant.state.transcribing": "Turning your voice into text",
+  "assistant.state.answering": "Answering",
+  "assistant.state.speaking": "Speaking"
 }

@@ -21,8 +21,8 @@ import { mark } from "@/lib/voice/marks";
 import { Switch } from "@/components/app/Switch";
 import { HistoryPanel, type Conv } from "./_components/History";
 
-import { StepList, TranslatedNote, type Confirm, type Reply, type Source, type Step } from "@/components/agent/parts";
-import { AnswerText, SourcesRow } from "@/components/agent/citations";
+import type { Confirm, Reply, Step } from "@/components/agent/parts";
+import { AnswerBody, ThinkingLine } from "@/components/agent/answer";
 import { ListenButton, SpeechNotice, VoiceNotice } from "@/components/agent/Listen";
 
 interface Turn { role: "user" | "assistant"; text: string; reply?: Reply; steps?: Step[] }
@@ -59,6 +59,7 @@ function Assistant() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const historyBtn = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(false);
+  const [byVoiceTurn, setByVoiceTurn] = useState(false);
   const [live, setLive] = useState<Step[]>([]);
   const [errored, setErrored] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -127,7 +128,7 @@ function Assistant() {
   async function ask(text: string, heard?: string, byVoice = false) {
     const message = text.trim();
     if (!message || busy) return;
-    setError(null); setNotice(null); setErrored(false); setBusy(true); setQ(""); setSimulated(false); setLive([]); speech.stop();
+    setError(null); setNotice(null); setErrored(false); setBusy(true); setByVoiceTurn(byVoice); setQ(""); setSimulated(false); setLive([]); speech.stop();
     const history = turns.slice(-6).map((x) => ({ role: x.role, content: x.text }));
     setTurns((p) => [...p, { role: "user", text: message }]);
     const ctl = new AbortController();
@@ -211,10 +212,12 @@ function Assistant() {
     <AssistantBar value={q} onChange={type} onSend={() => void ask(q)} busy={busy} voice={voice.status} onMic={mic} onStop={voice.stop} onCancel={voice.cancel} meter={voice.meter} partial={voice.partial}
       replyLang={replyLang} onReplyLang={setReplyLang} simulated={simulated} inputRef={field} className={className} />
   );
+  const voiceState = voice.status === "listening" || voice.status === "paused" ? "listening" : voice.status === "transcribing" ? "transcribing" : busy && byVoiceTurn ? "answering" : speech.speaking ? "speaking" : null;
   const options = (
     <div className="flex flex-wrap items-center justify-center gap-x-24 gap-y-8 font-sans text-caption text-dim-2">
       <Switch checked={web} onChange={setWeb} label={t("assistant.web")} />
       <Switch checked={aloud} onChange={(v) => { setAloud(v); if (!v) speech.stop(); }} label={t("assistant.aloud")} hint={t("assistant.aloud_note")} />
+      {voiceState && <span role="status" className="inline-flex items-center gap-8 font-medium text-ink"><span aria-hidden className="block h-8 w-8 rounded-pill bg-pine-2 motion-safe:animate-pulse" />{t(`assistant.state.${voiceState}`)}</span>}
       {speech.speaking && <button type="button" onClick={speech.stop} className="inline-flex items-center gap-8 rounded-pill border-hair border-line bg-surface px-12 py-4 font-semibold text-ink hover:bg-ink-wash"><Icon name="stop" size={12} />{t("assistant.aloud_stop")}</button>}
     </div>
   );
@@ -279,13 +282,7 @@ function Assistant() {
                     x.role === "user" ? "bg-ink text-bg" : x.reply?.state === "emergency" ? "sev-stop border-panel" : x.reply?.state === "refused" ? "border-panel border-dashed border-dim" : "border-hair border-rule bg-ink-wash")}>
                     {x.reply?.state === "emergency" && <p role="alert" className="m-0 mb-8 font-num text-micro uppercase tracking-micro text-alert">{t("assistant.emergency")}</p>}
                     {x.reply?.state === "refused" && <p className="m-0 mb-8"><Badge tone="draft">{t("assistant.refused")}</Badge></p>}
-                    <AnswerText text={x.text} sources={x.reply?.sources ?? []} patientId={patient} className="m-0 whitespace-pre-wrap break-words leading-normal" />
-                    {x.reply?.answer_en && <TranslatedNote english={x.reply.answer_en} sources={x.reply.sources} patientId={patient} />}
-                    {x.steps && x.steps.length > 0 && (
-                      <details className="group mt-12"><summary className="inline-flex cursor-pointer list-none items-center gap-8 rounded-pill bg-ink-wash px-12 py-4 font-sans text-caption font-medium text-dim-2 hover:text-ink [&::-webkit-details-marker]:hidden"><Icon name="check" size={12} />{t("assistant.steps_n", { n: x.steps.length })}<Icon name="chevronDown" size={12} className="transition-transform duration-hover group-open:rotate-180" /></summary><div className="mt-12"><StepList steps={x.steps} live={false} /></div></details>)}
-                    {x.reply && <SourcesRow sources={x.reply.sources} patientId={patient} />}
-                    {x.reply?.notes?.filter((n) => !x.text.includes(n.replace(/^Not checked: /, "").replace(/\.$/, ""))).map((n, k) => <Helper key={k} className="mt-8">{n}</Helper>)}
-                    {x.reply?.provider && <p className="m-0 mt-8 font-sans text-micro text-dim-2">{t("assistant.provider", { name: x.reply.provider })}</p>}
+                    {x.role === "user" ? <p className="m-0 whitespace-pre-wrap break-words leading-normal">{x.text}</p> : <AnswerBody text={x.text} reply={x.reply} steps={x.steps} patientId={patient} />}
                     {x.role === "assistant" && x.reply && <div className="mt-12 flex flex-wrap items-center gap-12"><ListenButton speech={speech} id={`turn-${i}`} text={x.text} /><button type="button" onClick={() => copy(x.text)} className="rounded-xs bg-transparent p-0 font-sans text-caption font-semibold text-ink underline underline-offset-4">{t("common.copy")}</button></div>}
                     {x.reply?.confirm && (
                       <div className="mt-16 rounded-lg border-panel border-ink bg-bg p-16 text-ink">
@@ -300,10 +297,7 @@ function Assistant() {
                   </div>
                 </div>))}
             </div>
-            {busy && (
-              <div role="status" className="mt-16 rounded-panel border-hair border-rule p-16">
-                <StepList steps={live.length === 0 ? [{ name: "plan", done: false }] : live} live />
-              </div>)}
+            {busy && <ThinkingLine steps={live} />}
             <div ref={end} />
       </div>
       {error && <div className="mt-16"><ErrorNote message={error} /></div>}
