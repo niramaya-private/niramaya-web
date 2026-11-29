@@ -560,6 +560,8 @@
   "lang.kn": "Kannada",
   "lang.bn": "Bengali",
   "lang.mr": "Marathi",
+  "lang.pa": "Punjabi",
+  "lang.gu": "Gujarati",
   "wrapup.title": "Wrap-up",
   "wrapup.learned": "Saved to what the agent has learned",
   "wrapup.working": "The agent is writing the summary and a message for the patient.",
