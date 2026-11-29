@@ -6,6 +6,8 @@ const SCRIPTS: [RegExp, string][] = [
   [/[ఀ-౿]/, "te"],
   [/[ಀ-೿]/, "kn"],
   [/[ঀ-৿]/, "bn"],
+  [/[਀-੿]/, "pa"], // Gurmukhi: Punjabi
+  [/[઀-૿]/, "gu"], // Gujarati
 ];
 export function languageOfText(text: string): string {
   for (const [re, code] of SCRIPTS) if (re.test(text)) return code;
@@ -13,4 +15,4 @@ export function languageOfText(text: string): string {
 }
 
 /** The languages the assistant can be asked to answer in, as codes. */
-export const REPLY_LANGUAGES = ["en", "hi", "ml", "ta", "te", "kn", "bn", "mr"] as const;
+export const REPLY_LANGUAGES = ["en", "hi", "ml", "ta", "te", "kn", "bn", "mr", "pa", "gu"] as const;
